@@ -17,13 +17,22 @@ namespace Crystal.UI.Tests;
 /// warm-process budget in StartupPerformanceTests cannot see. Three cold spawns per run are reduced to per-segment medians (ranges ride the
 /// summary line, round-24 F24-PERF-02); the fact asserts each spawn produced finite
 /// segments and that the medians sit inside loose smoke budgets calibrated in
-/// round-24 F24-QA-07 once at least three recordings existed (about 8x the recorded
-/// maxima: icons 236.4, theme 554.0, show 564.8, total 1298.8 ms). The recorded
+/// round-24 F24-QA-07 and tightened in round-25 F25-QA-06 (about 3x the recorded
+/// maxima: icons 236.4, theme 554.0, show 564.8, total 1298.8 ms; the budgets are
+/// the Fresh*BudgetMs constants below, also read by the PERF recorder). The recorded
 /// medians ride the startup-perf artifact into docs/PERF.md and stay report-only
 /// transcriptions, not regression budgets.</summary>
 public sealed class FreshProcessProbeTests
 {
     private readonly ITestOutputHelper _output;
+
+    // Fresh-process smoke budgets (round-25 F25-QA-06): about 3x the recorded maxima
+    // (icons 236.4, theme 554.0, show 564.8, total 1298.8 ms); the PERF recorder
+    // reads these constants for its sanity backstop instead of detached literals.
+    private const int FreshIconsBudgetMs = 600;
+    private const int FreshThemeBudgetMs = 1500;
+    private const int FreshShowBudgetMs = 2000;
+    private const int FreshTotalBudgetMs = 4000;
 
     public FreshProcessProbeTests(ITestOutputHelper output) => _output = output;
 
@@ -54,12 +63,13 @@ public sealed class FreshProcessProbeTests
         _output.WriteLine(summary);
         WriteSummary(summary);
 
-        // Loose smoke budgets (round-24 F24-QA-07): about 8x the recorded maxima, so a
-        // cold regression still trips loudly without flaking on runner weather.
-        Assert.True(medians[0] < 2_000, $"fresh probe median icons = {medians[0]} ms is outside the loose smoke budget");
-        Assert.True(medians[1] < 5_000, $"fresh probe median theme = {medians[1]} ms is outside the loose smoke budget");
-        Assert.True(medians[2] < 5_000, $"fresh probe median show = {medians[2]} ms is outside the loose smoke budget");
-        Assert.True(medians[3] < 10_000, $"fresh probe median total = {medians[3]} ms is outside the loose smoke budget");
+        // Loose smoke budgets (round-24 F24-QA-07, tightened round-25 F25-QA-06): about
+        // 3x the recorded maxima, so a cold regression still trips loudly without
+        // flaking on runner weather.
+        Assert.True(medians[0] < FreshIconsBudgetMs, $"fresh probe median icons = {medians[0]} ms is outside the loose smoke budget");
+        Assert.True(medians[1] < FreshThemeBudgetMs, $"fresh probe median theme = {medians[1]} ms is outside the loose smoke budget");
+        Assert.True(medians[2] < FreshShowBudgetMs, $"fresh probe median show = {medians[2]} ms is outside the loose smoke budget");
+        Assert.True(medians[3] < FreshTotalBudgetMs, $"fresh probe median total = {medians[3]} ms is outside the loose smoke budget");
     }
 
     private static string Format(double value) => value.ToString("F1", CultureInfo.InvariantCulture);

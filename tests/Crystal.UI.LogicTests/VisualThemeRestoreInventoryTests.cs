@@ -17,7 +17,8 @@ namespace Crystal.UI.LogicTests;
 /// silently drop a file out of the inventory. Round-24 F24-QA-05 scope: visual golden
 /// surfaces (Visual/ plus VisualRegressionTests.cs) plus the one pinned non-visual
 /// themed file, StartupPerformanceTests.cs; other non-visual theme-setting tests stay
-/// deliberately out of scope (no golden-pollution risk). Round-24 F24-QA-04: the
+/// deliberately out of scope (no golden-pollution risk); the out-of-scope census is
+/// pinned exactly in the first fact (round-25 F25-QA-04). Round-24 F24-QA-04: the
 /// RunVisual adoption inventory below shares the visual enumeration.</summary>
 public sealed class VisualThemeRestoreInventoryTests
 {
@@ -64,6 +65,46 @@ public sealed class VisualThemeRestoreInventoryTests
 
         // Round-24 F24-QA-05: the pinned non-visual themed file must stay enumerated.
         Assert.Contains(files, f => string.Equals(Path.GetFileName(f), "StartupPerformanceTests.cs", StringComparison.Ordinal));
+        // Round-25 F25-QA-04: the out-of-scope census is pinned exactly - a new themed
+        // root test file must join the list deliberately or this fact fails, so the
+        // scope boundary cannot silently grow (the rationale stays no golden risk).
+        var inScopeRoot = new HashSet<string>(StringComparer.Ordinal) { "StartupPerformanceTests.cs", "VisualRegressionTests.cs" };
+        var outOfScopeThemed = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests"), "*.cs"))
+        {
+            var name = Path.GetFileName(file);
+            if (inScopeRoot.Contains(name))
+                continue;
+            var text = File.ReadAllText(file);
+            if (text.Contains("SetTheme(") || text.Contains("UseTheme("))
+                outOfScopeThemed.Add(name);
+        }
+
+        outOfScopeThemed.Sort(StringComparer.Ordinal);
+        Assert.Equal(new[]
+        {
+            "AccessibilityFocusTests.cs",
+            "CloseSemanticsSlice15Tests.cs",
+            "ComboBoxAssistSearchTests.cs",
+            "ControlSmokeTests.cs",
+            "CrystalWindowHeaderTests.cs",
+            "DialogEntryPointsTests.cs",
+            "DialogHostResolverTests.cs",
+            "DialogHostSlice12BTests.cs",
+            "DrawerHostFocusTests.cs",
+            "DrawerHostSlice15Tests.cs",
+            "NavigationFunnelTests.cs",
+            "Slice12BControlTests.cs",
+            "Slice15DComponentTests.cs",
+            "Slice16ComponentTests.cs",
+            "Slice21AnnouncementTests.cs",
+            "Slice21InputFocusTests.cs",
+            "SnackbarQueueTests.cs",
+            "ThemeAffinitySlice15Tests.cs",
+            "ThemeManagerTests.cs",
+            "ThemeResourceReferenceTests.cs",
+            "TreeViewSelectionTests.cs",
+        }, outOfScopeThemed);
     }
 
     [Fact]
@@ -76,6 +117,9 @@ public sealed class VisualThemeRestoreInventoryTests
         Assert.False(ContainsBareStaRun("StaRunner.RunWithTimeout(() => { }, TimeSpan.FromSeconds(30));"));
         Assert.False(ContainsBareStaRun("var s = \"StaRunner.Run(\";"));
         Assert.False(ContainsBareStaRun("// StaRunner.Run(\nvar x = 1;"));
+        // Round-25 F25-QA-03: a newline (or CRLF) before the '(' must not evade the detector.
+        Assert.True(ContainsBareStaRun("StaRunner.Run\n(() => { });"));
+        Assert.True(ContainsBareStaRun("StaRunner.Run\r\n(() => { });"));
 
         var root = RepoRoot();
         var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs")
@@ -99,6 +143,15 @@ public sealed class VisualThemeRestoreInventoryTests
             $"RunVisual scan found only {runVisualCount} call sites - the adoption floor must fail loud, not pass vacuously (round-24 F24-QA-04)");
         Assert.True(offenders.Count == 0,
             "Visual files use unbounded StaRunner.Run( instead of RunVisual at a visual choke point: " + string.Join(", ", offenders));
+
+        // Round-25 F25-QA-03: the wrapper body itself is pinned - RunVisual must
+        // delegate to the 30 s RunWithTimeout, not degrade to the unbounded Run.
+        var staText = StripCommentsAndStrings(File.ReadAllText(
+            Path.Combine(root, "tests", "Crystal.UI.Tests", "StaRunner.cs")));
+        var bodyAt = staText.IndexOf("public static void RunVisual", StringComparison.Ordinal);
+        Assert.True(bodyAt >= 0, "StaRunner.RunVisual declaration not found (round-25 F25-QA-03)");
+        var body = staText.Substring(bodyAt, Math.Min(200, staText.Length - bodyAt));
+        Assert.Contains("RunWithTimeout(action, TimeSpan.FromSeconds(30), caller)", body);
     }
 
     [Fact]
@@ -178,7 +231,7 @@ public sealed class VisualThemeRestoreInventoryTests
                 return false;
 
             var probe = at + "StaRunner.Run".Length;
-            while (probe < text.Length && (text[probe] == ' ' || text[probe] == '\t'))
+            while (probe < text.Length && (text[probe] == ' ' || text[probe] == '\t' || text[probe] == '\r' || text[probe] == '\n'))
                 probe++;
             if (probe < text.Length && text[probe] == '(')
                 return true;

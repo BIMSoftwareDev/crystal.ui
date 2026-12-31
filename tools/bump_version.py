@@ -1486,7 +1486,8 @@ def _perf_problems() -> list:
             changed = []
             for name in _diff_names():
                 if name in ("Directory.Build.props", "global.json", "nuget.config",
-                            "tests/Crystal.UI.Tests/xunit.runner.json"):
+                            "tests/Crystal.UI.Tests/xunit.runner.json",
+                            "tests/Crystal.UI.LogicTests/coverlet.runsettings"):
                     # Build/restore/test-runner inputs: they change what is built and
                     # measured even though no measured source changed (F13-PERF-01);
                     # the root nuget.config has counted since round-20 F20-PERF-06.
@@ -1499,7 +1500,10 @@ def _perf_problems() -> list:
                 elif name.startswith(("src/Crystal.UI/", "src/Crystal.UI.Demo/",
                                        "samples/CrystalClashRevitDemo/",
                                        "tests/Crystal.UI.Tests/",
-                                       "tests/Crystal.UI.TemplateHost/")):
+                                       "tests/Crystal.UI.TemplateHost/",
+                                       "tests/Crystal.UI.LogicTests/",
+                                       "tests/Crystal.UI.LogicCore/",
+                                       "tests/Crystal.UI.FreshProbe/")):
                     if (name.endswith((".cs", ".xaml", ".resx"))
                             or "/Themes/Resources/" in name
                             or name.endswith((".props", ".targets"))):
@@ -1581,6 +1585,48 @@ def _perf_problems() -> list:
                 problems.append(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
             if perf.count("first window in a fresh process") != 1:
                 problems.append(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
+            # Round-25 F25-PERF-04: the prose numbers inside the recorded segments must
+            # agree with each other - rep-list minima/maxima vs the quoted minima and
+            # worst-of-reps, the fresh segment medians+ranges shape, and the counts
+            # sentence vs the pinned name lists (the gate previously parsed none of it).
+            def _rep_lists(label_pat):
+                _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
+                if not _m:
+                    return None
+                return [[float(v) for v in _g.split(', ')] for _g in _m.groups()]
+            _set_lists = _rep_lists(r"SetTheme reps recorded at [^:]+:")
+            _pumped_lists = _rep_lists(r"pumped reps recorded at [^:]+:")
+            for _lbl, _lists in (("SetTheme reps", _set_lists), ("pumped reps", _pumped_lists)):
+                if _lists is None or any(len(_d) != 5 for _d in _lists):
+                    problems.append(f"docs/PERF.md {_lbl} lists must parse as two 5-rep lists (round-25 F25-PERF-04): {_lists}")
+            _minima_m = re.search(r"SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
+            if not _minima_m:
+                problems.append("docs/PERF.md SetTheme-only minima segment missing (round-25 F25-PERF-04)")
+            elif _set_lists is not None and len(_set_lists) == 2:
+                _mins = [float(_minima_m.group(1)), float(_minima_m.group(2))]
+                _calc = [min(_d) for _d in _set_lists]
+                if _calc != _mins:
+                    problems.append(f"docs/PERF.md SetTheme-only minima drift vs the rep lists (round-25 F25-PERF-04): quoted {_mins}, lists give {_calc}")
+            _worst_m = re.search(r"worst-of-reps recorded at [^:]+: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
+            if not _worst_m:
+                problems.append("docs/PERF.md worst-of-reps segment missing (round-25 F25-PERF-04)")
+            elif _pumped_lists is not None and len(_pumped_lists) == 2:
+                _worsts = [float(_worst_m.group(1)), float(_worst_m.group(2))]
+                _calc_w = [max(_d) for _d in _pumped_lists]
+                if _calc_w != _worsts:
+                    problems.append(f"docs/PERF.md worst-of-reps drift vs the pumped rep lists (round-25 F25-PERF-04): quoted {_worsts}, lists give {_calc_w}")
+            if not re.search(r"first window in a fresh process \(report only\): icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms \(3-spawn ranges: icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms,", perf):
+                problems.append("docs/PERF.md fresh-process segment lacks the medians+ranges shape (round-25 F25-PERF-04)")
+            _cnt_m = re.search(r"\((\d+) net10\.0-windows at [^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf)
+            def _name_count(rel):
+                _p = ROOT / rel
+                if not _p.is_file():
+                    return None
+                return len([_l for _l in _p.read_text(encoding='utf-8-sig').splitlines() if _l.strip()])
+            _exp_counts = (_name_count(".github/test-names/test-results-net10.txt"),
+                           _name_count(".github/test-names/test-results-logic.txt"))
+            if not _cnt_m or _exp_counts[0] is None or _exp_counts[1] is None or (int(_cnt_m.group(1)), int(_cnt_m.group(2))) != _exp_counts:
+                problems.append(f"docs/PERF.md test-count sentence drift (round-25 F25-PERF-04): quoted {(_cnt_m.groups() if _cnt_m else None)}, pinned name lists give {_exp_counts}")
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
             if _run_m and _perf_decision == "skip-waived":

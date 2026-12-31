@@ -81,9 +81,10 @@ public class StartupPerformanceTests
     /// Recalibrated 80 -> 100 ms in round-23 F23-QA-01 from the observed 81-85 ms firing
     /// minima (four documented occurrences), with timed reps raised 3 -> 5; every timed rep
     /// is transcribed into docs/PERF.md since round-23 F23-PERF-01 so the tail stays visible.
-    /// Watch trigger (round-24 F24-QA-06/F24-PERF-01): if a recorded SetTheme-only minimum
-    /// exceeds 90 ms in two consecutive recordings, re-open the reps-versus-budget
-    /// calibration; the recorder warns earlier on tail pressure. Budgets are not
+    /// Watch state (round-24 F24-QA-06/F24-PERF-01, durable home round-25 F25-PERF-01):
+    /// docs/PERF.md records the state in the worst-of-reps segment - raised when 2+ of
+    /// 5 SetTheme reps in a direction reach this sub-budget or a pumped minimum exceeds
+    /// 135 ms; two consecutive raised recordings open a budget review. Budgets are not
     /// raised for slow pools alone.</summary>
     private const long ThemeSwitchSetThemeBudgetMs = 100;
 
@@ -571,6 +572,7 @@ public class StartupPerformanceTests
         var pumpedRepsToDark = new System.Collections.Generic.List<double>();
         var pumpedRepsToLight = new System.Collections.Generic.List<double>();
         var largeSwitchMs = double.MaxValue;
+        var largeSwitchReps = 0;
 
         StaRunner.Run(() =>
         {
@@ -697,8 +699,10 @@ public class StartupPerformanceTests
                     ThemeManager.SetTheme(rep % 2 == 0 ? CrystalThemeVariant.Light : CrystalThemeVariant.Dark);
                     largeWatch.Stop();
                     largeSwitchMs = Math.Min(largeSwitchMs, largeWatch.Elapsed.TotalMilliseconds);
+                    largeSwitchReps++;
                 }
                 largeWindow.Close();
+                Assert.Equal(3, largeSwitchReps);
             }
             finally
             {
@@ -1144,6 +1148,7 @@ public class StartupPerformanceTests
     {
         var best = double.MaxValue;
         var largeShowMs = double.MaxValue;
+        var largeShowReps = 0;
 
         StaRunner.Run(() =>
         {
@@ -1197,8 +1202,10 @@ public class StartupPerformanceTests
                     largeRenderTarget.Render(largeWindow.Content as System.Windows.Media.Visual);
                     largeWatch.Stop();
                     largeShowMs = Math.Min(largeShowMs, largeWatch.Elapsed.TotalMilliseconds);
+                    largeShowReps++;
                     largeWindow.Close();
                 }
+                Assert.Equal(3, largeShowReps);
             }
             finally
             {

@@ -508,6 +508,9 @@ jobs:
           # name and unquoted keys keep the line-floor parser in tools/bump_version.py
           # matching only the $floors hashtable above.
           $branchFloors = @{ net10 = 0.31 }
+          # Single-leg topology (round-25 F25-QA-05): the one-element loop and the
+          # one-entry floor hashtables above are the retained shape of the retired
+          # multi-leg machinery; there is exactly one leg to iterate.
           foreach ($short in @('net10')) {
             $files = @(Get-ChildItem TestResults -Filter "coverage-$short.xml") + @(Get-ChildItem TestResults -Filter "coverage-$short-*.xml")
             if (-not $files) {
@@ -581,6 +584,8 @@ jobs:
             # 'low' rows are two-field (low<TAB>class) or the explicit single-leg form
             # low<TAB>net10<TAB>class; anything else is malformed and fails the step
             # (round-23 F23-QA-09: the leg column is net10-only in the single-leg world).
+            # Round-25 F25-QA-05: no row uses the three-field form today (every 'low'
+            # row is two-field); the branch is retained legacy form, kept fail-closed.
             $lowExceptions = @()
             foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
               if ($allowLine -like "low`t*") {

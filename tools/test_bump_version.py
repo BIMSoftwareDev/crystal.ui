@@ -417,7 +417,8 @@ class HelperTests(unittest.TestCase):
     def test_recorder_segments_do_not_compound(self):
         # Round-22 F22-PERF-01: applying the recorder segment rewrites twice must
         # keep exactly one spread/warm/first-ever segment (no compounding); round-23
-        # F23-PERF-01/03 extend the same count discipline to reps + 144-DPI segments.
+        # F23-PERF-01/03 extend the same count discipline to reps + 144-DPI segments;
+        # round-25 F25-PERF-04 feeds len-5 rep fakes (recorder asserts at transcription).
         import importlib.util
         _root = pathlib.Path(__file__).resolve().parents[1]
         _spec = importlib.util.spec_from_file_location('perf_rerecord', _root / 'tools' / 'perf_rerecord.py')
@@ -428,7 +429,7 @@ class HelperTests(unittest.TestCase):
             return {'net10': {'theme': [10.0, 9.0, 8.0], 'hc_first': 5.0, 'cache_hit': 6.0,
                              'switch_worst': [7.0, 8.0], 'cold_switch': 1.0, 'settheme': [2.0, 3.0],
                              'cards144': 4.0, 'large_switch': 11.0, 'large_show': 12.0,
-                             'set_reps': [[2.0, 3.0], [4.0, 5.0]], 'pumped_reps': [[6.0, 7.0], [8.0, 9.0]], 'fresh': [1.0, 2.0, 3.0, 6.0], 'fresh_ranges': [0.1, 0.2, 0.3, 0.4],
+                             'set_reps': [[2.0, 3.0, 4.0, 5.0, 6.0], [4.0, 5.0, 6.0, 7.0, 8.0]], 'pumped_reps': [[6.0, 7.0, 8.0, 9.0, 10.0], [8.0, 9.0, 10.0, 11.0, 12.0]], 'fresh': [1.0, 2.0, 3.0, 6.0], 'fresh_ranges': [0.1, 0.2, 0.3, 0.4],
                              'spread_max': spread, 'warm_search': [99.0, warm_ms]}}
         _t1, _, _ = _mod.apply_segments(_text, _fake(0.5, 1.5), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)
         _t2, _, _ = _mod.apply_segments(_t1, _fake(9.9, 9.9), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)
@@ -677,6 +678,8 @@ class HelperTests(unittest.TestCase):
             "tests/Crystal.UI.Tests/", "tests/Crystal.UI.Tests/PublicApi.snapshot.txt",
             "tests/Crystal.UI.Tests/StartupPerformanceTests.cs",
             "tests/Crystal.UI.Tests/xunit.runner.json", "tools/extract_workflow_pwsh.py",
+            "tests/Crystal.UI.LogicTests/coverlet.runsettings",  # F25-PERF-03 counted-input name
+            "tests/Crystal.UI.FreshProbe/", "tests/Crystal.UI.LogicCore/", "tests/Crystal.UI.LogicTests/",  # F25-PERF-03 counted prefixes
         }
         _unknown = sorted(_captured - _copied - _clone_ok)
         self.assertEqual(_unknown, [], "checker reads not covered by the fixture copy list or the clone set - extend _make_valid_fixture deliberately")

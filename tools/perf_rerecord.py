@@ -125,7 +125,7 @@ def collect(artifacts):
     return data
 
 
-def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
+def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch=135, watch_state='watch: clear'):
     """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
     def f1(v):
         return f"{v:.1f}"
@@ -164,6 +164,8 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
     # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
     _sr = data['net10']['set_reps']
     _pr = data['net10']['pumped_reps']
+    # Round-25 F25-PERF-04: rep counts are asserted at transcription too, not only in collect.
+    assert all(len(_d) == 5 for _d in _sr + _pr), (_sr, _pr)
     worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
                  f"Light->Dark {f1ms(data['net10']['switch_worst'][0])} ms, "
                  f"Dark->Light {f1ms(data['net10']['switch_worst'][1])} ms "
@@ -181,7 +183,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
                  f"Dark->Light [{', '.join(f1ms(v) for v in _sr[1])}] ms; "
                  f"pumped reps recorded at {label} ({date_str}): "
                  f"Light->Dark [{', '.join(f1ms(v) for v in _pr[0])}] ms, "
-                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01; watch round-24 F24-PERF-01: the recorder warns when 2+ of 5 reps in a direction exceed the sub-budget or a pumped minimum exceeds 135 ms, and two consecutive recordings with either warning open a budget review)")
+                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01; watch round-24 F24-PERF-01 durable state round-25 F25-PERF-01: {watch_state}; raised when 2+ of 5 SetTheme reps in a direction reach the {set_budget} ms sub-budget or a pumped minimum exceeds {pumped_watch} ms, and two consecutive raised recordings open a budget review)")
     # Wholesale segment replace anchored on the sanctioned-response tail, so segment
     # extensions (reps transcription, scope labels) cannot strand a stale suffix.
     pat = (r'recorded beside the minima in the summary'
@@ -293,19 +295,30 @@ def main():
         _offenders.append('theme-hc')
     if any(_v >= 2 * budget_const(tests_src, 'ThemeSwitchBudgetMs') for _v in data['net10']['switch_worst']):
         _offenders.append('switch_worst')
-    # Round-24 F24-PERF-02 sanity backstop (orders of magnitude above the recorded
-    # distribution; the probe fact carries the tighter loose smoke budgets).
-    if max(data['net10']['fresh'][:3]) >= 30_000 or data['net10']['fresh'][3] >= 60_000:
+    # Round-25 F25-PERF-05 sanity backstop: the probe fact's own Fresh*BudgetMs
+    # constants (tightened in F25-QA-06), replacing the detached 30 s/60 s literals;
+    # ranges are sanity-checked against the same budgets (range <= budget).
+    _fresh_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'FreshProcessProbeTests.cs').read_text(encoding='utf-8-sig')
+    _fresh_budgets = [budget_const(_fresh_src, _n) for _n in
+                      ('FreshIconsBudgetMs', 'FreshThemeBudgetMs', 'FreshShowBudgetMs', 'FreshTotalBudgetMs')]
+    if any(data['net10']['fresh'][_i] >= _fresh_budgets[_i] for _i in range(4)):
         _offenders.append('fresh_sanity')
+    if any(data['net10']['fresh_ranges'][_i] > _fresh_budgets[_i] for _i in range(4)):
+        _offenders.append('fresh_range_sanity')
     assert not _offenders, f'over-budget values in run artifacts (round-21 F21-PERF-04): {_offenders}'
     # Round-24 F24-PERF-01 watch (warning, not an offender): tail pressure the
-    # minima-based budgets cannot see. Two consecutive recordings with either
-    # warning open a budget-review slice; budgets are never raised for slow pools.
+    # minima-based budgets cannot see. Round-25 F25-PERF-01: the state is recorded
+    # in the PERF.md segment itself (watch: clear/raised) so the consecutive row
+    # survives segment replacement; two consecutive raised recordings open a
+    # budget-review slice; budgets are never raised for slow pools. The pumped
+    # threshold derives from the switch budget (0.9x = 135 ms at 150 ms).
     _set_over = [sum(1 for _v in _dir if _v >= _set_budget) for _dir in data['net10']['set_reps']]
+    _pumped_watch = int(0.9 * budget_const(tests_src, 'ThemeSwitchBudgetMs'))
+    _watch_raised = any(_c >= 2 for _c in _set_over) or max(data['net10']['switch']) > _pumped_watch
     if any(_c >= 2 for _c in _set_over):
         print(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
-    if max(data['net10']['switch']) > 135:
-        print(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds 135 ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
+    if max(data['net10']['switch']) > _pumped_watch:
+        print(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     print('headrooms:', H)
 
@@ -403,7 +416,14 @@ def main():
 
     t = chr(10).join(lines) + chr(10)
 
-    t, label, date_str = apply_segments(t, data, args.label, args.date, full, args.run, _set_budget)
+    _prev_watch_raised = 'watch: raised' in t
+    _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
+                    if (_watch_raised and _prev_watch_raised)
+                    else ('watch: raised' if _watch_raised else 'watch: clear'))
+    if _watch_raised and _prev_watch_raised:
+        print('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
+    t, label, date_str = apply_segments(t, data, args.label, args.date, full, args.run, _set_budget,
+                                        pumped_watch=_pumped_watch, watch_state=_watch_state)
     # Coverage sentence: the recording triple is the LAST match (the paragraph
     # also quotes a historical triple first).
     cov_matches = list(re.finditer(r'[\d.]+ % \(net10\.0-windows\)', t))

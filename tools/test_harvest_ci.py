@@ -148,6 +148,27 @@ class MainTests(unittest.TestCase):
             self.assertEqual(2, code)
             self.assertIn("no actual-goldens", out.getvalue())
 
+    def test_main_copy_goldens_pinned_mismatch_fails(self):
+        # Round-25 F25-QA-02: on-disk vs PinnedCounts mismatch exits 2 (was print-only);
+        # baselines and parity copies are reported separately.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            inv = root / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+            inv.parent.mkdir(parents=True)
+            inv.write_text('private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)\n'
+                           '    {\n        [""] = 2,\n    };\n', encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--copy-goldens"])
+            self.assertEqual(2, code)
+            self.assertIn("golden total mismatch", out.getvalue())
+            self.assertIn("baselines-copied=1", out.getvalue())
+            self.assertIn("parity-copied=0", out.getvalue())
+
     def test_main_missing_trx_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = io.StringIO()
@@ -207,10 +228,11 @@ class GoldenCopyTests(unittest.TestCase):
             parity.parent.mkdir(parents=True)
             parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
             out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
-            copied = harvest.copy_goldens(artifacts, out_root, root)
+            baselines, parity = harvest.copy_goldens(artifacts, out_root, root)
             self.assertEqual(b"PNGDATA", (out_root / "views" / "home.png").read_bytes())
             self.assertEqual(b"PNGDATA", (root / "docs" / "1.png").read_bytes())
-            self.assertEqual(2, len(copied))
+            self.assertEqual(1, len(baselines))
+            self.assertEqual(1, len(parity))
 
 
 if __name__ == "__main__":

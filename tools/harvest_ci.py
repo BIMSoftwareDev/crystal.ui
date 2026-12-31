@@ -146,7 +146,8 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
     screenshot copies from the refreshed baselines (round-23 F23-QA-04)."""
     source_root = Path(artifacts_dir) / "actual-goldens"
     dest_root = Path(goldens_out)
-    copied = []
+    baselines = []
+    parity_copied = []
     for source in sorted(source_root.rglob("*.png")):
         rel = source.relative_to(source_root)
         # Round-23 harvest fix: CI actuals are named <baseline>.actual.png; copying
@@ -157,9 +158,9 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
         dest = dest_root / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
-        copied.append(dest)
+        baselines.append(dest)
     prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
-    copied_set = set(copied)
+    copied_set = set(baselines)
     missing_parity = []
     for doc_rel, golden_rel in read_parity_pairs(repo_root):
         rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
@@ -172,10 +173,10 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
         dest = Path(repo_root) / doc_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
-        copied.append(dest)
+        parity_copied.append(dest)
     if missing_parity:
         raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
-    return copied
+    return baselines, parity_copied
 
 
 def pinned_golden_total(repo_root):
@@ -267,14 +268,18 @@ def main(argv=None):
             return 2
         dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
         try:
-            copied = copy_goldens(artifacts, dest_root, root)
+            baselines_copied, parity_copied = copy_goldens(artifacts, dest_root, root)
         except ValueError as exc:
             out.write(f"error: {exc}\n")
             return 2
-        for dest in copied:
+        for dest in baselines_copied + parity_copied:
             out.write(f"  golden copied to {dest}\n")
         on_disk = len([p for p in dest_root.rglob("*.png") if not p.name.endswith(".actual.png")])
-        out.write(f"goldens: copied={len(copied)} baselines-on-disk={on_disk} pinned={pinned_golden_total(root)} (round-24 F24-QA-03)\n")
+        pinned = pinned_golden_total(root)
+        out.write(f"goldens: baselines-copied={len(baselines_copied)} parity-copied={len(parity_copied)} baselines-on-disk={on_disk} pinned={pinned} (round-25 F25-QA-02)\n")
+        if pinned is not None and (on_disk != pinned or len(baselines_copied) < pinned):
+            out.write(f"error: golden total mismatch (round-25 F25-QA-02): baselines-on-disk={on_disk} baselines-copied={len(baselines_copied)} pinned={pinned} - the baseline tree drifted from BaselineInventoryTests.PinnedCounts\n")
+            return 2
 
     if args.run:
         out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {args.run} "

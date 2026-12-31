@@ -92,7 +92,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    the harvest with `python3 tools/harvest_ci.py --run <id> --artifacts artifacts` (add
    `--write-names` to rewrite the pinned lists, `--copy-snapshot` to copy a snapshot
    actual, `--copy-goldens` to copy golden actuals and sync the README screenshot
-   copies): it extracts the sorted name sets, diffs them against the pins and prints the
+   copies). The `<id>` must be the CI run at that commit (confirm `workflowName` is CI and `headSha` matches): CodeQL also runs on the same push SHA and its runs carry no `test-results-net10` artifact (round-25 F25-OPS-02); it extracts the sorted name sets, diffs them against the pins and prints the
    ci.yml literal moves; the remaining edits stay explicit in the harvest commit. Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values
@@ -264,8 +264,9 @@ the variable at each release and remove it as soon as the secret lands.
 
 - **Pause decision for 2.3.0** — decided 2026-12-31: github-only for now; the owner keeps distribution on GitHub releases and defers nuget.org publication until a NUGET_API_KEY is provisioned (owner decision recorded at round-24 close, 2026-12-31)
 
-**Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
-exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).
+**Publish floor (F9-OPS-01, synced round-25 F25-CON-01):** the manual Publish workflow supports releases **>= v2.0.0** (its
+exact-set verifier asserts the exact four-asset set the `publish.yml` header describes: SBOM,
+attestations and satellite resource assemblies).
 Older releases fail its exact-set assert by design.
 
 **Proven vs unproven (F9-PM-08):** the Publish workflow was exercised end-to-end on the v1.6.0 assets

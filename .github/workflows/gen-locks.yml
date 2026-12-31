@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: gen-locks
+  cancel-in-progress: false
+
 jobs:
   locks:
     name: Restore on Windows and upload the lock files

@@ -41,6 +41,9 @@ localized host renames those controls in their own application. (Round-19 F19-A1
 | `ComboBoxItem`, `MenuItem` | `IsHighlighted` highlight (keyboard navigation in menus/lists) |
 | `RadioButton`, `CardRadioButton` | `PART_FocusRing` in the template |
 | `TreeViewItem` | `PART_FocusRing` in the template |
+| `Slider` | `PART_FocusRing` in the template, triggered by `IsKeyboardFocused` |
+| `ToggleButton` | `PART_FocusRing` in the template, triggered by `IsKeyboardFocused` |
+| `ListBox` item template | `PART_FocusRing` in the item template, triggered by `IsKeyboardFocused` |
 | `TextBox` | `IsKeyboardFocused`: `SurfaceBorder.BorderBrush` = `TextBoxAssist.FocusedBorderBrush`; with `ShowFocusRing` — `PART_FocusRing`; the `Success`/`Warning`/`Destructive` states change the ring color |
 | `PasswordBox` | like `TextBox` (`IsKeyboardFocusWithin`, `PART_FocusRing`, validation states) |
 | `DataGrid` cell (`DataGridCell`) | `IsKeyboardFocused`: `PART_CellBorder.BorderBrush` = `DataGridAssist.SelectedCellBorderBrush` |
@@ -50,7 +53,7 @@ localized host renames those controls in their own application. (Round-19 F19-A1
 | `ListViewItem` | `Crystal.ListViewItem.FocusVisual` |
 | `TabItem` | `Crystal.TabItem.FocusVisual` |
 | `Snackbar` action / close button | `Crystal.Snackbar.FocusVisual` |
-| `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | not in the tab order (`IsTabStop`/`Focusable` = False) — they need no focus |
+| `ScrollBar` (and its repeat-button and thumb parts), `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | not in the tab order (`IsTabStop`/`Focusable` = False) — they need no focus |
 | Internal parts (`ComboBox.InnerTextBox`, `ComboBox.DropDownToggle`, `PasswordBox.InnerRevealTextBox`, `Tag.CloseButton`) | `Focusable`/`IsTabStop` = False — the owner draws the ring (ComboBox, PasswordBox, Tag) |
 
 BCL controls without a Crystal style (unstyled framework controls used as-is) are unsupported-by-theme:

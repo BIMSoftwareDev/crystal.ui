@@ -1,5 +1,6 @@
 ﻿using Crystal.UI.Theming;
 using Crystal.UI.Windows.Options;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 using Crystal.UI.Localization;
@@ -129,7 +130,7 @@ namespace Crystal.UI.Controls
                 if (depth > 0)
                 {
                     sb.AppendLine();
-                    sb.AppendLine("--- Inner Exception ---");
+                    sb.AppendLine(CrystalStrings.Get("Dialog.InnerExceptionSeparator"));
                 }
 
                 sb.Append(current.GetType().FullName).Append(": ").AppendLine(current.Message);
@@ -142,7 +143,7 @@ namespace Crystal.UI.Controls
                     for (var i = 1; i < agg.InnerExceptions.Count; i++)
                     {
                         sb.AppendLine();
-                        sb.Append($"--- Inner Exception [{i}] ---").AppendLine();
+                        sb.Append(string.Format(CultureInfo.CurrentCulture, CrystalStrings.Get("Dialog.InnerExceptionSeparatorIndexed"), i)).AppendLine();
                         sb.AppendLine(agg.InnerExceptions[i].ToString().Trim());
                     }
                 }

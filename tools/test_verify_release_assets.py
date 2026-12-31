@@ -46,7 +46,11 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   drop_first_party_licence=False, drop_nice3point_component=False,
                   drop_satellite=False, drop_library_depends_edge=False,
                   drop_templates_depends_head=False, extra_library_component=False,
-                  extra_dependency_entry=False) -> None:
+                  extra_dependency_entry=False, duplicate_tsv_name=False,
+                  malformed_digest=False, duplicate_bom_ref=False,
+                  drop_root_licence=False, wrong_nice_versions=False,
+                  duplicate_library_depends_edge=False,
+                  templates_lib_entry=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     _lib_entries = [f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms]
@@ -55,7 +59,7 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     payloads = {
         LIB: _zip_bytes(_lib_entries),
         SNUPKG: b'symbols-bytes',
-        TEMPLATES: b'templates-bytes',
+        TEMPLATES: _zip_bytes(['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['content/readme.md']),
     }
     digests = {}
     for name, data in payloads.items():
@@ -67,6 +71,9 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     ]
     if corrupt_sbom_hash:
         file_components[0] = {'type': 'file', 'name': LIB, 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]}
+    if duplicate_bom_ref:
+        file_components[0]['bom-ref'] = 'dup-ref'
+        file_components[1]['bom-ref'] = 'dup-ref'
     if duplicate_file_component:
         file_components.append(dict(file_components[0]))
     if extra_file_component:
@@ -105,7 +112,8 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
         library_node['licenses'] = [{'expression': 'MIT AND ISC'}]
         templates_node['licenses'] = []
     _nice_ids = ['nice3point.revit.api.revitapi', 'nice3point.revit.api.revitapiui']
-    nice_refs = [f'pkg:nuget/{i}@{v}' for i in _nice_ids for v in ('2025.4.60', '2027.4.0')]
+    _nice_versions = ('2099.9.8', '2099.9.9') if wrong_nice_versions else ('2025.4.60', '2027.4.0')
+    nice_refs = [f'pkg:nuget/{i}@{v}' for i in _nice_ids for v in _nice_versions]
     if drop_nice3point_component:
         nice_refs = nice_refs[:-1]
     _extra = [{'type': 'library', 'bom-ref': 'pkg:nuget/evil@1.0.0'}] if extra_library_component else []
@@ -113,12 +121,18 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
-            'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
+            'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY) + [sorted(THIRD_PARTY)[0]] if duplicate_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
+    if drop_root_licence:
+        sbom['metadata']['component']['licenses'] = [{'expression': 'MIT'}]
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
     if corrupt_lib_digest:
         digests[LIB] = '0' * 64
     lines = [f'{name}\tsha256:{digest}' for name, digest in sorted(digests.items())]
+    if malformed_digest:
+        lines[0] = lines[0].split('\t')[0] + '\tsha256:ABCD'
+    if duplicate_tsv_name:
+        lines.append(lines[0])
     if extra_asset:
         lines.append('BIMSoftwareDev.Crystal.UI.9.9.9.nupkg\tsha256:' + 'a' * 64)
     if missing_downloaded:
@@ -237,6 +251,48 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(extra_file_component=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('SBOM file component set mismatch', result.stderr)
+
+    def test_wrong_nice3point_versions_fail(self):
+        # Round-25 F25-CON-02: a distinct-version swap must fail, not verify.
+        result = self.run_case(wrong_nice_versions=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F25-CON-02', result.stdout + result.stderr)
+
+    def test_duplicate_tsv_name_fails(self):
+        # Round-25 F25-CON-03: the duplicate release-record name assert needs a mutant.
+        result = self.run_case(duplicate_tsv_name=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('duplicate release asset name', result.stderr)
+
+    def test_malformed_digest_fails(self):
+        # Round-25 F25-CON-03: a short/uppercase digest must fail the format assert.
+        result = self.run_case(malformed_digest=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('no SHA-256 digest', result.stderr)
+
+    def test_duplicate_bom_ref_fails(self):
+        # Round-25 F25-CON-03: duplicate bom-ref on file components must fail.
+        result = self.run_case(duplicate_bom_ref=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('duplicate SBOM component bom-ref', result.stderr)
+
+    def test_dropped_root_licence_fails(self):
+        # Round-25 F25-CON-03: truncating only the root-component licence must fail.
+        result = self.run_case(drop_root_licence=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('root-component', result.stdout + result.stderr)
+
+    def test_duplicate_library_depends_edge_fails(self):
+        # Round-25 F25-CON-03: a duplicated library dependsOn edge must fail the len pin.
+        result = self.run_case(duplicate_library_depends_edge=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F22-OPS-09', result.stdout + result.stderr)
+
+    def test_templates_lib_entry_fails(self):
+        # Round-25 F25-CON-03: a stray lib/ entry in Templates must fail.
+        result = self.run_case(templates_lib_entry=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('content-only', result.stdout + result.stderr)
 
     def test_missing_downloaded_asset_fails(self):
         result = self.run_case(missing_downloaded=True)

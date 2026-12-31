@@ -39,7 +39,9 @@ jobs:
           persist-credentials: false
 
       # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
-      # legs and the shipped legs run the same SDK build, not merely the same band.
+      # legs and the shipped legs share the same global.json resolution within a run
+      # (rollForward: latestFeature can still float the feature band between days,
+      # round-25 F25-OPS-03).
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
@@ -314,7 +316,9 @@ jobs:
           persist-credentials: false
 
       # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
-      # legs and the shipped legs run the same SDK build, not merely the same band.
+      # legs and the shipped legs share the same global.json resolution within a run
+      # (rollForward: latestFeature can still float the feature band between days,
+      # round-25 F25-OPS-03).
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
@@ -685,7 +689,9 @@ jobs:
           persist-credentials: false
 
       # SDK pinned via global.json like the pack legs (round-23 F23-OPS-05): the tested
-      # legs and the shipped legs run the same SDK build, not merely the same band.
+      # legs and the shipped legs share the same global.json resolution within a run
+      # (rollForward: latestFeature can still float the feature band between days,
+      # round-25 F25-OPS-03).
       - name: Setup .NET (10 for net10.0-windows and .slnx)
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:

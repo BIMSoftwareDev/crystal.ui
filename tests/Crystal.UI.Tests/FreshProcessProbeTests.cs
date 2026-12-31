@@ -20,8 +20,9 @@ namespace Crystal.UI.Tests;
 /// round-24 F24-QA-07 and tightened in round-25 F25-QA-06 (about 3x the recorded
 /// maxima: icons 236.4, theme 554.0, show 564.8, total 1298.8 ms; the budgets are
 /// the Fresh*BudgetMs constants below, also read by the PERF recorder). The recorded
-/// medians ride the startup-perf artifact into docs/PERF.md and stay report-only
-/// transcriptions, not regression budgets.</summary>
+/// medians ride the startup-perf artifact into docs/PERF.md and are transcribed
+/// report-only values: the smoke budgets above are the asserted guard, the
+/// transcribed medians are not regression budgets.</summary>
 public sealed class FreshProcessProbeTests
 {
     private readonly ITestOutputHelper _output;
@@ -56,7 +57,7 @@ public sealed class FreshProcessProbeTests
             ranges[segment] = values[2] - values[0];
         }
 
-        var summary = "Fresh process first window (spawned probe, report only): "
+        var summary = "Fresh process first window (spawned probe, smoke-budgeted medians): "
             + $"FRESH-PROCESS icons {Format(medians[0])} ms, theme {Format(medians[1])} ms, show {Format(medians[2])} ms, total {Format(medians[3])} ms "
             + $"(ranges over 3 cold spawns: icons {Format(ranges[0])} ms, theme {Format(ranges[1])} ms, show {Format(ranges[2])} ms, total {Format(ranges[3])} ms; "
             + "round-24 F24-PERF-02 median of 3, round-23 F23-PERF-02; warm minima stay the regression budgets)";

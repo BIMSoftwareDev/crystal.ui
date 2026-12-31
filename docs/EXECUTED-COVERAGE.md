@@ -16,7 +16,7 @@ over- and under-count real execution. The list is a triage inventory, not a cove
 claim. Build output (`bin/`/`obj/`) is excluded from the scan on both sides so the set
 is identical locally and in CI.
 
-`NameReferencedCoverageInventoryTests` recomputes the scan from the built assembly on every leg
+`NameReferencedCoverageInventoryTests` recomputes the scan from the built assembly on the net10 leg
 and fails when the snapshot-only set drifts from the list below, so new public types must
 be named by a test or added here deliberately.
 

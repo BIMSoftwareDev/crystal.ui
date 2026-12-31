@@ -97,6 +97,12 @@
   <data name="Dialog.CopyText" xml:space="preserve">
     <value>Tekst kopiëren</value>
   </data>
+  <data name="Dialog.InnerExceptionSeparator" xml:space="preserve">
+    <value>--- Interne uitzondering ---</value>
+  </data>
+  <data name="Dialog.InnerExceptionSeparatorIndexed" xml:space="preserve">
+    <value>--- Interne uitzondering [{0}] ---</value>
+  </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>Geen gegevens om weer te geven.</value>
   </data>

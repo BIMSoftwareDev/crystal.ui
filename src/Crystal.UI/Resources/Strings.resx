@@ -99,6 +99,12 @@
   <data name="Dialog.CopyText" xml:space="preserve">
     <value>Copy text</value>
   </data>
+  <data name="Dialog.InnerExceptionSeparator" xml:space="preserve">
+    <value>--- Inner Exception ---</value>
+  </data>
+  <data name="Dialog.InnerExceptionSeparatorIndexed" xml:space="preserve">
+    <value>--- Inner Exception [{0}] ---</value>
+  </data>
   <data name="DataGrid.EmptyText" xml:space="preserve">
     <value>No data to display.</value>
   </data>

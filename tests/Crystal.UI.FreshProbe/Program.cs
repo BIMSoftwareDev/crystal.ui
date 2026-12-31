@@ -11,9 +11,10 @@ using Crystal.UI.Theming;
 // Round-23 F23-PERF-02: cold first-window probe for the Revit add-in scenario the
 // warm-process budgets cannot see. Times first icons + first theme + first show in
 // this fresh process (cold JIT, embedded resources, first XAML parse) and prints one
-// parseable line. Report-only: the spawning fact asserts only that the probe ran and
-// produced finite segments; calibration budgets land once a distribution is recorded
-// in docs/PERF.md.
+// parseable line. The spawning fact reduces three cold spawns to per-segment
+// medians and asserts them under loose smoke budgets (the Fresh*BudgetMs constants
+// in FreshProcessProbeTests); the medians are transcribed report-only into
+// docs/PERF.md, not regression budgets (round-25 F25-PERF-02).
 internal static class Program
 {
     [STAThread]

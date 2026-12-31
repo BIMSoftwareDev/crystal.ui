@@ -105,8 +105,10 @@ def main() -> int:
     _nice = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
     _nice_ids = {r.rsplit('@', 1)[0] for r in _nice}
     assert len(_nice) == 4 and _nice_ids == {'pkg:nuget/nice3point.revit.api.revitapi', 'pkg:nuget/nice3point.revit.api.revitapiui'}, f"SBOM Nice3point generated components {_nice} != 2 ids x 2 Revit versions (F22-OPS-09)"
+    _nice_versions = {r.rsplit('@', 1)[1] for r in _nice}
+    assert _nice_versions == {'2025.4.60', '2027.4.0'}, f"SBOM Nice3point versions {sorted(_nice_versions)} != pinned Revit matrix {{'2025.4.60', '2027.4.0'}} (F25-CON-02)"
     _deps = {d.get('ref'): d.get('dependsOn') or [] for d in sbom.get('dependencies', [])}
-    assert set(_deps.get(_library_ref, [])) == expected_third_party, f"SBOM library dependsOn {_deps.get(_library_ref)} != embedded third-party set (F22-OPS-09)"
+    assert len(_deps.get(_library_ref, [])) == 4 and set(_deps.get(_library_ref, [])) == expected_third_party, f"SBOM library dependsOn {_deps.get(_library_ref)} != embedded third-party set (F22-OPS-09)"
     _tpl_deps = _deps.get(_templates_ref, [])
     assert len(_tpl_deps) == 5 and _tpl_deps[0] == _library_ref and set(_tpl_deps[1:]) == set(_nice), f"SBOM Templates dependsOn {_tpl_deps} != [library] + Nice3point set (F22-OPS-09)"
     # Total shape (round-24 F24-CON-02): the subsets above are pinned exactly, and so is
@@ -115,6 +117,8 @@ def main() -> int:
     assert len(sbom.get('dependencies', [])) == 2 and set(_deps) == {_library_ref, _templates_ref}, f"SBOM dependency entries {sorted(str(r) for r in _deps)} != library + Templates (F24-CON-02)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
+            with zipfile.ZipFile(path) as z:
+                assert not [n for n in z.namelist() if n.startswith('lib/')], f"Templates package {path.name} carries lib/ entries (content-only shape, F25-CON-03)"
             continue
         with zipfile.ZipFile(path) as z:
             _names = z.namelist()

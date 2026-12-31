@@ -1066,7 +1066,7 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
 
 
 _LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
-_UK_SPELLING_RE = re.compile(r"\b(behaviours?|colours?|organises?|favours?|centres?)\b", re.I)
+_UK_SPELLING_RE = re.compile(r"\b(behaviours?|colours?|organisations?|organised|organisers?|favours?|centres?|localisations?|localised|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -1231,6 +1231,11 @@ def _living_doc_problems() -> list:
     if _licence_problems:
         problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
     _readme_bad = []
+    # Round-25 F25-I18N-01: headline/target token counts ride the same equality pin as the
+    # WPF ReadmeLocalizationTests counterpart, so a satellite dropping 2025.5 fails locally.
+    _en_readme = ROOT / "README.md"
+    _en_text = _en_readme.read_text(encoding="utf-8-sig") if _en_readme.exists() else ""
+    _en_tokens = {tok: _en_text.count(tok) for tok in ("net48", "Revit 2024", "net10.0-windows", "2025.5")}
     for _rp in sorted(ROOT.glob("README*.md")):
         _rt = _rp.read_text(encoding="utf-8-sig")
         for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows", "Framework 4.8"):
@@ -1241,6 +1246,10 @@ def _living_doc_problems() -> list:
             _readme_bad.append(f"{_rp.name}:alt-Revit2024")
         if _rp.name != "README-nuget-eng.md" and "net10.0-windows" not in _rt.split("[![CI]", 1)[0]:
             _readme_bad.append(f"{_rp.name}:headline-target")
+        if _rp.name not in ("README.md", "README-nuget-eng.md"):
+            for _tok, _expected in _en_tokens.items():
+                if _rt.count(_tok) != _expected:
+                    _readme_bad.append(f"{_rp.name}:{_tok}-count")
         if _rp.name not in ("README.md", "README-nuget-eng.md") and ".NET 8" in _rt:
             _readme_bad.append(f"{_rp.name}:.NET 8 (satellite)")
     if _readme_bad:
@@ -1250,8 +1259,18 @@ def _living_doc_problems() -> list:
     _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0", "per-TFM", "duplicates must agree", "coverage-<leg>", "each leg") if p in _rel_text]
     if _rel_bad:
         problems.append(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
+    # Round-25 F25-DOCS-01/F25-CON-01: the plural-leg and stale-floor bans extend beyond
+    # RELEASE.md to the PERF/EXECUTED docs a maintainer reads when totals move.
+    _perf_topology = ROOT / "docs" / "PERF.md"
+    if _perf_topology.exists() and "per-TFM" in _perf_topology.read_text(encoding="utf-8-sig"):
+        problems.append("retired plural-leg topology in docs/PERF.md (F25-DOCS-01): per-TFM - the test total describes the single net10 leg")
+    _exec_topology = ROOT / "docs" / "EXECUTED-COVERAGE.md"
+    if _exec_topology.exists() and "every leg" in _exec_topology.read_text(encoding="utf-8-sig"):
+        problems.append("retired plural-leg topology in docs/EXECUTED-COVERAGE.md (F25-DOCS-01): every leg - the inventory scan runs on the single net10 leg")
+    if ">= v1.3.7" in _rel_text or ">= v1.2.0" in _rel_text:
+        problems.append("stale publish floor in docs/RELEASE.md (F25-CON-01): the manual Publish floor is >= v2.0.0 - keep the stated floor in sync with publish.yml")
     _uk_texts = {}
-    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/README.md", "templates/crystal-revit-plugin/README.md"):
+    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/README.md", "templates/crystal-revit-plugin/README.md", "README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "docs/LOCALIZATION.md", "docs/README.md"):
         _up = ROOT / _rel
         if _up.exists():
             _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")

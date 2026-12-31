@@ -192,7 +192,7 @@
          override them via DynamicResource), the Actionbar open/close defaults, the
          ToolTipAssist 200/150 ms fallbacks (plus round-24 F24-DSGN-02: the DrawerHost
          reversal floor Math.Max(0.25d, remainingRatio) inside FromTicks x4 and the
-         ToolTipAssist close-scale TotalMilliseconds * 0.7), the Snackbar and
+         ToolTipAssist close-scale TotalMilliseconds * 0.7 with its Math.Max(60.0, TotalMilliseconds * 0.7) floor on the same expression, round-25 F25-DSGN-01), the PackIcon SpinDuration and PackIconContainer SpinDuration defaults of 1.0 s and the ShadowAssist ShadowAnimationDuration default of 180 ms (round-25 F25-DSGN-01), the Snackbar and
          ProgressBarAssist DP
          defaults, the TreeItemsCollapseDecorator fallbacks passed to MotionDurations.Get
          (the token wins when present; its differing fallback values are deliberate

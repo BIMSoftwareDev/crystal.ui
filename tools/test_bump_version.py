@@ -413,6 +413,28 @@ class HelperTests(unittest.TestCase):
         # Round-23 F23-DOCS-06: plural UK stems are flagged too (the template README is gated).
         _uk = bv._uk_spelling_problems({"templates/crystal-revit-plugin/README.md": "Two behaviours and colours\nclean color behavior\n"})
         self.assertTrue(_uk and all(p.startswith("templates/crystal-revit-plugin/README.md:") for p in _uk))
+        # Round-25 F25-I18N-02: widened stems flag UK forms, clean en-US forms stay clean.
+        _uk2 = bv._uk_spelling_problems({"docs/LOCALIZATION.md": "organisation customised recognised minimised programme localisation\norganization customized recognized minimized program localization\n"})
+        self.assertEqual(_uk2, ["docs/LOCALIZATION.md:1"])
+
+    def test_living_doc_headline_and_topology_pins(self):
+        # Round-25 F25-I18N-01/F25-DOCS-01/F25-CON-01: satellite headline token counts,
+        # the PERF/EXECUTED plural-leg bans and the stale publish floor all fail locally.
+        import unittest.mock as _mock
+        with tempfile.TemporaryDirectory() as _tmp:
+            _root = pathlib.Path(_tmp)
+            (_root / "README.md").write_text("net10.0-windows net48 Revit 2024 2025.5\n", encoding="utf-8")
+            (_root / "README.de.md").write_text("net10.0-windows net48 Revit 2024\n", encoding="utf-8")
+            (_root / "docs").mkdir()
+            (_root / "docs" / "PERF.md").write_text("The per-TFM test total\n", encoding="utf-8")
+            (_root / "docs" / "EXECUTED-COVERAGE.md").write_text("on every leg\n", encoding="utf-8")
+            (_root / "docs" / "RELEASE.md").write_text("supports releases >= v1.3.7\n", encoding="utf-8")
+            with _mock.patch.object(bv, "ROOT", _root):
+                _problems = "\n".join(bv._living_doc_problems())
+            self.assertIn("README.de.md:2025.5-count", _problems)
+            self.assertIn("docs/PERF.md (F25-DOCS-01)", _problems)
+            self.assertIn("docs/EXECUTED-COVERAGE.md (F25-DOCS-01)", _problems)
+            self.assertIn("stale publish floor in docs/RELEASE.md (F25-CON-01)", _problems)
 
     def test_recorder_segments_do_not_compound(self):
         # Round-22 F22-PERF-01: applying the recorder segment rewrites twice must
@@ -665,6 +687,7 @@ class HelperTests(unittest.TestCase):
             "src", "src/", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",  # "src/" is the F21-CON-07 errata prev-tree scan (git objects in the clone)
             "docs/SEMVER.md",  # F22-DOCS-09 UK-spelling gate reads SEMVER from the clone
             "Directory.Build.props",  # F25-CON-04 analyzer-pin read from the clone (copy-list regex requires a slash)
+            "README.md",  # F25-I18N-01 headline-token source read (copy-list regex requires a slash)
             "docs/RELEASE.md", "docs/releases", "samples/CrystalClashRevitDemo/",
             "samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj",
             "samples/CrystalClashRevitDemo/README.md", "src/Crystal.UI.Demo/",
@@ -872,7 +895,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would

@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.27] — 2026-12-31
+
+### Changed
+
+- The error dialog now separates inner-exception blocks with a localized separator in all 21 resource files instead of one hardcoded English line, so a copied error report reads in the dialog language; the text is reached through internal accessors, so the public API and snapshot are unchanged (round-25 F25-I18N-03).
+- Consumer documentation now matches the shipped behavior in the places maintainers copy from: the PERF fresh-process caveat describes the median-of-three smoke-budgeted probe instead of a single report-only sample, the focus-draw table names Slider, ToggleButton, the ListBox item template and ScrollBar, the Metrics enumeration names the SpinDuration and ShadowAnimationDuration defaults and the ToolTip floor of 60, and the upstream divergence recount is refreshed with a PR-head fetch command and a complete sync guard list (round-25 F25-DOCS-01, F25-DOCS-02, F25-A11Y-01, F25-DSGN-01, F25-UP-01, F25-UP-02).
+- Release and publish contracts are tighter and documented at the point of use: the RELEASE publish floor now states the executable >= v2.0.0, the harvest runbook warns that CodeQL runs share the push SHA, the asset verifier pins the Nice3point Revit versions and a content-only Templates package, and the version checker now compares satellite headline token counts, scans the PERF and EXECUTED docs for retired plural-leg wording, widens the UK-spelling stems and living-doc files, and guards the publish floor literal (round-25 F25-CON-01, F25-CON-02, F25-CON-03, F25-I18N-01, F25-I18N-02, F25-OPS-02).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 101, verifier suite 26, harvest tool tests 16, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.4% recording from run 52999236430 at `8ec3683` (slice CI chain 52998519063 -> 52999236430 -> 52999861392 FULL after the internal-accessor fix, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.26] — 2026-12-31
 
 ### Changed

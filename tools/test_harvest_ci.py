@@ -4,9 +4,12 @@
 import contextlib
 import importlib.util
 import io
+import json
 import pathlib
+import subprocess
 import tempfile
 import unittest
+import unittest.mock
 
 _spec = importlib.util.spec_from_file_location(
     "harvest_ci", pathlib.Path(__file__).with_name("harvest_ci.py"))
@@ -234,6 +237,44 @@ class GoldenCopyTests(unittest.TestCase):
             self.assertEqual(1, len(baselines))
             self.assertEqual(1, len(parity))
 
+
+
+class DownloadLegTests(unittest.TestCase):
+    def _fake_run(self, workflow, sha, calls):
+        def fake(cmd, **kwargs):
+            calls.append(list(cmd))
+            if cmd[1:3] == ["run", "view"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(
+                    {"workflowName": workflow, "headSha": sha}), stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        return fake
+
+    def test_codeql_run_refused_before_download(self):
+        # Round-26 F26-OPS-01: a same-SHA CodeQL run fails with guidance, no download.
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(harvest.subprocess, "run", self._fake_run("CodeQL", "abc123", calls)):
+                with self.assertRaises(SystemExit) as cm:
+                    harvest.download_leg("999", tmp, "BIMSoftwareDev/crystal.ui", "abc123")
+            self.assertIn("not a CI run", str(cm.exception))
+            self.assertEqual(1, len(calls))
+
+    def test_ci_run_sha_mismatch_refused(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(harvest.subprocess, "run", self._fake_run("CI", "def456", calls)):
+                with self.assertRaises(SystemExit) as cm:
+                    harvest.download_leg("999", tmp, "BIMSoftwareDev/crystal.ui", "abc123")
+            self.assertIn("headSha", str(cm.exception))
+            self.assertEqual(1, len(calls))
+
+    def test_ci_run_downloads_after_probe(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(harvest.subprocess, "run", self._fake_run("CI", "abc123", calls)):
+                harvest.download_leg("999", tmp, "BIMSoftwareDev/crystal.ui", "abc123")
+            self.assertEqual(2, len(calls))
+            self.assertEqual(["run", "download"], calls[1][1:3])
 
 if __name__ == "__main__":
     unittest.main()

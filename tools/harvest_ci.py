@@ -124,10 +124,28 @@ def report_leg(leg, actual, pinned_path, ci_path, write_names, out):
     return added, removed
 
 
-def download_leg(run, artifacts_dir, repo):
+def download_leg(run, artifacts_dir, repo, expected_sha=None):
+    # Round-26 F26-OPS-01: verify the id is a CI run (and at the expected SHA when
+    # supplied) before downloading, so a same-SHA CodeQL run fails with guidance
+    # instead of a raw artifact-missing traceback.
+    import json as _json
+    repo_name = repo or "BIMSoftwareDev/crystal.ui"
+    _probe = subprocess.run(["gh", "run", "view", str(run), "--repo", repo_name,
+                             "--json", "workflowName,headSha"], capture_output=True, text=True)
+    _wf, _sha = "", ""
+    if _probe.returncode == 0:
+        try:
+            _data = _json.loads(_probe.stdout)
+            _wf, _sha = str(_data.get("workflowName", "")), str(_data.get("headSha", ""))
+        except ValueError:
+            pass
+    if "CI" not in _wf:
+        raise SystemExit(f"error: run {run} is not a CI run (workflowName={_wf!r}); pick the CI run at the target SHA, not a same-SHA CodeQL run (round-26 F26-OPS-01)")
+    if expected_sha and _sha.lower() != str(expected_sha).lower():
+        raise SystemExit(f"error: run {run} headSha {_sha} != expected {expected_sha} (round-26 F26-OPS-01)")
     leg_dir = Path(artifacts_dir) / "test-results-net10"
     leg_dir.mkdir(parents=True, exist_ok=True)
-    command = ["gh", "run", "download", str(run), "--repo", repo or "BIMSoftwareDev/crystal.ui",
+    command = ["gh", "run", "download", str(run), "--repo", repo_name,
                "-n", "test-results-net10", "-D", str(leg_dir)]
     subprocess.run(command, check=True)
 
@@ -222,7 +240,13 @@ def main(argv=None):
         if not args.run:
             out.write("error: --download needs --run\n")
             return 2
-        download_leg(args.run, artifacts, args.repo)
+        _expected_sha = None
+        try:
+            _expected_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                           capture_output=True, text=True, check=True).stdout.strip() or None
+        except Exception:
+            _expected_sha = None
+        download_leg(args.run, artifacts, args.repo, _expected_sha)
 
     trx = find_trx(artifacts, "net10")
     if trx is None:

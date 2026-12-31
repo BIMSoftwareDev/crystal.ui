@@ -10,6 +10,10 @@ from __future__ import annotations
 
 def main() -> int:
     import hashlib, json, pathlib, sys, zipfile
+    # Round-26 F26-CON-05: every check below is an assert; under -O/-OO they compile
+    # away and a corrupt fixture would print "assets verified" - refuse to run.
+    if not __debug__:
+        raise SystemExit("verify_release_assets.py must run without -O/-OO (its publish checks are asserts)")
     version = sys.argv[1]
     expected = {
         f"BIMSoftwareDev.Crystal.UI.{version}.nupkg",
@@ -31,6 +35,7 @@ def main() -> int:
         assert actual == digests[name], f"SHA-256 mismatch for {name} (release record {digests[name]}, downloaded {actual})"
     # The SBOM file hashes must match the downloaded packages byte for byte.
     sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
+    assert sbom.get('bomFormat') == 'CycloneDX' and sbom.get('specVersion') == '1.5', f"SBOM format {sbom.get('bomFormat')!r}/{sbom.get('specVersion')!r} != CycloneDX 1.5 (F26-CON-02)"
     files = {}
     seen_refs = set()
     for c in sbom.get('components', []):
@@ -100,6 +105,19 @@ def main() -> int:
             assert (_ids == {'MIT'} and not _exprs) or _exprs == {'MIT'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT (F21-UP-03)"
         else:
             assert (_ids == {'MIT', 'ISC', 'OFL-1.1'} and not _exprs) or _exprs == {'MIT AND ISC AND OFL-1.1'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT AND ISC AND OFL-1.1 (F21-UP-03)"
+    # SBOM identity pins (round-26 F26-CON-02): the graph refs are pinned above; the
+    # document identities ci generated (root, library, Templates, Nice nodes) pin here.
+    _root_comp = sbom.get('metadata', {}).get('component', {}) or {}
+    assert _root_comp.get('bom-ref') == 'root-component' and _root_comp.get('type') == 'library' and _root_comp.get('name') == 'BIMSoftwareDev.Crystal.UI' and str(_root_comp.get('version')) == version and _root_comp.get('purl') == _library_ref, f"SBOM root component identity {_root_comp!r} != root-component library {_library_ref} (F26-CON-02)"
+    for _ref, _exp_name in ((_library_ref, 'BIMSoftwareDev.Crystal.UI'), (_templates_ref, 'BIMSoftwareDev.Crystal.UI.Templates')):
+        _comp = by_ref.get(_ref) or {}
+        assert _comp.get('type') == 'library' and _comp.get('name') == _exp_name and str(_comp.get('version')) == version and _comp.get('purl') == _ref, f"SBOM component {_ref} identity {_comp!r} != {_exp_name} {_ref} (F26-CON-02)"
+    _nice_refs = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
+    for _ref in _nice_refs:
+        _comp = by_ref.get(_ref) or {}
+        _rid, _rver = _ref[len('pkg:nuget/'):].rsplit('@', 1)
+        _nids = {(e.get('license') or {}).get('id') for e in _comp.get('licenses', [])}
+        assert _comp.get('type') == 'library' and _comp.get('name') == _rid and str(_comp.get('version')) == _rver and _comp.get('purl') == _ref and _nids == {'MIT'}, f"SBOM Nice component {_ref} identity/licences {_comp!r} != library {_rid} {_rver} MIT (F26-CON-02)"
     # Generated-graph shape pins (round-22 F22-OPS-09): generation pins this shape in
     # ci.yml; the publish gate asserts it too, so an attenuated SBOM cannot ride through.
     _nice = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
@@ -115,16 +133,23 @@ def main() -> int:
     # their sum - an inserted component or dependency entry cannot ride through.
     assert len(sbom.get('components', [])) == 13, f"SBOM components {len(sbom.get('components', []))} != 13 (3 files + 4 third-party + library + Templates + 4 Nice3point) (F24-CON-02)"
     assert len(sbom.get('dependencies', [])) == 2 and set(_deps) == {_library_ref, _templates_ref}, f"SBOM dependency entries {sorted(str(r) for r in _deps)} != library + Templates (F24-CON-02)"
+    # Round-26 F26-CON-03: the directory the push glob consumes is inventoried exactly.
+    _on_disk = sorted(p.name for p in pathlib.Path('artifacts').iterdir() if p.is_file())
+    assert _on_disk == sorted(expected), f"artifacts/ inventory {_on_disk} != expected exact set {sorted(expected)} (F26-CON-03)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             with zipfile.ZipFile(path) as z:
-                assert not [n for n in z.namelist() if n.startswith('lib/')], f"Templates package {path.name} carries lib/ entries (content-only shape, F25-CON-03)"
+                _tnames = z.namelist()
+                assert _tnames, f"Templates package {path.name} is empty (content-only shape needs content, F26-CON-01)"
+                assert not [n for n in _tnames if n.startswith('lib/')], f"Templates package {path.name} carries lib/ entries (content-only shape, F25-CON-03)"
             continue
         with zipfile.ZipFile(path) as z:
             _names = z.namelist()
             libs = sorted({p.split('/')[1] for p in _names if p.startswith('lib/') and p.count('/') >= 2})
         # Single-TFM since 2.0.0; keep in sync with the pack-job lib check in ci.yml.
         assert libs == ['net10.0-windows7.0'], (path, libs)
+        # Round-26 F26-CON-01: satellites alone must not satisfy the TFM derivation.
+        assert 'lib/net10.0-windows7.0/Crystal.UI.dll' in _names, f"{path} missing main assembly lib/net10.0-windows7.0/Crystal.UI.dll (F26-CON-01)"
         # Every satellite resource assembly must ride along (round-23 F23-I18N-01; the
         # culture list mirrors the pack-job satellite check in ci.yml).
         _cultures = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'nl',

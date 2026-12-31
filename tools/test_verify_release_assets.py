@@ -50,21 +50,29 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   malformed_digest=False, duplicate_bom_ref=False,
                   drop_root_licence=False, wrong_nice_versions=False,
                   duplicate_library_depends_edge=False,
-                  templates_lib_entry=False) -> None:
+                  templates_lib_entry=False, drop_main_dll=False,
+                  empty_templates=False, stray_artifact=False,
+                  rename_root=False, drop_nice_licence=False,
+                  wrong_spec_version=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
-    _lib_entries = [f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms]
+    if drop_main_dll:
+        lib_tfms = tuple(t for t in lib_tfms if t != 'net10.0-windows7.0') or lib_tfms
+    _lib_entries = [f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms
+                    if not (drop_main_dll and tfm == 'net10.0-windows7.0')]
     _lib_entries += [f'lib/{tfm}/{c}/Crystal.UI.resources.dll' for tfm in lib_tfms for c in CULTURES
                      if not (drop_satellite and c == 'cs')]
     payloads = {
         LIB: _zip_bytes(_lib_entries),
         SNUPKG: b'symbols-bytes',
-        TEMPLATES: _zip_bytes(['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['content/readme.md']),
+        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['content/readme.md']),
     }
     digests = {}
     for name, data in payloads.items():
         (artifacts / name).write_bytes(data)
         digests[name] = hashlib.sha256(data).hexdigest()
+    if stray_artifact:
+        (artifacts / 'extra.txt').write_text('stray\n', encoding='utf-8')
     file_components = [
         {'type': 'file', 'name': name, 'hashes': [{'alg': 'SHA-256', 'content': digests[name]}]}
         for name in (LIB, SNUPKG, TEMPLATES)
@@ -103,10 +111,12 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
 
     third = [_third(ref) for ref in sorted(third_party)]
     library_node = {'type': 'library', 'bom-ref': f"pkg:nuget/bimsoftwaredev.crystal.ui@{VERSION}",
-                    'name': 'BIMSoftwareDev.Crystal.UI',
+                    'name': 'BIMSoftwareDev.Crystal.UI', 'version': VERSION,
+                    'purl': f"pkg:nuget/bimsoftwaredev.crystal.ui@{VERSION}",
                     'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}
     templates_node = {'type': 'library', 'bom-ref': f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{VERSION}",
-                      'name': 'BIMSoftwareDev.Crystal.UI.Templates',
+                      'name': 'BIMSoftwareDev.Crystal.UI.Templates', 'version': VERSION,
+                      'purl': f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{VERSION}",
                       'licenses': [{'license': {'id': 'MIT'}}]}
     if drop_first_party_licence:
         library_node['licenses'] = [{'expression': 'MIT AND ISC'}]
@@ -117,11 +127,20 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     if drop_nice3point_component:
         nice_refs = nice_refs[:-1]
     _extra = [{'type': 'library', 'bom-ref': 'pkg:nuget/evil@1.0.0'}] if extra_library_component else []
-    nice_nodes = [{'type': 'library', 'bom-ref': r} for r in nice_refs]
-    sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
+    nice_nodes = [{'type': 'library', 'bom-ref': r, 'name': r[len('pkg:nuget/'):].rsplit('@', 1)[0],
+                   'version': r.rsplit('@', 1)[1], 'purl': r,
+                   'licenses': [{'license': {'id': 'MIT'}}]} for r in nice_refs]
+    if drop_nice_licence:
+        for _n in nice_nodes:
+            _n.pop('licenses', None)
+    sbom = {'bomFormat': 'CycloneDX', 'specVersion': ('9.9' if wrong_spec_version else '1.5'),
+            'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
             'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY) + [sorted(THIRD_PARTY)[0]] if duplicate_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
+    sbom['metadata']['component'].update({'version': VERSION, 'purl': library_node['bom-ref']})
+    if rename_root:
+        sbom['metadata']['component']['bom-ref'] = 'renamed-root'
     if drop_root_licence:
         sbom['metadata']['component']['licenses'] = [{'expression': 'MIT'}]
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
@@ -293,6 +312,52 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(templates_lib_entry=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('content-only', result.stdout + result.stderr)
+
+    def test_drop_main_dll_fails(self):
+        # Round-26 F26-CON-01: satellites alone must not pass as the library package.
+        result = self.run_case(drop_main_dll=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('missing main assembly', result.stderr)
+
+    def test_empty_templates_fails(self):
+        # Round-26 F26-CON-01: an empty Templates package must fail.
+        result = self.run_case(empty_templates=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('is empty', result.stderr)
+
+    def test_stray_artifact_fails(self):
+        # Round-26 F26-CON-03: a stray file in artifacts/ breaks the exact inventory.
+        result = self.run_case(stray_artifact=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('artifacts/ inventory', result.stderr)
+
+    def test_renamed_root_fails(self):
+        # Round-26 F26-CON-02: the root component identity is pinned.
+        result = self.run_case(rename_root=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('root component identity', result.stderr)
+
+    def test_dropped_nice_licence_fails(self):
+        # Round-26 F26-CON-02: Nice components carry exactly the MIT licence pin.
+        result = self.run_case(drop_nice_licence=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Nice component', result.stderr)
+
+    def test_wrong_spec_version_fails(self):
+        # Round-26 F26-CON-02: bomFormat/specVersion are pinned at the document head.
+        result = self.run_case(wrong_spec_version=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('CycloneDX 1.5', result.stderr)
+
+    def test_optimized_mode_refused(self):
+        # Round-26 F26-CON-05: under -O the asserts compile away, so the verifier refuses.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            build_fixture(root, corrupt_lib_digest=True)
+            result = subprocess.run([sys.executable, '-O', str(SCRIPT), VERSION], cwd=root,
+                                    capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('without -O', result.stderr)
 
     def test_missing_downloaded_asset_fails(self):
         result = self.run_case(missing_downloaded=True)

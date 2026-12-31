@@ -849,11 +849,15 @@ def _analyzer_record_ok(section: str, pin: str = "") -> bool:
     _record_lines = [_l for _l in section.splitlines() if "Analyzer pin" in _l]
     if not any("flat-container" in _l or "nuget.org" in _l for _l in _record_lines):
         return False
-    # Round-25 F25-CON-04: a stated version must equal the props pin.
+    # Round-25 F25-CON-04, hardened round-26 F26-CON-04: a stated version must equal
+    # the props pin exactly (boundary-anchored, never a substring), and an empty pin
+    # (failed extraction) fails closed instead of downgrading to phrase-only.
+    if not pin:
+        return False
     _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", section)
     if _stays:
-        return not pin or _stays.group(1) == pin
-    return not pin or pin in section
+        return _stays.group(1) == pin
+    return re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9]|\.[0-9])", section) is not None
 
 
 def _current_summary_ok(raw: bytes) -> bool:
@@ -2269,6 +2273,9 @@ def _changelog_problems(changelog, distinct) -> list:
         if _ai >= 0:
             _vm = re.search(r"Version=\"(\d+\.\d+\.\d+)\"", _props_text[_ai:_ai + 200])
             _analyzer_pin = _vm.group(1) if _vm else ""
+        if dated and not _analyzer_pin:
+            problems.append(f"CHANGELOG.md section for [{distinct[0]}]: analyzer pin extraction from Directory.Build.props yielded no version - the record gate fails closed instead of downgrading to phrase-only (round-26 F26-CON-04)")
+            ok = False
         if dated and not _analyzer_record_ok(_cur_section, _analyzer_pin):
             problems.append(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
             ok = False

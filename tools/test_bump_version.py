@@ -603,8 +603,8 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._current_summary_ok(b'Plain paragraph summary text here.\n'))
         self.assertFalse(bv._current_summary_ok(b'# Crystal.UI 2.1.0\n\nBody text.\n'))
         self.assertFalse(bv._current_summary_ok(bytes([0xEF, 0xBB, 0xBF]) + b'Plain paragraph summary text here.\n'))
-        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.'))
-        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.', '18.13.4'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.4.', '18.13.4'))
         # Round-26 F26-PM-03: the record must name its flat-container source on the line.
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked, stays 18.13.4.'))
         self.assertFalse(bv._analyzer_record_ok('- Fixed a crash in the loader.'))
@@ -613,6 +613,10 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.', '18.13.4'))
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.', '18.13.4'))
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.4.', '18.13.4'))
+        # Round-26 F26-CON-04: substring-bound versions and an empty pin fail closed.
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.45.', '18.13.4'))
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 118.13.4.', '18.13.4'))
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.', ''))
 
     def test_gate_totals_problems(self):
         # Round-20 F20-OPS-02 + round-21 F21-QA-04/F21-OPS-01: literals must equal

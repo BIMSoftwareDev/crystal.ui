@@ -141,6 +141,10 @@ public class NameReferencedCoverageInventoryTests
         for (var i = behStart; i < docLines.Length && docLines[i].Length > 0; i++)
             behLines.Add(docLines[i]);
         var behavioural = Regex.Matches(string.Join("\n", behLines), "`([^`]+)`").Select(m => m.Groups[1].Value).ToArray();
+        // Round-26 F26-CON-06: the triage list itself is duplicate-free, so a
+        // duplicate/omission swap cannot hide behind the quoted-count arithmetic.
+        Assert.True(behavioural.Length == behavioural.Distinct(StringComparer.Ordinal).Count(),
+            "Triage drift: behavioural candidate list carries duplicate entries");
         var eventArgsCount = computed.Count(n => n.EndsWith("EventArgs", StringComparison.Ordinal));
         Assert.True(int.Parse(triage.Groups[1].Value) == eventArgsCount,
             $"Triage drift: doc quotes {triage.Groups[1].Value} event-args shapes, pinned list has {eventArgsCount}");

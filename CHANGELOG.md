@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.14] — 2026-12-31
+
+### Changed
+
+- The release checklist harvest prose now describes the single net10 leg without plural-leg residue (sorted net10 name lists, the single coverage file at the artifact root) and names the `--copy-goldens` harvest step; the checker now fails on the residue phrases themselves (`per-TFM`, `duplicates must agree`, `coverage-<leg>`, `each leg`) instead of letting them drift back (round-24 F24-DOCS-01, incl. F24-QA-02 and F24-PM-04).
+- The name-referenced coverage triage arithmetic is corrected to sum to the pinned inventory (14 event-args + 97 other + 43 behavioral = 154), and the living-docs UK-spelling gate now also covers `templates/README.md` (round-24 F24-CON-01, incl. F24-ARCH-02 and F24-DOCS-02; F24-DOCS-03).
+- Maintainer-facing tails are aligned: the manual-publish example tag sits at the current release above the >=2.0.0 floor, Dependabot covers the FreshProbe project directory, the upstream divergence recount is refreshed at its new anchor with aligned check dates, the README headline tokens (`net10.0-windows`, `2025.5`) ride the localization equality pin, and a trailing net8-only clause left by the plain-net10 sweep is dropped (round-24 F24-OPS-01, F24-OPS-03, F24-UP-01 incl. F24-PM-03, F24-I18N-01, F24-CON-03).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 17, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52937083605; PERF CI 52937567917 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.13] — 2026-12-31
 
 ### Changed

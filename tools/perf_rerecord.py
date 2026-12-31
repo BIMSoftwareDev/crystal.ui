@@ -38,6 +38,28 @@ SUFFIX = {'icons': 'icons', 'theme': 'theme', 'window': 'window', 'cards': 'card
 # [^;]+; cache-hit shape never matched, so re-records compounded stale segments).
 SEG_RE = r'(?:; first-ever HighContrast builds recorded [^;]+ \(report only\)(?:; first window in a fresh process \(report only\): [^;]+)?)?'
 
+def _f1(v):
+    return f"{v:.1f}"
+
+
+def _f1a(v):
+    return f"{v:.2f}" if v < 1 else f"{v:.1f}"
+
+
+def _f1ms(v):
+    # Sub-millisecond timings print at 2 dp (round-23 F23-PERF-05), like sub-1 MB allocations.
+    return f"{v:.2f}" if v < 1 else f"{v:.1f}"
+
+
+def _hr(v):
+    return f"{v:.1f}" + X
+
+
+def _col(data, key):
+    return [data[l][key] for l in LEGS]
+
+
+
 
 def grab(text, pattern):
     m = re.search(pattern, text)
@@ -127,15 +149,6 @@ def collect(artifacts):
 
 def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch=135, watch_state='watch: clear'):
     """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
-    def f1(v):
-        return f"{v:.1f}"
-    def f1a(v):
-        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
-
-    def f1ms(v):
-        # Sub-millisecond timings print at 2 dp (round-23 F23-PERF-05), like sub-1 MB allocations.
-        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
-
     # Recording line: previous label/date read from PERF.md itself.
     m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
@@ -144,14 +157,14 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     assert m, 'recording line'
     label = label_arg or m.group(2)
     date_str = date_arg or m.group(3)
-    seg = (f"Dark theme builds recorded {f1(data['net10']['theme'][1])} ms "
-           f"and HighContrast {f1(data['net10']['theme'][2])} ms "
+    seg = (f"Dark theme builds recorded {_f1(data['net10']['theme'][1])} ms "
+           f"and HighContrast {_f1(data['net10']['theme'][2])} ms "
            f"on net10.0-windows against the same per-variant budget; "
-           f"first-ever HighContrast builds recorded {f1(data['net10']['hc_first'])} ms, "
-           f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only); "
-           f"first window in a fresh process (report only): icons {f1ms(data['net10']['fresh'][0])} ms, "
-           f"theme {f1ms(data['net10']['fresh'][1])} ms, show {f1ms(data['net10']['fresh'][2])} ms, "
-           f"total {f1ms(data['net10']['fresh'][3])} ms (3-spawn ranges: icons {f1ms(data['net10']['fresh_ranges'][0])} ms, theme {f1ms(data['net10']['fresh_ranges'][1])} ms, show {f1ms(data['net10']['fresh_ranges'][2])} ms, total {f1ms(data['net10']['fresh_ranges'][3])} ms, round-24 F24-QA-07/F24-PERF-02 medians of 3 cold spawns, round-23 F23-PERF-02)")
+           f"first-ever HighContrast builds recorded {_f1(data['net10']['hc_first'])} ms, "
+           f"cache-hit Light builds {_f1(data['net10']['cache_hit'])} ms (report only); "
+           f"first window in a fresh process (report only): icons {_f1ms(data['net10']['fresh'][0])} ms, "
+           f"theme {_f1ms(data['net10']['fresh'][1])} ms, show {_f1ms(data['net10']['fresh'][2])} ms, "
+           f"total {_f1ms(data['net10']['fresh'][3])} ms (3-spawn ranges: icons {_f1ms(data['net10']['fresh_ranges'][0])} ms, theme {_f1ms(data['net10']['fresh_ranges'][1])} ms, show {_f1ms(data['net10']['fresh_ranges'][2])} ms, total {_f1ms(data['net10']['fresh_ranges'][3])} ms, round-24 F24-QA-07/F24-PERF-02 medians of 3 cold spawns, round-23 F23-PERF-02)")
     t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
                    r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
                    r'against the same per-variant budget'
@@ -167,23 +180,23 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     # Round-25 F25-PERF-04: rep counts are asserted at transcription too, not only in collect.
     assert all(len(_d) == 5 for _d in _sr + _pr), (_sr, _pr)
     worst_seg = (f"worst-of-reps recorded at {label} ({date_str}): "
-                 f"Light->Dark {f1ms(data['net10']['switch_worst'][0])} ms, "
-                 f"Dark->Light {f1ms(data['net10']['switch_worst'][1])} ms "
+                 f"Light->Dark {_f1ms(data['net10']['switch_worst'][0])} ms, "
+                 f"Dark->Light {_f1ms(data['net10']['switch_worst'][1])} ms "
                  f"(2x-budget tripwire asserted since round-20 F20-PERF-08); "
-                 f"first-ever switch {f1ms(data['net10']['cold_switch'])} ms (report only); "
+                 f"first-ever switch {_f1ms(data['net10']['cold_switch'])} ms (report only); "
                  f"SetTheme-only minima vs the {set_budget} ms sub-budget: "
-                 f"Light->Dark {f1ms(data['net10']['settheme'][0])} ms, "
-                 f"Dark->Light {f1ms(data['net10']['settheme'][1])} ms "
+                 f"Light->Dark {_f1ms(data['net10']['settheme'][0])} ms, "
+                 f"Dark->Light {_f1ms(data['net10']['settheme'][1])} ms "
                  f"(round-21 F21-PERF-05); large-shape (200 controls, report only): "
-                 f"switch (SetTheme-only, min of 3) {f1ms(data['net10']['large_switch'])} ms, "
-                 f"show (show+layout+render, min of 3) {f1ms(data['net10']['large_show'])} ms "
+                 f"switch (SetTheme-only, min of 3) {_f1ms(data['net10']['large_switch'])} ms, "
+                 f"show (show+layout+render, min of 3) {_f1ms(data['net10']['large_show'])} ms "
                  f"(round-22 F22-PERF-07; scopes labeled round-23 F23-PERF-06); "
                  f"SetTheme reps recorded at {label} ({date_str}): "
-                 f"Light->Dark [{', '.join(f1ms(v) for v in _sr[0])}] ms, "
-                 f"Dark->Light [{', '.join(f1ms(v) for v in _sr[1])}] ms; "
+                 f"Light->Dark [{', '.join(_f1ms(v) for v in _sr[0])}] ms, "
+                 f"Dark->Light [{', '.join(_f1ms(v) for v in _sr[1])}] ms; "
                  f"pumped reps recorded at {label} ({date_str}): "
-                 f"Light->Dark [{', '.join(f1ms(v) for v in _pr[0])}] ms, "
-                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01; watch round-24 F24-PERF-01 durable state round-25 F25-PERF-01: {watch_state}; raised when 2+ of 5 SetTheme reps in a direction reach the {set_budget} ms sub-budget or a pumped minimum exceeds {pumped_watch} ms, and two consecutive raised recordings open a budget review)")
+                 f"Light->Dark [{', '.join(_f1ms(v) for v in _pr[0])}] ms, "
+                 f"Dark->Light [{', '.join(_f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01; watch round-24 F24-PERF-01 durable state round-25 F25-PERF-01: {watch_state}; raised when 2+ of 5 SetTheme reps in a direction reach the {set_budget} ms sub-budget or a pumped minimum exceeds {pumped_watch} ms, and two consecutive raised recordings open a budget review)")
     # Wholesale segment replace anchored on the sanctioned-response tail, so segment
     # extensions (reps transcription, scope labels) cannot strand a stale suffix.
     pat = (r'recorded beside the minima in the summary'
@@ -194,7 +207,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
 
     # 144-DPI Cards rep beside the resize budget (F20-PERF-07).
     seg144 = (f"One 144-DPI resize rep is reported in the summary but not asserted (round-20 F20-PERF-07; "
-              f"at the {label} recording it took {f1ms(data['net10']['cards144'])} ms (net10.0-windows)).")
+              f"at the {label} recording it took {_f1ms(data['net10']['cards144'])} ms (net10.0-windows)).")
     pat144 = (r'One 144-DPI resize rep is reported in the summary but not asserted \(round-20 F20-PERF-07'
               r'(?:; at the [^;]+ recording it took [\d./]+ ms(?: per leg \(net8/net10/net48\)| \(net10\.0-windows\)))?\)\.')
     t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
@@ -203,7 +216,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
 
     # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
     spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the six probed scenarios): "
-                  f"net10 {f1a(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
+                  f"net10 {_f1a(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
     pat_spread = r' Allocation probe spreads at the .*?round-21 F21-PERF-05\)\.'
     t, n = re.subn(pat_spread, lambda mm: spread_seg, t, count=1)
     assert n == 1, 'alloc spread segment'
@@ -211,7 +224,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
     _warm_hits = data['net10']['warm_search'][0]
     warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
-                f"{f1ms(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
+                f"{_f1ms(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
     pat_warm = r' Warm `PackIcon\.Search` min-of-3 .*?round-21 F21-PERF-07\)\.'
     t, n = re.subn(pat_warm, lambda mm: warm_seg, t, count=1)
     assert n == 1, 'warm search segment'
@@ -221,17 +234,11 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     assert t.count("pumped reps recorded at") == 1, t.count("pumped reps recorded at")
     return t, label, date_str
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--run', required=True, help='CI run id the artifacts came from')
-    ap.add_argument('--artifacts', required=True, type=pathlib.Path,
-                    help='directory holding test-results-net10')
-    ap.add_argument('--label', default=None,
-                    help='recording label, e.g. "the slice 20-G harvest CI run" (default: the label PERF.md already carries)')
-    ap.add_argument('--date', default=None, help='recording date YYYY-MM-DD (default: the one PERF.md carries)')
-    args = ap.parse_args()
-
-    tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
+def _validate_measurements(data, tests_src):
+    """Budget/offender validation + watch state (round-26 F26-ARCH-05
+    extraction from main): returns (headrooms, set_budget, pumped_watch,
+    watch_raised, warnings); main prints warnings and headrooms in the
+    original order."""
     theme_m = re.search(r'ThemeBudgetMs => (\d+);', tests_src)
     assert theme_m, 'ThemeBudgetMs property'
     theme_budgets = [int(theme_m.group(1))]
@@ -239,19 +246,6 @@ def main():
     assert ceil_m, 'WindowCeilingMs divisor'
     ceilings = [b // int(ceil_m.group(1)) for b in theme_budgets]
 
-    data = collect(args.artifacts)
-
-    def col(key):
-        return [data[l][key] for l in LEGS]
-
-    def hr(v):
-        return f"{v:.1f}" + X
-
-    def f1(v):
-        return f"{v:.1f}"
-
-    def f1a(v):
-        return f"{v:.2f}" if v < 1 else f"{v:.1f}"
 
     for _k in ('icons_alloc', 'cards_alloc', 'switch_alloc'):
         assert data['net10'][_k] > 0, _k
@@ -260,26 +254,26 @@ def main():
     assert data['net10']['hc_alloc'] > 0
 
     theme = [data[l]['theme'][0] for l in LEGS]
-    window = col('window')
+    window = _col(data, 'window')
     H = {
-        'icons': hr(budget_const(tests_src, 'IconBudgetMs') / max(col('icons'))),
-        'theme': hr(min(b / t for b, t in zip(theme_budgets, theme))),
-        'window': hr(min(min(theme[i] / 2, ceilings[i] / 2) / window[i] for i in range(len(theme)))),
-        'ccreate': hr(budget_const(tests_src, 'CardCreationBudgetMs') / max(col('ccreate'))),
-        'cresize': hr(budget_const(tests_src, 'CardResizeBudgetMs') / max(col('cresize'))),
-        'switch': hr(budget_const(tests_src, 'ThemeSwitchBudgetMs') / max(sum((data[l]['switch'] for l in LEGS), []))),
-        'geo': hr(budget_const(tests_src, 'FirstGeometryBudgetMs') / max(col('geo'))),
-        'show': hr(budget_const(tests_src, 'ShowWindowBudgetMs') / max(col('show'))),
-        'tree': hr(budget_const(tests_src, 'TreeViewCharterMs') / max(col('tree'))),
-        'fset': hr(budget_const(tests_src, 'FullIconSetBudgetMs') / max(col('fset'))),
-        'isearch': hr(budget_const(tests_src, 'IconSearchFirstCallBudgetMs') / max(col('isearch'))),
-        'cascade': hr(budget_const(tests_src, 'TreeViewCascadeBudgetMs') / max(col('cascade'))),
-        'a_icons': hr(budget_const(tests_src, 'IconAllocBudgetMb') / data['net10']['icons_alloc']),
-        'a_themeL': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][0]),
-        'a_themeD': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][1]),
-        'a_themeHC': hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['hc_alloc']),
-        'a_cards': hr(budget_const(tests_src, 'CardsAllocBudgetMb') / data['net10']['cards_alloc']),
-        'a_switch': hr(budget_const(tests_src, 'ThemeSwitchAllocBudgetMb') / data['net10']['switch_alloc']),
+        'icons': _hr(budget_const(tests_src, 'IconBudgetMs') / max(_col(data, 'icons'))),
+        'theme': _hr(min(b / t for b, t in zip(theme_budgets, theme))),
+        'window': _hr(min(min(theme[i] / 2, ceilings[i] / 2) / window[i] for i in range(len(theme)))),
+        'ccreate': _hr(budget_const(tests_src, 'CardCreationBudgetMs') / max(_col(data, 'ccreate'))),
+        'cresize': _hr(budget_const(tests_src, 'CardResizeBudgetMs') / max(_col(data, 'cresize'))),
+        'switch': _hr(budget_const(tests_src, 'ThemeSwitchBudgetMs') / max(sum((data[l]['switch'] for l in LEGS), []))),
+        'geo': _hr(budget_const(tests_src, 'FirstGeometryBudgetMs') / max(_col(data, 'geo'))),
+        'show': _hr(budget_const(tests_src, 'ShowWindowBudgetMs') / max(_col(data, 'show'))),
+        'tree': _hr(budget_const(tests_src, 'TreeViewCharterMs') / max(_col(data, 'tree'))),
+        'fset': _hr(budget_const(tests_src, 'FullIconSetBudgetMs') / max(_col(data, 'fset'))),
+        'isearch': _hr(budget_const(tests_src, 'IconSearchFirstCallBudgetMs') / max(_col(data, 'isearch'))),
+        'cascade': _hr(budget_const(tests_src, 'TreeViewCascadeBudgetMs') / max(_col(data, 'cascade'))),
+        'a_icons': _hr(budget_const(tests_src, 'IconAllocBudgetMb') / data['net10']['icons_alloc']),
+        'a_themeL': _hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][0]),
+        'a_themeD': _hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['theme_alloc'][1]),
+        'a_themeHC': _hr(budget_const(tests_src, 'ThemeAllocBudgetMb') / data['net10']['hc_alloc']),
+        'a_cards': _hr(budget_const(tests_src, 'CardsAllocBudgetMb') / data['net10']['cards_alloc']),
+        'a_switch': _hr(budget_const(tests_src, 'ThemeSwitchAllocBudgetMb') / data['net10']['switch_alloc']),
     }
     _offenders = [k for k, v in H.items() if float(v.replace(X, '')) < 1.0]
     _set_budget = budget_const(tests_src, 'ThemeSwitchSetThemeBudgetMs')
@@ -312,20 +306,26 @@ def main():
     # survives segment replacement; two consecutive raised recordings open a
     # budget-review slice; budgets are never raised for slow pools. The pumped
     # threshold derives from the switch budget (0.9x = 135 ms at 150 ms).
+    warnings = []
     _set_over = [sum(1 for _v in _dir if _v >= _set_budget) for _dir in data['net10']['set_reps']]
     _pumped_watch = int(0.9 * budget_const(tests_src, 'ThemeSwitchBudgetMs'))
     _watch_raised = any(_c >= 2 for _c in _set_over) or max(data['net10']['switch']) > _pumped_watch
     if any(_c >= 2 for _c in _set_over):
-        print(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
+        warnings.append(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
     if max(data['net10']['switch']) > _pumped_watch:
-        print(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
+        warnings.append(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
-    print('headrooms:', H)
+    
+    return H, _set_budget, _pumped_watch, _watch_raised, warnings
 
+
+def _collect_coverage(artifacts):
+    """Line + branch coverage transcription inputs (round-26 F26-ARCH-05
+    extraction from main): returns (cov, branch_cov); prints both lists."""
     cov = []
     branch_cov = []
     for leg in LEGS:
-        _cov_files = sorted((args.artifacts / f'test-results-{leg}').glob(f'coverage-{leg}*.xml'))
+        _cov_files = sorted((artifacts / f'test-results-{leg}').glob(f'coverage-{leg}*.xml'))
         assert _cov_files, leg
         _rates = [float(ET.parse(_f).getroot().get('line-rate')) * 100 for _f in _cov_files]
         assert max(_rates) - min(_rates) <= 0.1, (leg, _rates)
@@ -335,8 +335,14 @@ def main():
         assert max(_brates) - min(_brates) <= 0.1, (leg, _brates)
         branch_cov.append(min(_brates))
     print('coverage:', cov)
-    print('branch coverage:', branch_cov)
+    return cov, branch_cov
 
+
+def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
+               _pumped_watch, _watch_raised, _label_arg, _date_arg, _run_id):
+    """PERF.md table/segment/coverage/count rendering (round-26
+    F26-ARCH-05 extraction from main): returns (text, bom, path, label,
+    date_str, counts, logic_count); main writes the file and prints."""
     full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                           capture_output=True, text=True).stdout.strip()
     assert re.fullmatch(r'[0-9a-f]{40}', full), full
@@ -362,22 +368,22 @@ def main():
     HRX = r'\d+\.\d+' + X
 
     def triple(label, vals, hrkey):
-        sub_in_line(label, TRIPLE, ' | '.join(f'{f1a(v)} ms' for v in vals))
+        sub_in_line(label, TRIPLE, ' | '.join(f'{_f1a(v)} ms' for v in vals))
         sub_in_line(label, HRX, H[hrkey])
 
-    triple('`Icons.json` parsed', col('icons'), 'icons')
+    triple('`Icons.json` parsed', _col(data, 'icons'), 'icons')
     triple('`CrystalTheme` + control styles built', theme, 'theme')
     sub_in_line('A `CrystalWindow` created and templated', TRIPLE,
-                ' | '.join(f'{f1(v)} ms' for v in window))
+                ' | '.join(f'{_f1(v)} ms' for v in window))
     sub_in_line('A `CrystalWindow` created and templated', HRX, H['window'])
-    triple('default (Medium) elevation: constructed + first rendered', col('ccreate'), 'ccreate')
-    triple('`Card`s resized', col('cresize'), 'cresize')
+    triple('default (Medium) elevation: constructed + first rendered', _col(data, 'ccreate'), 'ccreate')
+    triple('`Card`s resized', _col(data, 'cresize'), 'cresize')
     sub_in_line('Theme switch Light', PAIR,
-                f"{f1a(data['net10']['switch'][0])} ms / {f1a(data['net10']['switch'][1])} ms")
+                f"{_f1a(data['net10']['switch'][0])} ms / {_f1a(data['net10']['switch'][1])} ms")
     sub_in_line('Theme switch Light', HRX, H['switch'])
-    triple('| Cache-cleared `PackIcon` geometry re-parse', col('geo'), 'geo')
-    triple('`CrystalWindow` Show + render tick + close', col('show'), 'show')
-    triple('TreeView absent pending selection settle', col('tree'), 'tree')
+    triple('| Cache-cleared `PackIcon` geometry re-parse', _col(data, 'geo'), 'geo')
+    triple('`CrystalWindow` Show + render tick + close', _col(data, 'show'), 'show')
+    triple('TreeView absent pending selection settle', _col(data, 'tree'), 'tree')
 
     # Round-19 scenarios (F20-PERF-03): update the rows when present, insert
     # them after the TreeView settle row when a PERF.md predates the rows.
@@ -393,20 +399,20 @@ def main():
     missing = [(label, key, hc, rowlabel) for label, key, hc, rowlabel in NEW_ROWS if label not in text_now]
     for label, key, hc, rowlabel in NEW_ROWS:
         if label in text_now:
-            triple(label, col(key), key)
+            triple(label, _col(data, key), key)
     if missing:
         i = find1('TreeView absent pending selection settle')
         fresh = []
         for label, key, hc, rowlabel in missing:
-            vs = col(key)
-            fresh.append(f"| {rowlabel} | {f1a(vs[0])} ms "
+            vs = _col(data, key)
+            fresh.append(f"| {rowlabel} | {_f1a(vs[0])} ms "
                          f"| {budget_const(tests_src, hc)} ms | {H[key]} |")
         lines[i + 1:i + 1] = fresh
 
     MBPAIR = r'\d+\.\d+ MB'
 
     def allocs(label, v1, hrkey):
-        sub_in_line(label, MBPAIR, f'{f1a(v1)} MB')
+        sub_in_line(label, MBPAIR, f'{_f1a(v1)} MB')
         sub_in_line(label, HRX, H[hrkey])
 
     allocs('| Icons parse |', data['net10']['icons_alloc'], 'a_icons')
@@ -414,7 +420,7 @@ def main():
     allocs('| Theme build Dark', data['net10']['theme_alloc'][1], 'a_themeD')
     if '| Theme build HighContrast (cache cleared) |' not in chr(10).join(lines):
         _hdi = find1('| Theme build Dark')
-        lines.insert(_hdi + 1, f"| Theme build HighContrast (cache cleared) | {f1a(data['net10']['hc_alloc'])} MB | {budget_const(tests_src, 'ThemeAllocBudgetMb')} MB | {H['a_themeHC']} |")
+        lines.insert(_hdi + 1, f"| Theme build HighContrast (cache cleared) | {_f1a(data['net10']['hc_alloc'])} MB | {budget_const(tests_src, 'ThemeAllocBudgetMb')} MB | {H['a_themeHC']} |")
     else:
         allocs('| Theme build HighContrast (cache cleared) |', data['net10']['hc_alloc'], 'a_themeHC')
     allocs('| 50 Cards create+resize |', data['net10']['cards_alloc'], 'a_cards')
@@ -431,7 +437,7 @@ def main():
                     else ('watch: raised' if _watch_raised else 'watch: clear'))
     if _watch_raised and _prev_watch_raised:
         print('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
-    t, label, date_str = apply_segments(t, data, args.label, args.date, full, args.run, _set_budget,
+    t, label, date_str = apply_segments(t, data, _label_arg, _date_arg, full, _run_id, _set_budget,
                                         pumped_watch=_pumped_watch, watch_state=_watch_state)
     # Coverage sentence: the recording triple is the LAST match (the paragraph
     # also quotes a historical triple first).
@@ -457,7 +463,30 @@ def main():
     mm = cnt_matches[-1]
     t = t[:mm.start()] + (f"({counts[0]} net10.0-windows "
                           f"at {short_label} recording, plus the plain-net10.0 LogicTests suite of {logic_count} cases") + t[mm.end():]
+    return t, bom, p, label, date_str, counts, logic_count
 
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--run', required=True, help='CI run id the artifacts came from')
+    ap.add_argument('--artifacts', required=True, type=pathlib.Path,
+                    help='directory holding test-results-net10')
+    ap.add_argument('--label', default=None,
+                    help='recording label, e.g. "the slice 20-G harvest CI run" (default: the label PERF.md already carries)')
+    ap.add_argument('--date', default=None, help='recording date YYYY-MM-DD (default: the one PERF.md carries)')
+    args = ap.parse_args()
+
+    tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
+    data = collect(args.artifacts)
+    H, _set_budget, _pumped_watch, _watch_raised, _warnings = _validate_measurements(data, tests_src)
+    for _warning in _warnings:
+        print(_warning)
+    print('headrooms:', H)
+    cov, branch_cov = _collect_coverage(args.artifacts)
+
+    t, bom, p, label, date_str, counts, logic_count = _render_perf(
+        data, H, tests_src, cov, branch_cov, _set_budget, _pumped_watch,
+        _watch_raised, args.label, args.date, args.run)
     p.write_bytes(t.encode('utf-8-sig' if bom else 'utf-8'))
     print(f'PERF rewritten from run {args.run} ({label}, {date_str}); cov', cov, 'counts', counts, 'logic', logic_count)
 

@@ -31,7 +31,9 @@ namespace Crystal.UI.Controls
         // mechanism lives here in the base class (round-23 F23-ARCH-06 removed the
         // former NavigationRail copy; the rail delegates to this class), so a
         // label-less item is never announced unnamed. NavigationRail overrides
-        // InitItems without calling base, so the pass never double-applies on a rail.
+        // InitItems without calling base; the pass triggers from HookSideContainers
+        // (round-26 F26-ARCH-06), before its same-control early return, so the rail
+        // gets names from the hook alone and repeat inits stay idempotent.
         internal ItemsControl? _sideHookedControl;
 
         internal readonly HashSet<INavigationItem> _sideObservedItems = [];
@@ -938,6 +940,14 @@ namespace Crystal.UI.Controls
             // the items control, and the generator subscription must move to the new control
             // or synthesized names never re-apply for the new template.
             var control = NavigationItemsControl;
+            // Round-26 F26-ARCH-06: the synthesized-name pass triggers here, before the
+            // same-control early return, so every InitItems path that hooks containers
+            // (the base class's own, and any subclass override that hooks without calling
+            // base) applies names with no second manual call to forget. The pass is
+            // idempotent (observed/synthesized items are tracked and retries are bounded
+            // and generation-guarded), so a repeat InitItems on the same control simply
+            // re-walks settled items.
+            ApplySynthesizedSideNames();
             if (control is null || ReferenceEquals(control, _sideHookedControl))
             {
                 return;
@@ -965,11 +975,12 @@ namespace Crystal.UI.Controls
         // the synthesized name is applied to the
         // realized toggle only when the toggle would otherwise be unnamed (empty Label
         // binding result), so the same item instance keeps its real Label for other hosts.
-        // Subclass contract (round-25 F25-ARCH-06): a subclass overriding InitItems
-        // without calling base MUST call this pass itself after HookSideContainers
-        // (NavigationRail does); forgetting it silently leaves label-less items
-        // unnamed - no compiler enforcement exists, so this comment, the rail call
-        // site, and the NavigationFunnelTests name pins are the guard.
+        // Subclass contract (round-26 F26-ARCH-06): HookSideContainers triggers this
+        // pass before its same-control early return, and both the base InitItems and
+        // NavigationRail's override end by hooking, so a subclass that overrides
+        // InitItems without calling base gets synthesized names by hooking alone,
+        // with no manual pass call left to forget. The NavigationFunnelTests name
+        // pins (including the hook-only subclass fact) are the regression guard.
         internal void ApplySynthesizedSideNames()
         {
             if (NavigationItemsControl is null)
@@ -1251,10 +1262,9 @@ namespace Crystal.UI.Controls
                 SelectedItem = null;
             }
 
+            // Hooking also triggers the synthesized-name pass (round-26
+            // F26-ARCH-06), so no separate base pass call remains here.
             HookSideContainers();
-            // Base-class pass (round-25 F25-ARCH-06): subclasses overriding InitItems
-            // without base must repeat this call themselves (NavigationRail does).
-            ApplySynthesizedSideNames();
         }
 
         private ToggleButton? FindSideToggle(INavigationItem item)

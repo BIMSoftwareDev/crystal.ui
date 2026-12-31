@@ -15,6 +15,8 @@ namespace Crystal.UI.LogicTests;
 /// every source file physically inside LogicTests or TemplateHost is included by its own
 /// project (EnableDefaultItems=false would otherwise make a new file silently invisible);
 /// and the template helpers linked into LogicTests are exactly the pinned pure set.
+/// Round-26 F26-ARCH-07: the LogicCore link set as a whole (the four template helpers
+/// plus the one shipped-src link) and the solution's project membership are pinned too.
 /// Inventories are recursive relative paths parsed from the project XML, so subfolders,
 /// same-basename files and wildcard includes cannot hide. Pure filesystem/string checks,
 /// so the guard runs on any OS.
@@ -275,5 +277,57 @@ public sealed class TemplateHostCompletenessTests
 
         Assert.False(Regex.IsMatch(ci, "id = 'Nice3point"),
             "ci.yml carries a hard-coded SBOM generated-dependency list again; the derivation (round-16 F16-OPS-03) is the contract");
+    }
+
+    [Fact]
+    public void LogicCore_links_are_exactly_the_pinned_template_helpers_plus_the_one_src_helper()
+    {
+        // Round-26 F26-ARCH-07: the sibling fact pins only the template subset of the
+        // LogicCore links (the four pure helpers); the fifth link, shipped-src
+        // Converters/FiniteDoubleParsing.cs, was invisible to every pin, so a second
+        // src link would join the Linux coverage unnoticed (dropping the link itself
+        // is caught by compilation, its consumer would not resolve). Pin the whole
+        // link set repo-relatively, template helpers and src link alike.
+        var root = RepoRoot();
+        var coreProject = Path.Combine(root, "tests", "Crystal.UI.LogicCore", "Crystal.UI.LogicCore.csproj");
+        var coreDir = Path.GetDirectoryName(coreProject)!;
+        var linked = ProjectIncludes(coreProject, "Compile")
+            .Select(include => RelativeTo(root, include, coreDir))
+            .ToHashSet(StringComparer.Ordinal);
+        var pinned = PureTemplateHelpers
+            .Select(helper => "templates/crystal-revit-plugin/" + helper)
+            .Append("src/Crystal.UI/Converters/FiniteDoubleParsing.cs")
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.True(linked.SetEquals(pinned),
+            $"LogicCore links differ from the pinned whole set. Linked: [{string.Join(", ", linked.OrderBy(n => n, StringComparer.Ordinal))}]; pinned: [{string.Join(", ", pinned.OrderBy(n => n, StringComparer.Ordinal))}]");
+    }
+
+    [Fact]
+    public void Solution_projects_are_exactly_the_on_disk_csprojs_minus_the_two_template_projects()
+    {
+        // Round-26 F26-ARCH-07: ten csproj live on disk but the slnx lists eight, and no
+        // pin checked the membership, so a new project could exist outside the solution
+        // build unnoticed. The two absentees are deliberate: the Templates project is
+        // the content-only pack definition and the plugin template compiles only
+        // against a consumer-supplied Revit API reference set (its conditional
+        // CrystalUIProject input), so neither belongs in the everyday solution build.
+        // A new csproj must join the slnx or be named here with its reason.
+        var root = RepoRoot();
+        var solution = XDocument.Load(Path.Combine(root, "Crystal.UI.slnx"));
+        var members = solution.Descendants()
+            .Where(element => element.Name.LocalName == "Project")
+            .Select(element => element.Attribute("Path")?.Value)
+            .Where(value => value is not null)
+            .Select(value => value!.Replace('\\', '/'))
+            .ToHashSet(StringComparer.Ordinal);
+        var deliberateExclusions = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "templates/Crystal.UI.Templates.csproj",
+            "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj",
+        };
+        var expected = OnDiskRelative(root, "*.csproj");
+        expected.ExceptWith(deliberateExclusions);
+        Assert.True(members.SetEquals(expected),
+            $"Crystal.UI.slnx project membership differs from the on-disk csproj set minus the deliberate template exclusions. In slnx only: [{string.Join(", ", members.Except(expected).OrderBy(n => n, StringComparer.Ordinal))}]; on disk only: [{string.Join(", ", expected.Except(members).OrderBy(n => n, StringComparer.Ordinal))}]");
     }
 }

@@ -1309,11 +1309,146 @@ def _living_doc_problems() -> list:
 
 
 
-def _stamp_problems(distinct: list) -> list:
+def _emit_notes(notes) -> None:
+    """Single waiver-note channel (round-26 F26-ARCH-03): phases return notes in a
+    list; check() emits them through here so no phase prints behind its list."""
+    for _note in notes:
+        print(_note)
+
+
+def _stamp_validity_problem(_name, _m, _cur, _today) -> str | None:
+    """One validity problem for a stamp match, or None when valid (round-26
+    F26-ARCH-04 lift of the former nested _stamp_valid; exact strings preserved)."""
+    _date_s, _verb, _rest = _m.group(3), _m.group(4), _m.group(5)
+    try:
+        _date = datetime.date.fromisoformat(_date_s)
+    except ValueError:
+        _date = None
+    if _date is None or _date > _today:
+        return f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F14-PM-03)"
+    _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest)
+    if not _exp:
+        return f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F14-PM-03)"
+    _expiry = _exp.group(1)
+    if re.fullmatch(r"\d+\.\d+\.0", _expiry):
+        _parts = [int(x) for x in _name.split(".")]
+        _next = f"{_parts[0]}.{_parts[1] + 1}.0"
+        if _expiry != _next:
+            return f"docs/RELEASE.md stamp for {_name} expires at {_expiry}, not the next MINOR {_next} (F14-PM-03): a stamp expiring at its own train is a rubber stamp"
+    elif datetime.date.fromisoformat(_expiry) < _date:
+        return f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)"
+    elif _name == f"{_cur[0]}.{_cur[1]}.0" and not _current_expiry_ok(_expiry, _today):
+        return f"docs/RELEASE.md stamp for {_name} expired ({_expiry}) before today (F16-PM-03): a current-train stamp whose validity has lapsed is a rubber stamp - re-review the train or publish"
+    elif (datetime.date.fromisoformat(_expiry) - _date).days > 366:
+        return f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) more than 366 days after its review ({_date_s}) (F15-PM-05): cap date expiries at 366 days"
+    if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
+        return f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)"
+    if _verb == "published" and ("nuget.org" not in _rest or not re.search(r"\brun \d{5,}\b", _rest)):
+        return f"docs/RELEASE.md stamp for {_name} claims published without nuget.org + publish run evidence (F15-PM-05): a published stamp must cite the liveness probe result and the run id"
+    _train_parts = [int(x) for x in _name.split(".")]
+    _is_retro = bool(re.search(r"retroactiv|unstamped", _rest, re.I))
+    if (_train_parts[0], _train_parts[1]) < (1, 25) and not _is_retro:
+        return f"docs/RELEASE.md stamp for {_name} is retroactively documented but does not say so (F15-PM-05): pre-1.25.0 trains must carry a 'retroactively'/'unstamped' marker"
+    if (_train_parts[0], _train_parts[1]) >= (1, 25) and _is_retro:
+        return f"docs/RELEASE.md stamp for {_name} carries a retroactive marker (F15-PM-05): trains from 1.25.0 are stamped contemporaneously with the full contract - a retroactive stamp means the decision was not recorded at release"
+    return None
+
+
+def _stamp_forgiven_count(_verbs, _required_trains, _train):
+    _count = 0
+    for _candidate in reversed(_required_trains):
+        if _candidate > _train:
+            continue
+        if _verbs.get(_candidate) == "re-forgiven":
+            _count += 1
+        else:
+            break
+    return _count
+
+
+def _stamp_train_problems(_release_md, _cur, _dt, problems):
+    """Stamp build/validity/required/fact segment (round-26 F26-ARCH-04
+    extraction from _stamp_problems): appends to problems; returns
+    (_found, _verbs, _required_trains) for the evidence/decision segments."""
+    _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
+    _found = {}
+    _verbs = {}
+    for _m in _stamp_re.finditer(_release_md):
+        _k = (int(_m.group(1)), int(_m.group(2)))
+        if _k in _found:
+            problems.append(f"docs/RELEASE.md carries duplicate forgiven-gate stamps for {_k[0]}.{_k[1]}.0 (F14-PM-03)")
+            continue
+        _found[_k] = _m
+        _verbs[_k] = _m.group(4)
+    # Every train from 1.19.0 to the current train needs its stamp (F16-PM-01):
+    # deriving the set from tags alone never asks for a skipped train's stamp.
+    _required_trains = _stamp_trains_between(_cur, known={(t[0], t[1]) for t in _merged_tag_versions()})
+
+    for _t, _m in sorted(_found.items()):
+        _validity_problem = _stamp_validity_problem(f"{_t[0]}.{_t[1]}.0", _m, _cur, _dt.date.today())
+        if _validity_problem is not None:
+            problems.append(_validity_problem)
+        elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
+            _count = _stamp_forgiven_count(_verbs, _required_trains, _t)
+            if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
+                problems.append(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
+    for _t in _required_trains:
+        if _t not in _found:
+            _name = f"{_t[0]}.{_t[1]}.0"
+            problems.append(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
+    _fact = re.search(r"unpublished trains since 1\.19\.0 \(the fact\): (\d+)", _release_md)
+    if _fact:
+        _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
+        if int(_fact.group(1)) != _counted:
+            problems.append(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
+    return _found, _verbs, _required_trains
+
+
+def _stamp_evidence_problems(_cur, _found, _verbs, problems, notes) -> None:
+    """Published-stamp evidence probing (round-26 F26-ARCH-04 extraction
+    from _stamp_problems): appends problems; the waiver note returns
+    through notes for check()'s single emit channel."""
+    for _t, _m in sorted(_found.items()):
+        if _verbs.get(_t) != "published":
+            continue
+        if _t != (_cur[0], _cur[1]):
+            continue  # round-20 F20-PM-07: historical stamps were probed at their release; only the current train re-probes
+        _tname = f"{_t[0]}.{_t[1]}.0"
+        _run_id = _published_run_id(_m.group(5))
+        if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
+            notes.append(f"note: published-stamp evidence for {_tname} not probed - CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 waiver (F16-PM-02)")
+            continue
+        _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        _expected_sha = _peeled.stdout.strip() if _peeled.returncode == 0 else ""
+        _run_data = {}
+        _gh_path = shutil.which("gh")
+        if _gh_path and _run_id:
+            _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName,jobs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+            if _gr.returncode == 0:
+                try:
+                    _run_data = json.loads(_gr.stdout)
+                except ValueError:
+                    _run_data = {}
+        _nuget_status = {}
+        for _pkg in ("bimsoftwaredev.crystal.ui", "bimsoftwaredev.crystal.ui.templates"):
+            try:
+                _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/{_pkg}/{_tname.lower()}/{_pkg}.{_tname.lower()}.nupkg", method="GET")
+                with urllib.request.urlopen(_req, timeout=15) as _resp:
+                    _nuget_status[_pkg] = _resp.status
+                    _resp.read(1)
+            except Exception:
+                _nuget_status[_pkg] = None
+        if not _published_evidence_ok(_run_data, _expected_sha, _nuget_status):
+            problems.append(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
+
+
+def _stamp_problems(distinct: list) -> tuple[list, list]:
     """Forgiven-gate review stamps (round-23 F23-ARCH-01 phase extraction from
-    check(); behaviour pinned by the classifier suite as characterization):
-    returns the exact problem strings check() prints."""
+    check(); round-26 F26-ARCH-04: train/evidence segments are separate helpers
+    and the waiver note returns through the notes list instead of printing):
+    returns (problems, notes) for check()'s aggregation + _emit_notes."""
     problems = []
+    notes = []
     # Forgiven-gate review stamp (round-12 F12-PM-01, mechanized): every MINOR train must
     # carry a stamped publish-or-re-forgive decision in docs/RELEASE.md ("- **X.Y.0** —
     # reviewed ..."). PATCH releases ride on their MINOR's stamp. Without a stamp the
@@ -1329,125 +1464,9 @@ def _stamp_problems(distinct: list) -> list:
         # current one (a stamp for a future train, written ahead of its release, must match too).
         import datetime as _dt
 
-        def _stamp_valid(_name, _m):
-            _date_s, _verb, _rest = _m.group(3), _m.group(4), _m.group(5)
-            try:
-                _date = _dt.date.fromisoformat(_date_s)
-            except ValueError:
-                _date = None
-            if _date is None or _date > _dt.date.today():
-                problems.append(f"docs/RELEASE.md stamp for {_name} has an invalid or future date '{_date_s}' (F14-PM-03)")
-                return False
-            _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _rest)
-            if not _exp:
-                problems.append(f"docs/RELEASE.md stamp for {_name} names no expiry ('until <next MINOR or date>') (F14-PM-03)")
-                return False
-            _expiry = _exp.group(1)
-            if re.fullmatch(r"\d+\.\d+\.0", _expiry):
-                _parts = [int(x) for x in _name.split(".")]
-                _next = f"{_parts[0]}.{_parts[1] + 1}.0"
-                if _expiry != _next:
-                    problems.append(f"docs/RELEASE.md stamp for {_name} expires at {_expiry}, not the next MINOR {_next} (F14-PM-03): a stamp expiring at its own train is a rubber stamp")
-                    return False
-            elif _dt.date.fromisoformat(_expiry) < _date:
-                problems.append(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) before it was reviewed ({_date_s}) (F14-PM-03)")
-                return False
-            elif _name == f"{_cur[0]}.{_cur[1]}.0" and not _current_expiry_ok(_expiry, _dt.date.today()):
-                problems.append(f"docs/RELEASE.md stamp for {_name} expired ({_expiry}) before today (F16-PM-03): a current-train stamp whose validity has lapsed is a rubber stamp - re-review the train or publish")
-                return False
-            elif (_dt.date.fromisoformat(_expiry) - _date).days > 366:
-                problems.append(f"docs/RELEASE.md stamp for {_name} expires ({_expiry}) more than 366 days after its review ({_date_s}) (F15-PM-05): cap date expiries at 366 days")
-                return False
-            if _verb == "re-forgiven" and "NUGET_API_KEY" not in _rest:
-                problems.append(f"docs/RELEASE.md stamp for {_name} re-forgives without naming NUGET_API_KEY (F14-PM-03)")
-                return False
-            if _verb == "published" and ("nuget.org" not in _rest or not re.search(r"\brun \d{5,}\b", _rest)):
-                problems.append(f"docs/RELEASE.md stamp for {_name} claims published without nuget.org + publish run evidence (F15-PM-05): a published stamp must cite the liveness probe result and the run id")
-                return False
-            _train_parts = [int(x) for x in _name.split(".")]
-            _is_retro = bool(re.search(r"retroactiv|unstamped", _rest, re.I))
-            if (_train_parts[0], _train_parts[1]) < (1, 25) and not _is_retro:
-                problems.append(f"docs/RELEASE.md stamp for {_name} is retroactively documented but does not say so (F15-PM-05): pre-1.25.0 trains must carry a 'retroactively'/'unstamped' marker")
-                return False
-            if (_train_parts[0], _train_parts[1]) >= (1, 25) and _is_retro:
-                problems.append(f"docs/RELEASE.md stamp for {_name} carries a retroactive marker (F15-PM-05): trains from 1.25.0 are stamped contemporaneously with the full contract - a retroactive stamp means the decision was not recorded at release")
-                return False
-            return True
-
-        _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
-        _found = {}
-        _verbs = {}
-        for _m in _stamp_re.finditer(_release_md):
-            _k = (int(_m.group(1)), int(_m.group(2)))
-            if _k in _found:
-                problems.append(f"docs/RELEASE.md carries duplicate forgiven-gate stamps for {_k[0]}.{_k[1]}.0 (F14-PM-03)")
-                continue
-            _found[_k] = _m
-            _verbs[_k] = _m.group(4)
-        # Every train from 1.19.0 to the current train needs its stamp (F16-PM-01):
-        # deriving the set from tags alone never asks for a skipped train's stamp.
-        _required_trains = _stamp_trains_between(_cur, known={(t[0], t[1]) for t in _merged_tag_versions()})
-
-        def _forgiven_count(_train):
-            _count = 0
-            for _candidate in reversed(_required_trains):
-                if _candidate > _train:
-                    continue
-                if _verbs.get(_candidate) == "re-forgiven":
-                    _count += 1
-                else:
-                    break
-            return _count
-
-        for _t, _m in sorted(_found.items()):
-            if not _stamp_valid(f"{_t[0]}.{_t[1]}.0", _m):
-                pass
-            elif _t >= (1, 29) and _verbs.get(_t) == "re-forgiven":
-                _count = _forgiven_count(_t)
-                if not re.search(rf"consecutive re-forgiven #{_count}\b", _m.group(5)):
-                    problems.append(f"docs/RELEASE.md stamp for {_t[0]}.{_t[1]}.0 must record 'consecutive re-forgiven #{_count}' (F14-PM-03): the forgiven train rolls only with a counted, visible decision")
-        for _t in _required_trains:
-            if _t not in _found:
-                _name = f"{_t[0]}.{_t[1]}.0"
-                problems.append(f"docs/RELEASE.md has no forgiven-gate review stamp for {_name} (round-13 F13-PM-02): record the publish-or-re-forgive decision for the {_name} train before releasing")
-        _fact = re.search(r"unpublished trains since 1\.19\.0 \(the fact\): (\d+)", _release_md)
-        if _fact:
-            _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
-            if int(_fact.group(1)) != _counted:
-                problems.append(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
-        for _t, _m in sorted(_found.items()):
-            if _verbs.get(_t) != "published":
-                continue
-            if _t != (_cur[0], _cur[1]):
-                continue  # round-20 F20-PM-07: historical stamps were probed at their release; only the current train re-probes
-            _tname = f"{_t[0]}.{_t[1]}.0"
-            _run_id = _published_run_id(_m.group(5))
-            if os.environ.get("CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP") == "1":
-                print(f"note: published-stamp evidence for {_tname} not probed - CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 waiver (F16-PM-02)")
-                continue
-            _peeled = subprocess.run(["git", "rev-list", "-n", "1", f"v{_tname}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-            _expected_sha = _peeled.stdout.strip() if _peeled.returncode == 0 else ""
-            _run_data = {}
-            _gh_path = shutil.which("gh")
-            if _gh_path and _run_id:
-                _gr = subprocess.run([_gh_path, "run", "view", str(_run_id), "--repo", "BIMSoftwareDev/crystal.ui", "--json", "databaseId,headSha,workflowName,jobs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                if _gr.returncode == 0:
-                    try:
-                        _run_data = json.loads(_gr.stdout)
-                    except ValueError:
-                        _run_data = {}
-            _nuget_status = {}
-            for _pkg in ("bimsoftwaredev.crystal.ui", "bimsoftwaredev.crystal.ui.templates"):
-                try:
-                    _req = urllib.request.Request(f"https://api.nuget.org/v3-flatcontainer/{_pkg}/{_tname.lower()}/{_pkg}.{_tname.lower()}.nupkg", method="GET")
-                    with urllib.request.urlopen(_req, timeout=15) as _resp:
-                        _nuget_status[_pkg] = _resp.status
-                        _resp.read(1)
-                except Exception:
-                    _nuget_status[_pkg] = None
-            if not _published_evidence_ok(_run_data, _expected_sha, _nuget_status):
-                problems.append(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
-        _cur_count = _forgiven_count((_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
+        _found, _verbs, _required_trains = _stamp_train_problems(_release_md, _cur, _dt, problems)
+        _stamp_evidence_problems(_cur, _found, _verbs, problems, notes)
+        _cur_count = _stamp_forgiven_count(_verbs, _required_trains, (_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
         if _cur_count > 12:
             _cur_name = f"{_cur[0]}.{_cur[1]}.0"
             _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* — granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M)
@@ -1480,13 +1499,201 @@ def _stamp_problems(distinct: list) -> list:
                 and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
                 and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
             problems.append(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01; a decision older than 366 days is stale and needs a fresh dated line, round-26 F26-PM-02): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
-    return problems
+    return problems, notes
+
+
+def _diff_names(recorded, *paths):
+    run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    return [line for line in run.stdout.splitlines() if line]
+
+def _diff_lines(recorded, path):
+    run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
+                         cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    return [line for line in run.stdout.splitlines()
+            if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
+
+def _pin_only_changed(recorded, path):
+    # A pure version bump (the release commit) rewrites version pins -
+    # <Version> elements, PackageReference Version attributes, the Demo
+    # announcement strings - and must not force a re-record; anything
+    # else in a counted file changes what is measured. Pin-only means
+    # the removed and added lines are identical once every semver
+    # literal is normalized away (round-20 F20-PERF-06 follow-up: with
+    # Demo/sample counted as inputs, the bump itself tripped the gate).
+    def _normalized(marker):
+        return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
+                      for line in _diff_lines(recorded, path) if line.startswith(marker))
+    return _normalized("-") == _normalized("+")
+
+
+def _rep_lists(perf, label_pat):
+    _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
+    if not _m:
+        return None
+    return [[float(v) for v in _g.split(', ')] for _g in _m.groups()]
+
+
+def _pinned_name_count(rel):
+    _p = ROOT / rel
+    if not _p.is_file():
+        return None
+    return len([_l for _l in _p.read_text(encoding='utf-8-sig').splitlines() if _l.strip()])
+
+
+def _ci_job_ranges(_text):
+    _ranges = []
+    _job = None
+    _start = None
+    _in_jobs = False
+    _ls = _text.splitlines()
+    for _i, _l in enumerate(_ls):
+        if _l == "jobs:":
+            _in_jobs = True
+            continue
+        if not _in_jobs:
+            continue
+        _m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", _l)
+        if _m:
+            if _job in ("test", "gates"):
+                _ranges.append((_start, _i))
+            _job = _m.group(1)
+            _start = _i
+    if _job in ("test", "gates") and _start is not None:
+        _ranges.append((_start, len(_ls)))
+    return _ranges
+
+
+def _ci_in_ranges(_pos, _ranges):
+    return any(_a <= _pos < _b for _a, _b in _ranges)
+
+
+def _ci_tripped_in_test_jobs(recorded):
+    # ci.yml counts only through its measurement-defining lines: totals/floors edits
+    # in the harvest commit must not invalidate the recording they describe, but the
+    # runner/SDK/matrix/topology lines define the measurement system too
+    # (F13-PERF-01), so they are patterns now.
+    _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
+                    "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
+                    "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
+                    "matrix.tfm", "matrix.short", "fail-fast", "actions/checkout", "cache:", "concurrency")
+    _new_ranges = _ci_job_ranges((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig"))
+    _old_run = subprocess.run(["git", "show", f"{recorded}:.github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    _old_ranges = _ci_job_ranges(_old_run.stdout) if _old_run.returncode == 0 else []
+    _diff_run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", ".github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    _old_no = _new_no = 0
+    for _dl in _diff_run.stdout.splitlines():
+        _hm = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", _dl)
+        if _hm:
+            _old_no = int(_hm.group(1)) - 1
+            _new_no = int(_hm.group(2)) - 1
+            continue
+        if _dl.startswith("+") and not _dl.startswith("++"):
+            _new_no += 1
+            if _ci_in_ranges(_new_no - 1, _new_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                return True
+        elif _dl.startswith("-") and not _dl.startswith("--"):
+            _old_no += 1
+            if _ci_in_ranges(_old_no - 1, _old_ranges) and any(p in _dl[1:] for p in _ci_patterns):
+                return True
+        elif _dl.startswith(" "):
+            _old_no += 1
+            _new_no += 1
+    return False
+
+
+def _perf_ci_problems(recorded, changed) -> None:
+    """CI test/coverage step-line currency (round-26 F26-ARCH-02 extraction
+    from _perf_currency_problems): appends the ci.yml marker to changed
+    when a measurement-defining line moved inside the test/gates jobs."""
+    if _ci_tripped_in_test_jobs(recorded):
+        changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+
+
+def _perf_rep_problems(perf, problems, notes, recorded, changed) -> None:
+    """Recorded-segment integrity + rep lists + counts sentence + PERF run
+    verification (round-26 F26-ARCH-02 extraction from
+    _perf_currency_problems): appends to the shared ordered problems list;
+    exact strings and order preserved, currency-changed block last."""
+    # Round-25 F25-PERF-04: the prose numbers inside the recorded segments must
+    # agree with each other - rep-list minima/maxima vs the quoted minima and
+    # worst-of-reps, the fresh segment medians+ranges shape, and the counts
+    # sentence vs the pinned name lists (the gate previously parsed none of it).
+    _set_lists = _rep_lists(perf, r"SetTheme reps recorded at [^:]+:")
+    _pumped_lists = _rep_lists(perf, r"pumped reps recorded at [^:]+:")
+    for _lbl, _lists in (("SetTheme reps", _set_lists), ("pumped reps", _pumped_lists)):
+        if _lists is None or any(len(_d) != 5 for _d in _lists):
+            problems.append(f"docs/PERF.md {_lbl} lists must parse as two 5-rep lists (round-25 F25-PERF-04): {_lists}")
+    _minima_m = re.search(r"SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
+    if not _minima_m:
+        problems.append("docs/PERF.md SetTheme-only minima segment missing (round-25 F25-PERF-04)")
+    elif _set_lists is not None and len(_set_lists) == 2:
+        _mins = [float(_minima_m.group(1)), float(_minima_m.group(2))]
+        _calc = [min(_d) for _d in _set_lists]
+        if _calc != _mins:
+            problems.append(f"docs/PERF.md SetTheme-only minima drift vs the rep lists (round-25 F25-PERF-04): quoted {_mins}, lists give {_calc}")
+    _worst_m = re.search(r"worst-of-reps recorded at [^:]+: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
+    if not _worst_m:
+        problems.append("docs/PERF.md worst-of-reps segment missing (round-25 F25-PERF-04)")
+    elif _pumped_lists is not None and len(_pumped_lists) == 2:
+        _worsts = [float(_worst_m.group(1)), float(_worst_m.group(2))]
+        _calc_w = [max(_d) for _d in _pumped_lists]
+        if _calc_w != _worsts:
+            problems.append(f"docs/PERF.md worst-of-reps drift vs the pumped rep lists (round-25 F25-PERF-04): quoted {_worsts}, lists give {_calc_w}")
+    if not re.search(r"first window in a fresh process \(report only\): icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms \(3-spawn ranges: icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms,", perf):
+        problems.append("docs/PERF.md fresh-process segment lacks the medians+ranges shape (round-25 F25-PERF-04)")
+    _cnt_m = re.search(r"\((\d+) net10\.0-windows at [^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf)
+    _exp_counts = (_pinned_name_count(".github/test-names/test-results-net10.txt"),
+                   _pinned_name_count(".github/test-names/test-results-logic.txt"))
+    if not _cnt_m or _exp_counts[0] is None or _exp_counts[1] is None or (int(_cnt_m.group(1)), int(_cnt_m.group(2))) != _exp_counts:
+        problems.append(f"docs/PERF.md test-count sentence drift (round-25 F25-PERF-04): quoted {(_cnt_m.groups() if _cnt_m else None)}, pinned name lists give {_exp_counts}")
+    _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
+    _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
+    if _run_m and _perf_decision == "skip-waived":
+        notes.append("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
+    elif _run_m and _perf_decision == "skip-no-gh":
+        notes.append("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
+    elif _run_m and _perf_decision == "fail-no-gh":
+        problems.append("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
+    if _run_m and _perf_decision == "verify":
+        _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,workflowName,jobs"]
+        _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
+        if not _repo_slug:
+            _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+            _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
+            if _slug_m:
+                _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
+        if _repo_slug:
+            _gh_args += ["--repo", _repo_slug]
+        _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        _gh_ok = False
+        if _gh.returncode == 0:
+            try:
+                _gh_data = json.loads(_gh.stdout)
+                _test_jobs = [j for j in (_gh_data.get("jobs") or []) if str(j.get("name", "")).startswith("Test (")]
+                _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
+                          and str(_gh_data.get("headSha", "")).startswith(recorded)
+                          and "CI" in str(_gh_data.get("workflowName", ""))
+                          and len(_test_jobs) >= 1
+                          and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
+            except ValueError:
+                _gh_ok = False
+        if not _gh_ok:
+            problems.append(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/workflowName/Test-jobs (F15-PM-11; the per-leg Test jobs of the cited run must be green since round-21 F21-PERF-04 - the workflow conclusion itself is red by design on harvest runs): {(_gh.stderr or _gh.stdout).strip()[:200]}")
+    if changed:
+        problems.append("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
+        for line in changed[:10]:
+            problems.append(f"  {line}")
+        problems.append("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
 
 
 def _perf_currency_problems(perf, problems, notes) -> None:
-    """Recording citation + currency (round-25 F25-ARCH-02 split of _perf_problems):
-    appends to the shared ordered problems list; waiver notes return through the
-    notes list and print in _perf_problems before check() prints the problems."""
+    """Recording citation + diff currency (round-25 F25-ARCH-02 split of
+    _perf_problems; round-26 F26-ARCH-02: the CI-range tripped check and the
+    recorded-segment/rep/run-verification tail are _perf_ci_problems and
+    _perf_rep_problems): appends to the shared ordered problems list; waiver
+    notes return through the notes list and print in _perf_problems before
+    check() prints the problems."""
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
     # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
     # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
@@ -1507,32 +1714,8 @@ def _perf_currency_problems(perf, problems, notes) -> None:
         if verified.returncode != 0:
             problems.append(f"docs/PERF.md records commit {recorded}, which is not in this checkout's history (full history required)")
         else:
-            def _diff_names(*paths):
-                run = subprocess.run(["git", "diff", "--name-only", recorded, "HEAD", "--", *paths],
-                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                return [line for line in run.stdout.splitlines() if line]
-
-            def _diff_lines(path):
-                run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", path],
-                                     cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                return [line for line in run.stdout.splitlines()
-                        if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))]
-
-            def _pin_only_changed(path):
-                # A pure version bump (the release commit) rewrites version pins -
-                # <Version> elements, PackageReference Version attributes, the Demo
-                # announcement strings - and must not force a re-record; anything
-                # else in a counted file changes what is measured. Pin-only means
-                # the removed and added lines are identical once every semver
-                # literal is normalized away (round-20 F20-PERF-06 follow-up: with
-                # Demo/sample counted as inputs, the bump itself tripped the gate).
-                def _normalized(marker):
-                    return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
-                                  for line in _diff_lines(path) if line.startswith(marker))
-                return _normalized("-") == _normalized("+")
-
             changed = []
-            for name in _diff_names():
+            for name in _diff_names(recorded):
                 if name in ("Directory.Build.props", "global.json", "nuget.config",
                             "tests/Crystal.UI.Tests/xunit.runner.json",
                             "tests/Crystal.UI.LogicTests/coverlet.runsettings"):
@@ -1555,70 +1738,11 @@ def _perf_currency_problems(perf, problems, notes) -> None:
                     if (name.endswith((".cs", ".xaml", ".resx"))
                             or "/Themes/Resources/" in name
                             or name.endswith((".props", ".targets"))):
-                        if not _pin_only_changed(name):
+                        if not _pin_only_changed(recorded, name):
                             changed.append(name)
-                    elif name.endswith(".csproj") and not _pin_only_changed(name):
+                    elif name.endswith(".csproj") and not _pin_only_changed(recorded, name):
                         changed.append(name)
-            # ci.yml counts only through its measurement-defining lines: totals/floors edits
-            # in the harvest commit must not invalidate the recording they describe, but the
-            # runner/SDK/matrix/topology lines define the measurement system too
-            # (F13-PERF-01), so they are patterns now.
-            _ci_patterns = ("dotnet test", "--collect:", "coverage.cobertura", "coverage-${{",
-                            "coverage-$short", "startup-perf", "PublicApi.snapshot.actual-",
-                            "runs-on", "dotnet-version", "setup-dotnet", "fetch-depth",
-                            "matrix.tfm", "matrix.short", "fail-fast", "actions/checkout", "cache:", "concurrency")
-            def _ci_job_ranges(_text):
-                _ranges = []
-                _job = None
-                _start = None
-                _in_jobs = False
-                _ls = _text.splitlines()
-                for _i, _l in enumerate(_ls):
-                    if _l == "jobs:":
-                        _in_jobs = True
-                        continue
-                    if not _in_jobs:
-                        continue
-                    _m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", _l)
-                    if _m:
-                        if _job in ("test", "gates"):
-                            _ranges.append((_start, _i))
-                        _job = _m.group(1)
-                        _start = _i
-                if _job in ("test", "gates") and _start is not None:
-                    _ranges.append((_start, len(_ls)))
-                return _ranges
-
-            def _ci_in_ranges(_pos, _ranges):
-                return any(_a <= _pos < _b for _a, _b in _ranges)
-
-            def _ci_tripped_in_test_jobs():
-                _new_ranges = _ci_job_ranges((ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig"))
-                _old_run = subprocess.run(["git", "show", f"{recorded}:.github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _old_ranges = _ci_job_ranges(_old_run.stdout) if _old_run.returncode == 0 else []
-                _diff_run = subprocess.run(["git", "diff", "-U0", recorded, "HEAD", "--", ".github/workflows/ci.yml"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _old_no = _new_no = 0
-                for _dl in _diff_run.stdout.splitlines():
-                    _hm = re.match(r"@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@", _dl)
-                    if _hm:
-                        _old_no = int(_hm.group(1)) - 1
-                        _new_no = int(_hm.group(2)) - 1
-                        continue
-                    if _dl.startswith("+") and not _dl.startswith("++"):
-                        _new_no += 1
-                        if _ci_in_ranges(_new_no - 1, _new_ranges) and any(p in _dl[1:] for p in _ci_patterns):
-                            return True
-                    elif _dl.startswith("-") and not _dl.startswith("--"):
-                        _old_no += 1
-                        if _ci_in_ranges(_old_no - 1, _old_ranges) and any(p in _dl[1:] for p in _ci_patterns):
-                            return True
-                    elif _dl.startswith(" "):
-                        _old_no += 1
-                        _new_no += 1
-                return False
-
-            if _ci_tripped_in_test_jobs():
-                changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+            _perf_ci_problems(recorded, changed)
             if perf.count("first-ever HighContrast") != 1:
                 problems.append(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
             if perf.count("Allocation probe spreads at") != 1:
@@ -1633,86 +1757,7 @@ def _perf_currency_problems(perf, problems, notes) -> None:
                 problems.append(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
             if perf.count("first window in a fresh process") != 1:
                 problems.append(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
-            # Round-25 F25-PERF-04: the prose numbers inside the recorded segments must
-            # agree with each other - rep-list minima/maxima vs the quoted minima and
-            # worst-of-reps, the fresh segment medians+ranges shape, and the counts
-            # sentence vs the pinned name lists (the gate previously parsed none of it).
-            def _rep_lists(label_pat):
-                _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
-                if not _m:
-                    return None
-                return [[float(v) for v in _g.split(', ')] for _g in _m.groups()]
-            _set_lists = _rep_lists(r"SetTheme reps recorded at [^:]+:")
-            _pumped_lists = _rep_lists(r"pumped reps recorded at [^:]+:")
-            for _lbl, _lists in (("SetTheme reps", _set_lists), ("pumped reps", _pumped_lists)):
-                if _lists is None or any(len(_d) != 5 for _d in _lists):
-                    problems.append(f"docs/PERF.md {_lbl} lists must parse as two 5-rep lists (round-25 F25-PERF-04): {_lists}")
-            _minima_m = re.search(r"SetTheme-only minima vs the \d+ ms sub-budget: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
-            if not _minima_m:
-                problems.append("docs/PERF.md SetTheme-only minima segment missing (round-25 F25-PERF-04)")
-            elif _set_lists is not None and len(_set_lists) == 2:
-                _mins = [float(_minima_m.group(1)), float(_minima_m.group(2))]
-                _calc = [min(_d) for _d in _set_lists]
-                if _calc != _mins:
-                    problems.append(f"docs/PERF.md SetTheme-only minima drift vs the rep lists (round-25 F25-PERF-04): quoted {_mins}, lists give {_calc}")
-            _worst_m = re.search(r"worst-of-reps recorded at [^:]+: Light->Dark ([\d.]+) ms, Dark->Light ([\d.]+) ms", perf)
-            if not _worst_m:
-                problems.append("docs/PERF.md worst-of-reps segment missing (round-25 F25-PERF-04)")
-            elif _pumped_lists is not None and len(_pumped_lists) == 2:
-                _worsts = [float(_worst_m.group(1)), float(_worst_m.group(2))]
-                _calc_w = [max(_d) for _d in _pumped_lists]
-                if _calc_w != _worsts:
-                    problems.append(f"docs/PERF.md worst-of-reps drift vs the pumped rep lists (round-25 F25-PERF-04): quoted {_worsts}, lists give {_calc_w}")
-            if not re.search(r"first window in a fresh process \(report only\): icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms \(3-spawn ranges: icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms,", perf):
-                problems.append("docs/PERF.md fresh-process segment lacks the medians+ranges shape (round-25 F25-PERF-04)")
-            _cnt_m = re.search(r"\((\d+) net10\.0-windows at [^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf)
-            def _name_count(rel):
-                _p = ROOT / rel
-                if not _p.is_file():
-                    return None
-                return len([_l for _l in _p.read_text(encoding='utf-8-sig').splitlines() if _l.strip()])
-            _exp_counts = (_name_count(".github/test-names/test-results-net10.txt"),
-                           _name_count(".github/test-names/test-results-logic.txt"))
-            if not _cnt_m or _exp_counts[0] is None or _exp_counts[1] is None or (int(_cnt_m.group(1)), int(_cnt_m.group(2))) != _exp_counts:
-                problems.append(f"docs/PERF.md test-count sentence drift (round-25 F25-PERF-04): quoted {(_cnt_m.groups() if _cnt_m else None)}, pinned name lists give {_exp_counts}")
-            _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
-            _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
-            if _run_m and _perf_decision == "skip-waived":
-                notes.append("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
-            elif _run_m and _perf_decision == "skip-no-gh":
-                notes.append("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
-            elif _run_m and _perf_decision == "fail-no-gh":
-                problems.append("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
-            if _run_m and _perf_decision == "verify":
-                _gh_args = ["gh", "run", "view", _run_m.group(1), "--json", "databaseId,headSha,workflowName,jobs"]
-                _repo_slug = os.environ.get("GITHUB_REPOSITORY") or None
-                if not _repo_slug:
-                    _remote = subprocess.run(["git", "remote", "get-url", "origin"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                    _slug_m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", _remote.stdout.strip())
-                    if _slug_m:
-                        _repo_slug = f"{_slug_m.group(1)}/{_slug_m.group(2)}"
-                if _repo_slug:
-                    _gh_args += ["--repo", _repo_slug]
-                _gh = subprocess.run(_gh_args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                _gh_ok = False
-                if _gh.returncode == 0:
-                    try:
-                        _gh_data = json.loads(_gh.stdout)
-                        _test_jobs = [j for j in (_gh_data.get("jobs") or []) if str(j.get("name", "")).startswith("Test (")]
-                        _gh_ok = (_gh_data.get("databaseId") == int(_run_m.group(1))
-                                  and str(_gh_data.get("headSha", "")).startswith(recorded)
-                                  and "CI" in str(_gh_data.get("workflowName", ""))
-                                  and len(_test_jobs) >= 1
-                                  and all(str(j.get("conclusion", "")).lower() == "success" for j in _test_jobs))
-                    except ValueError:
-                        _gh_ok = False
-                if not _gh_ok:
-                    problems.append(f"docs/PERF.md cites run {_run_m.group(1)} at commit {recorded}, but gh cannot verify that run/headSha/workflowName/Test-jobs (F15-PM-11; the per-leg Test jobs of the cited run must be green since round-21 F21-PERF-04 - the workflow conclusion itself is red by design on harvest runs): {(_gh.stderr or _gh.stdout).strip()[:200]}")
-            if changed:
-                problems.append("docs/PERF.md performance table predates measurement-input changes since the recording commit:")
-                for line in changed[:10]:
-                    problems.append(f"  {line}")
-                problems.append("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
+            _perf_rep_problems(perf, problems, notes, recorded, changed)
 
 
 def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
@@ -2003,8 +2048,7 @@ def _perf_problems() -> list:
         return int(found[0].replace("_", ""))
 
     _perf_currency_problems(perf, problems, notes)
-    for _note in notes:
-        print(_note)
+    _emit_notes(notes)
     _theme_budgets, _ceilings, _window_share = _perf_budget_problems(perf, _perf_tests, problems, _budget_const)
     _perf_floor_problems(perf, problems)
     _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share)
@@ -2105,13 +2149,64 @@ def _inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, 
     return problems
 
 
+def _subsection_bullets(section_text, heading_re):
+    return [l for l in _subsection_body(section_text, heading_re).splitlines()
+            if re.match(r"\s*[-*]\s+\S", l)]
+
+
+def _breaking_problems(problems, _version, _cur_t, _section, _result, _removed_keys,
+                       _added_keys, _changed_keys, _prev_tag, _breaking_diff,
+                       _heading_ok,
+                       migration_current_bullet, _new_text) -> None:
+    """Breaking classification + step gate + PATCH additions (round-26
+    F26-ARCH-03 extraction from _snapshot_problems): appends to the shared
+    ordered problems list; exact strings and order preserved."""
+    _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
+    _step_problem = _breaking_step_problem(
+        _breaking_diff,
+        _step_kind(_prev_ver, _cur_t) if _prev_ver else None,
+        _cur_t[0], _result["reasons"][:3], _removed_keys[:5],
+        _prev_tag, _version)
+    if _step_problem:
+        problems.append(_step_problem)
+    elif not _errata_may_carry(_result["breaking"], _cur_t[0]):
+        problems.append(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
+    elif _breaking_diff and not _heading_ok:
+        if _cur_t[0] == 1:
+            problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
+        else:
+            problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
+    elif _breaking_diff:
+        if not _subsection_bullets(_section, _heading_re):
+            problems.append(f"CHANGELOG.md [{_version}]: the breaking heading carries no bullet (F15-PM-03) - name what was sealed/removed and what replaces it")
+        _missing = _missing_names(_result["removed_names"] + _result["removed_lines"],
+                                  [_subsection_body(_section, _heading_re), migration_current_bullet])
+        if _missing:
+            problems.append(f"CHANGELOG.md [{_version}] / MIGRATION bullet do not name removed API members (F15-PM-03): {', '.join(_missing[:8])} - name every removed member/type in the section or the migration bullet")
+        _missing_keys = _missing_names(_removed_keys, [migration_current_bullet])
+        if _missing_keys:
+            problems.append(f"docs/MIGRATION.md bullet for {_version} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
+        if _cur_t[0] == 1 and _removed_keys:
+            problems.extend(_errata_key_problems(_version, _prev_tag, _removed_keys, _section, _heading_re))
+    problems.extend(_deprecated_problems(_version, _prev_tag, _result, _section))
+    _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
+    _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
+    if _kind == "patch":
+        _patch_additions = (list(_result["additions"])
+                            + [f"theme key {k}" for k in _added_keys]
+                            + [f"theme key value {k}" for k in _changed_keys])
+        if _patch_additions:
+            problems.append(f"PATCH release {_version} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
+    problems.extend(_inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
+
+
 def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
     """Breaking-change classification problems (round-24 F24-ARCH-01 extraction
     from check()): the snapshot/theme diff consumption formerly inline in check(),
     in the original print order. Round-25 F25-ARCH-03: the errata-naming,
     deprecated-transition and 2.0-inventory gates are separate helpers below
     (exact strings and order preserved); the unclassified-snapshot waiver note
-    returns through the phase notes list and prints just before return."""
+    returns through the phase notes list and emits via _emit_notes just before return."""
     problems = []
     notes = []
 
@@ -2133,10 +2228,6 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
         _has_errata = bool(re.search(r"^###\s+Breaking\s*\(errata\)", _section, re.M))
         if "### Removed" in _section and not _has_breaking:
             problems.append(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a ### Breaking heading (F14-PM-02): removals must be labelled with the heading, and in 1.x only a deliberate ### Breaking (errata) heading may carry them")
-
-        def _subsection_bullets(heading_re):
-            return [l for l in _subsection_body(_section, heading_re).splitlines()
-                    if re.match(r"\s*[-*]\s+\S", l)]
 
         _prev_tag = None
         _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
@@ -2165,49 +2256,15 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
             _breaking_diff = _result["breaking"] or bool(_removed_keys)
             _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
             _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
-            _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
-            _step_problem = _breaking_step_problem(
-                _breaking_diff,
-                _step_kind(_prev_ver, _cur_t) if _prev_ver else None,
-                _cur_t[0], _result["reasons"][:3], _removed_keys[:5],
-                _prev_tag, distinct[0])
-            if _step_problem:
-                problems.append(_step_problem)
-            elif not _errata_may_carry(_result["breaking"], _cur_t[0]):
-                problems.append(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
-            elif _breaking_diff and not _heading_ok:
-                if _cur_t[0] == 1:
-                    problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
-                else:
-                    problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
-            elif _breaking_diff:
-                if not _subsection_bullets(_heading_re):
-                    problems.append(f"CHANGELOG.md [{distinct[0]}]: the breaking heading carries no bullet (F15-PM-03) - name what was sealed/removed and what replaces it")
-                _missing = _missing_names(_result["removed_names"] + _result["removed_lines"],
-                                          [_subsection_body(_section, _heading_re), migration_current_bullet])
-                if _missing:
-                    problems.append(f"CHANGELOG.md [{distinct[0]}] / MIGRATION bullet do not name removed API members (F15-PM-03): {', '.join(_missing[:8])} - name every removed member/type in the section or the migration bullet")
-                _missing_keys = _missing_names(_removed_keys, [migration_current_bullet])
-                if _missing_keys:
-                    problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
-                if _cur_t[0] == 1 and _removed_keys:
-                    problems.extend(_errata_key_problems(distinct[0], _prev_tag, _removed_keys, _section, _heading_re))
-            problems.extend(_deprecated_problems(distinct[0], _prev_tag, _result, _section))
-            _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
-            _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
-            if _kind == "patch":
-                _patch_additions = (list(_result["additions"])
-                                    + [f"theme key {k}" for k in _added_keys]
-                                    + [f"theme key value {k}" for k in _changed_keys])
-                if _patch_additions:
-                    problems.append(f"PATCH release {distinct[0]} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
-            problems.extend(_inventory_lift_problems(distinct[0], _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
+            _breaking_problems(problems, distinct[0], _cur_t, _section, _result,
+                               _removed_keys, _added_keys, _changed_keys, _prev_tag,
+                               _result["breaking"] or bool(_removed_keys), _heading_ok,
+                               migration_current_bullet, _new_text)
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
             notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:
             problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
-    for _note in notes:
-        print(_note)
+    _emit_notes(notes)
     return problems
 
 def _migration_problems(changelog, distinct):
@@ -2221,7 +2278,6 @@ def _migration_problems(changelog, distinct):
     _mig_region, _mig_bad = _migration_region(_mig_text)
     if _mig_head and _mig_bad:
         problems.append(f"docs/MIGRATION.md walkthrough region carries {len(_mig_bad)} line(s) that are not version bullets or their continuations (F16-DOCS-06): {'; '.join(_mig_bad[:3])} - keep the region bullet-only so no stray subsection can silently truncate it")
-        ok = False
     _bullet_rows = [(tuple(int(p) for p in m.groups()[:3]), m.group(4).strip(), m.group(0))
                     for m in re.finditer(r"^- \*\*(\d+)\.(\d+)\.(\d+)\*\*(.*)$", _mig_region, re.M)]
     bullet_versions = [row[0] for row in _bullet_rows]
@@ -2229,18 +2285,14 @@ def _migration_problems(changelog, distinct):
         _migration_bullets[_ver] = _full
     if not _mig_head:
         problems.append("docs/MIGRATION.md has no 'What each release changed' walkthrough heading to parse bullets under (F15-PM-08)")
-        ok = False
     if len(bullet_versions) != len(set(bullet_versions)):
         _dupes = sorted({v for v in bullet_versions if bullet_versions.count(v) > 1})
         problems.append(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {', '.join('.'.join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
-        ok = False
     if any(a <= b for a, b in zip(bullet_versions, bullet_versions[1:])):
         problems.append("docs/MIGRATION.md walkthrough bullets are not newest-first (F15-PM-08): keep strictly descending version order under the walkthrough heading")
-        ok = False
     _thin = [v for v, tail, _f in _bullet_rows if len(tail) < 40]
     if _thin:
         problems.append(f"docs/MIGRATION.md walkthrough bullets under 40 chars of guidance for {', '.join('.'.join(str(p) for p in v) for v in _thin)} (F15-PM-08): a placeholder bullet is not migration guidance")
-        ok = False
     if distinct:
         def vkey(text: str) -> tuple[int, ...]:
             return tuple(int(p) for p in text.split("."))
@@ -2254,11 +2306,9 @@ def _migration_problems(changelog, distinct):
         _missing = sorted(_required - _bullet_set)
         if _missing:
             problems.append(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {', '.join('.'.join(str(p) for p in v) for v in _missing)} (see docs/RELEASE.md)")
-            ok = False
         _extra = sorted(v for v in _bullet_set if v >= (1, 3, 0) and v not in _required)
         if _extra:
             problems.append(f"docs/MIGRATION.md walkthrough carries bullets for unreleased versions: {', '.join('.'.join(str(p) for p in v) for v in _extra)} (F15-PM-08): bullets track CHANGELOG sections and merged tags only")
-            ok = False
         _summary_missing = []
         for _v in sorted(v for v in _released if v >= (1, 6, 0)):
             _vtext = '.'.join(str(p) for p in _v)
@@ -2267,14 +2317,11 @@ def _migration_problems(changelog, distinct):
                 _summary_missing.append(_vtext)
         if _summary_missing:
             problems.append(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
-            ok = False
         for _doc_problem in _living_doc_problems():
             problems.append(_doc_problem)
-            ok = False
         _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
         if _cur_tail and len(_cur_tail) < 120:
             problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} has only {len(_cur_tail)} chars of guidance (F16-DOCS-06): the current release's bullet must carry at least 120 chars - a placeholder bullet is not migration guidance")
-            ok = False
         _prev_version = None
         _below_tags = [v for v in _merged_tag_versions() if v < _current]
         if _below_tags:
@@ -2286,7 +2333,6 @@ def _migration_problems(changelog, distinct):
         if _prev_version is not None and _step_kind(_prev_version, _current) is None:
             _allowed = ", ".join(".".join(str(p) for p in step) for step in sorted(_allowed_steps(_prev_version)))
             problems.append(f"version {distinct[0]} is not a single step from the previous release {'.'.join(str(p) for p in _prev_version)} (F16-PM-01): expected one of {_allowed} - a skipped train has no stamp, MIGRATION bullet or migration guidance and must not ship green")
-            ok = False
     return problems, _migration_current_bullet
 
 def _changelog_problems(changelog, distinct) -> list:
@@ -2294,17 +2340,14 @@ def _changelog_problems(changelog, distinct) -> list:
     problems = []
     if "## [Unreleased]" not in changelog:
         problems.append("CHANGELOG.md has no '## [Unreleased]' section")
-        ok = False
     elif distinct and f"## [{distinct[0]}]" not in changelog:
         problems.append(f"CHANGELOG.md has no '## [{distinct[0]}]' section for the current version")
-        ok = False
     elif distinct:
         # The current version's section is dated (published or about to be tagged) while [Unreleased] still
         # carries notes: the next version has to be opened by a bump first (round-5 F5-ARCH-02).
         _heading_m = re.search(r"^## \[" + re.escape(distinct[0]) + r"\].*$", changelog, re.M)
         if _heading_m and not re.search(r"\d{4}-\d{2}-\d{2}\s*$", _heading_m.group(0)):
             problems.append(f"CHANGELOG.md section for [{distinct[0]}] has no date — heading must be '## [{distinct[0]}] — YYYY-MM-DD' (the tag job rejects undated sections, round-17 F17-PM-04)")
-            ok = False
 
         dated = re.search(r"^## \[" + re.escape(distinct[0]) + r"\] — \d{4}-\d{2}-\d{2}", changelog, re.M)
         if dated and section(changelog, "## [Unreleased]").strip():
@@ -2312,17 +2355,14 @@ def _changelog_problems(changelog, distinct) -> list:
                 f"CHANGELOG.md has pending notes under '## [Unreleased]' while '## [{distinct[0]}]' is already "
                 "dated — bump the version to open the next section"
             )
-            ok = False
 
         # A dated current-version section means the release is being cut: its human summary must exist
         # and say something. ROOT-relative: the gate must not depend on the caller's CWD (F9-PM-04).
         summary_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
         if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
             problems.append(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
-            ok = False
         if dated and summary_path.exists() and not _current_summary_ok(summary_path.read_bytes()):
             problems.append(f"docs/releases/{distinct[0]}.md must be a plain paragraph with no heading and no BOM (round-22 F22-PM-04) — the headed/BOM formats stand only in pre-1.43.5 files as shipped")
-            ok = False
 
         _cur_section = section(changelog, f"## [{distinct[0]}]")
         _props_text = (ROOT / "Directory.Build.props").read_text(encoding="utf-8-sig")
@@ -2333,14 +2373,29 @@ def _changelog_problems(changelog, distinct) -> list:
             _analyzer_pin = _vm.group(1) if _vm else ""
         if dated and not _analyzer_pin:
             problems.append(f"CHANGELOG.md section for [{distinct[0]}]: analyzer pin extraction from Directory.Build.props yielded no version - the record gate fails closed instead of downgrading to phrase-only (round-26 F26-CON-04)")
-            ok = False
         if dated and not _analyzer_record_ok(_cur_section, _analyzer_pin):
             problems.append(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
-            ok = False
         _cur_parts = distinct[0].split(".")
         if dated and len(_cur_parts) == 3 and _cur_parts[2] != "0" and not _patch_justification_ok(_cur_section):
             problems.append(f"CHANGELOG.md section for [{distinct[0]}] is a PATCH carrying set-time rejection or throw wording without naming the documented behavior it restores (round-22 F22-PM-03): add the documented-behavior citation or bump MINOR")
-            ok = False
+    return problems
+
+
+def _version_problems(found, distinct) -> list:
+    """Version-file agreement + MIGRATION upstream 'before' pin (round-26
+    F26-ARCH-01 extraction from check()): exact strings and print order preserved
+    as list entries for check()'s aggregation loop."""
+    problems = []
+    if len(distinct) != 1:
+        problems.append("The version files disagree:")
+        for name, value in found.items():
+            problems.append(f"  {name}: {value}")
+    # The managed MIGRATION pin is the fork ("after") example; the upstream ("before") example must
+    # stay at the upstream baseline (round-8 F8-PM-02: the guard used to read the first pin, so it
+    # happily bumped the upstream example to the fork version and left the instruction stale).
+    upstream_pin = read(MIGRATION, MIGRATION_UPSTREAM_PIN_RE)
+    if upstream_pin != "1.0.0":
+        problems.append(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
     return problems
 
 
@@ -2349,18 +2404,8 @@ def check() -> int:
     distinct = sorted(set(found.values()))
     ok = True
 
-    if len(distinct) != 1:
-        print("The version files disagree:")
-        for name, value in found.items():
-            print(f"  {name}: {value}")
-        ok = False
-
-    # The managed MIGRATION pin is the fork ("after") example; the upstream ("before") example must
-    # stay at the upstream baseline (round-8 F8-PM-02: the guard used to read the first pin, so it
-    # happily bumped the upstream example to the fork version and left the instruction stale).
-    upstream_pin = read(MIGRATION, MIGRATION_UPSTREAM_PIN_RE)
-    if upstream_pin != "1.0.0":
-        print(f"docs/MIGRATION.md: the upstream 'before' example pin is {upstream_pin}, expected the upstream baseline 1.0.0")
+    for _problem in _version_problems(found, distinct):
+        print(_problem)
         ok = False
 
     # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
@@ -2377,8 +2422,12 @@ def check() -> int:
         print(_problem)
         ok = False
 
-    # Forgiven-gate review stamps (round-23 F23-ARCH-01 extraction): _stamp_problems.
-    for _problem in _stamp_problems(distinct):
+    # Forgiven-gate review stamps (round-23 F23-ARCH-01 extraction): _stamp_problems
+    # returns (problems, notes); notes emit through the single channel (round-26
+    # F26-ARCH-04) before the problems print, as the phase-internal print did.
+    _stamp_problems_list, _stamp_notes = _stamp_problems(distinct)
+    _emit_notes(_stamp_notes)
+    for _problem in _stamp_problems_list:
         print(_problem)
         ok = False
 

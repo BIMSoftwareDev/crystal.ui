@@ -98,6 +98,36 @@ public class NavigationFunnelTests
 
 
 
+    // Round-26 F26-ARCH-06: a subclass that overrides InitItems without calling base
+    // and only hooks the containers still gets synthesized a11y names, because the
+    // pass triggers inside HookSideContainers rather than at a manual call site a
+    // subclass override can forget (the rail's own facts pin the same trigger).
+    private sealed class HookOnlySideNavigation : SideNavigation
+    {
+        protected override void InitItems(System.Collections.IList? values)
+        {
+            if (NavigationItemsControl == null)
+            {
+                return;
+            }
+
+            var navigationItems = new List<INavigationItem>();
+            if (values != null)
+            {
+                foreach (var item in values)
+                {
+                    if (item is INavigationItem navigationItem)
+                    {
+                        navigationItems.Add(navigationItem);
+                    }
+                }
+            }
+
+            NavigationItemsControl.ItemsSource = navigationItems;
+            HookSideContainers();
+        }
+    }
+
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
         // Deterministic theme first: implicit style lookup needs a CrystalTheme in
@@ -432,6 +462,31 @@ public class NavigationFunnelTests
                     () => $"first='{AutomationProperties.GetName(firstToggle)}' second='{AutomationProperties.GetName(secondToggle)}'");
                 Assert.Null(first.Label);
                 Assert.Null(second.Label);
+            }
+            finally
+            {
+                // Measure/arrange host: nothing was shown, nothing to close.
+            }
+        });
+    }
+
+    [Fact]
+    public void Hook_only_SideNavigation_subclass_gets_synthesized_names_from_the_hook()
+    {
+        StaRunner.Run(() =>
+        {
+            var item = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
+            var navigation = new HookOnlySideNavigation { Items = new[] { item } };
+
+            var (host, _) = Host(navigation);
+            try
+            {
+                var toggle = FindToggle(host, item);
+                StaRunner.PumpUntil(
+                    () => AutomationProperties.GetName(toggle) == "Navigation item 1 of 1",
+                    "hook-only subclass: HookSideContainers triggers the synthesized-name pass (round-26 F26-ARCH-06)",
+                    () => $"name='{AutomationProperties.GetName(toggle)}' label='{item.Label}'");
+                Assert.Null(item.Label);
             }
             finally
             {

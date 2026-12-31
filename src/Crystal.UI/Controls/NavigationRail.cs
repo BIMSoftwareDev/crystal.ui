@@ -102,11 +102,10 @@ namespace Crystal.UI.Controls
                 System.Diagnostics.Trace.TraceWarning($"Crystal.UI: clearing the NavigationRail selection '{previousSelection.GetType().Name}' because it is not a selectable item in the current items.");
             }
 
+            // Hooking triggers the synthesized-name pass inside the base hook
+            // (round-26 F26-ARCH-06), so the rail needs no manual pass call even
+            // though this override never calls base InitItems.
             HookSideContainers();
-            // Manual call required (round-25 F25-ARCH-06): this InitItems override never
-            // calls base, so the base class's own pass at its InitItems end never runs
-            // for the rail; skipping this line silently loses synthesized a11y names.
-            ApplySynthesizedSideNames();
         }
 
         /// <summary>Detaches the rail's item subscriptions with the control (round-12 F12-CMP-14 follow-up).</summary>

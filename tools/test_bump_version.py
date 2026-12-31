@@ -544,6 +544,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._pause_decision_ok(_good.replace("github-only", "published somewhere over the rainbow"), "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today))
+        # Round-25 F25-PM-02: freshness horizon - a decision older than 366 days is stale.
+        self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31)))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -559,6 +561,10 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._patch_justification_ok('- Invalid values are refused at assignment time.'))
         self.assertFalse(bv._patch_justification_ok('- The setter validates and fails fast on negative input.'))
         self.assertTrue(bv._patch_justification_ok('- The setter validates and fails fast, restoring the documented behavior.'))
+        # Round-25 F25-PM-03: "documented" must sit in the same bullet as the trigger.
+        self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time.\n- The documented behavior is restored.'))
+        self.assertTrue(bv._patch_justification_ok('- Radius now rejects at set time, restoring the documented behavior.\n- Unrelated bullet.'))
+        self.assertTrue(bv._patch_justification_ok('- Fixed a crash.\n- Documented in the migration guide.'))
 
     def test_current_record_helpers(self):
         # Round-22 F22-PM-04: current-train summary format + analyzer record presence.
@@ -568,6 +574,11 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.'))
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.'))
         self.assertFalse(bv._analyzer_record_ok('- Fixed a crash in the loader.'))
+        # Round-25 F25-CON-04: a stated version must equal the props pin.
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 0.0.1.', '18.13.4'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.', '18.13.4'))
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.', '18.13.4'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.4.', '18.13.4'))
 
     def test_gate_totals_problems(self):
         # Round-20 F20-OPS-02 + round-21 F21-QA-04/F21-OPS-01: literals must equal
@@ -652,6 +663,7 @@ class HelperTests(unittest.TestCase):
             ".github", ".github/test-names", ".github/workflows", "docs", "samples",
             "src", "src/", "templates", "tests", "tools", "CHANGELOG.md", "docs/MIGRATION.md",  # "src/" is the F21-CON-07 errata prev-tree scan (git objects in the clone)
             "docs/SEMVER.md",  # F22-DOCS-09 UK-spelling gate reads SEMVER from the clone
+            "Directory.Build.props",  # F25-CON-04 analyzer-pin read from the clone (copy-list regex requires a slash)
             "docs/RELEASE.md", "docs/releases", "samples/CrystalClashRevitDemo/",
             "samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj",
             "samples/CrystalClashRevitDemo/README.md", "src/Crystal.UI.Demo/",
@@ -742,6 +754,20 @@ class HelperTests(unittest.TestCase):
         malformed = bv._flaky_expiry_problems("flaky\tCrystal.UI.Controls.CrystalWindow/ModalScope\n", "2.2.0")
         self.assertEqual(1, len(malformed))
         self.assertIn("until-version", malformed[0])
+        # Round-25 F25-PM-01: renewal at the reaching MINOR train needs observing
+        # run id evidence in that train's CHANGELOG section; PATCH trains do not.
+        _renewed = "flaky\t2.4.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        _ev = bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 deliberately.\n")
+        self.assertEqual(1, len(_ev))
+        self.assertIn("observing run id", _ev[0])
+        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 after observing run 12345678901.\n"))
+        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.2.1", "- No citation needed on a PATCH train.\n"))
+
+    def test_support_window_gate(self):
+        # Round-25 F25-PM-04: dormant inside the window, stale promises fail after 2027-03-29.
+        self.assertEqual([], bv._support_window_problems(bv.datetime.date(2026, 12, 31)))
+        _late = bv._support_window_problems(bv.datetime.date(2027, 4, 1))
+        self.assertTrue(_late and all("2027-03-29" in _p for _p in _late))
 
 
 class ThemeValueAndErrataTests(unittest.TestCase):
@@ -843,7 +869,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -884,7 +910,7 @@ class CheckEndToEndTests(unittest.TestCase):
         mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
-        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n', 1)
+        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to 2.4.0 after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n', 1)
         changelog.write_text(ctext, encoding='utf-8')
         # The fixture release renews flaky expirations at its own train, exactly as a
         # real train reaching an until-version must (round-22 F22-QA-01).
@@ -923,6 +949,17 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_valid_fixture_passes(self):
         result = self._run_check(self.base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_flaky_renewal_without_observing_run_id_fails(self):
+        # Round-25 F25-PM-01: removing the observing-run-id citation from the
+        # fixture train's CHANGELOG section reddens --check on exactly that gate.
+        root = self._case_copy('flakynorun')
+        changelog = root / 'CHANGELOG.md'
+        kept = [l for l in changelog.read_text(encoding='utf-8-sig').splitlines() if 'observing run 12345678901' not in l]
+        changelog.write_text('\n'.join(kept) + '\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('observing run id', result.stdout + result.stderr)
 
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')

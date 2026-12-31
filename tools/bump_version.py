@@ -79,12 +79,14 @@ def _coverage_floor_margin_error(floors, recorded):
     return None
 
 
-def _flaky_expiry_problems(allowlist_text, head_version):
+def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None):
     """Flaky zero-hit exemptions expire (round-22 F22-QA-01): every flaky row in
     .github/coverage-allowlist.txt carries an until-version
     (flaky<TAB><until-version><TAB><class>); HEAD reaching that version without a
     deliberate renewal (or removal of the row) fails the check, so a recovered or
-    permanently-zero class cannot keep a silent exemption forever."""
+    permanently-zero class cannot keep a silent exemption forever. Round-25
+    F25-PM-01: at a MINOR/MAJOR train, rows renewed to the next MINOR need an
+    observing-run-id citation in that train's CHANGELOG section."""
     try:
         head = tuple(int(part) for part in head_version.split("."))
     except ValueError:
@@ -105,6 +107,46 @@ def _flaky_expiry_problems(allowlist_text, head_version):
                 f"coverage-allowlist flaky exemption for {parts[2]} expired at {parts[1]} "
                 f"(HEAD {head_version}): renew the until-version deliberately or remove the row "
                 f"(round-22 F22-QA-01)")
+    if changelog_section is not None and len(head) == 3 and head[2] == 0:
+        # Round-25 F25-PM-01: rows renewed at THIS train (until == the next MINOR)
+        # must carry their observing run id evidence in the train CHANGELOG
+        # section - one citation line per renewed cohort (until-version).
+        _next_minor = (head[0], head[1] + 1, 0)
+        _renewed_to = set()
+        for _line in allowlist_text.splitlines():
+            if not _line.startswith("flaky\t"):
+                continue
+            _parts = _line.split("\t")
+            if len(_parts) != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", _parts[1] or ""):
+                continue
+            if tuple(int(_part) for _part in _parts[1].split(".")) == _next_minor:
+                _renewed_to.add(_parts[1])
+        for _until_str in sorted(_renewed_to):
+            _cited = any(_until_str in _l and re.search(r"\brun\s+`?\d{5,}`?", _l)
+                         for _l in changelog_section.splitlines())
+            if not _cited:
+                problems.append(
+                    f"coverage-allowlist flaky rows renewed to {_until_str} at the {head_version} train "
+                    f"carry no observing run id citation in the CHANGELOG section (round-25 F25-PM-01): "
+                    f"record 'run <id>' with the {_until_str} renewal evidence, or remove the rows")
+    return problems
+
+
+
+
+def _support_window_problems(today) -> list:
+    """Final-1.x support-window expiry (round-25 F25-PM-04): after 2027-03-29 the
+    living docs must stop promising final-1.x security fixes; a stale promise is
+    a problem to update deliberately, never a silent carry-over."""
+    if today <= datetime.date(2027, 3, 29):
+        return []
+    problems = []
+    for _rel in ("docs/SEMVER.md", ".github/SUPPORT.md", "SECURITY.md"):
+        _path = ROOT / _rel
+        if _path.exists() and "2027-03-29" in _path.read_text(encoding="utf-8-sig"):
+            problems.append(
+                f"{_rel} still promises final-1.x security fixes until 2027-03-29 after the "
+                f"support window expired (round-25 F25-PM-04): update the support dates deliberately")
     return problems
 
 
@@ -735,6 +777,10 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
     # trigger-review boilerplate never counts as decision content.
     if _decided > today or _decided < datetime.date(2026, 12, 29):
         return False
+    # Round-25 F25-PM-02: freshness horizon (366 days, the waiver-window pattern):
+    # a decision older than that at bump time needs a fresh dated line.
+    if (today - _decided).days > 366:
+        return False
     _rest = _m.group(2).strip().lower()
     _om = re.match(r"(github-only|publish|pause)\b", _rest)
     if not _om or _om.group(1) == "pause":
@@ -748,7 +794,7 @@ def _patch_justification_ok(section: str) -> bool:
     """PATCH citation duty (round-22 F22-PM-03, stems widened round-23 F23-PM-06): a
     PATCH CHANGELOG section carrying set-time rejection or throw/reject wording
     (stem-matched, so paraphrases cannot walk around the phrase list) must name
-    the documented behavior it restores (the word "documented"); quiet PATCH
+    the documented behavior it restores (the word "documented" in the same bullet, round-25 F25-PM-03); quiet PATCH
     sections pass unchecked."""
     _low = section.lower()
     _trig = ("rejects at set time", "rejected at set time", "rejection at set time",
@@ -758,14 +804,32 @@ def _patch_justification_ok(section: str) -> bool:
              "rais", "refus", "validat")
     if not any(_t in _low for _t in _trig):
         return True
-    return "documented" in _low
+    # Round-25 F25-PM-03: the citation must sit in the same bullet as the trigger
+    # wording; an unrelated "documented" elsewhere in the section no longer counts.
+    _bullets = [""]
+    for _line in section.splitlines():
+        if _line.startswith("- "):
+            _bullets.append(_line)
+        else:
+            _bullets[-1] += "\n" + _line
+    for _bullet in _bullets:
+        _bl = _bullet.lower()
+        if any(_t in _bl for _t in _trig) and "documented" not in _bl:
+            return False
+    return True
 
 
-def _analyzer_record_ok(section: str) -> bool:
+def _analyzer_record_ok(section: str, pin: str = "") -> bool:
     """Current-train analyzer-pin record (round-22 F22-PM-04): the section must
     record the pin check outcome. Shipped 2.0.1-2.0.3 sections used the
     "verified" wording; both record forms satisfy the gate."""
-    return re.search(r"Analyzer pin (checked|verified)", section) is not None
+    if re.search(r"Analyzer pin (checked|verified)", section) is None:
+        return False
+    # Round-25 F25-CON-04: a stated version must equal the props pin.
+    _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", section)
+    if _stays:
+        return not pin or _stays.group(1) == pin
+    return not pin or pin in section
 
 
 def _current_summary_ok(raw: bytes) -> bool:
@@ -2057,9 +2121,16 @@ def check() -> int:
     _allowlist_path = ROOT / ".github" / "coverage-allowlist.txt"
     if distinct and _allowlist_path.exists():
         for _problem in _flaky_expiry_problems(
-                _allowlist_path.read_text(encoding="utf-8-sig"), distinct[0]):
+                _allowlist_path.read_text(encoding="utf-8-sig"), distinct[0],
+                section(changelog, f"## [{distinct[0]}]")):
             print(_problem)
             ok = False
+
+    # Final-1.x support window (round-25 F25-PM-04): after 2027-03-29 the living
+    # docs must stop promising final-1.x security fixes.
+    for _problem in _support_window_problems(datetime.date.today()):
+        print(_problem)
+        ok = False
 
     if "## [Unreleased]" not in changelog:
         print("CHANGELOG.md has no '## [Unreleased]' section")
@@ -2094,7 +2165,13 @@ def check() -> int:
             ok = False
 
         _cur_section = section(changelog, f"## [{distinct[0]}]")
-        if dated and not _analyzer_record_ok(_cur_section):
+        _props_text = (ROOT / "Directory.Build.props").read_text(encoding="utf-8-sig")
+        _analyzer_pin = ""
+        _ai = _props_text.find("Threading.Analyzers")
+        if _ai >= 0:
+            _vm = re.search(r"Version=\"(\d+\.\d+\.\d+)\"", _props_text[_ai:_ai + 200])
+            _analyzer_pin = _vm.group(1) if _vm else ""
+        if dated and not _analyzer_record_ok(_cur_section, _analyzer_pin):
             print(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
             ok = False
         _cur_parts = distinct[0].split(".")

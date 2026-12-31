@@ -35,7 +35,7 @@ While the major version is `2.x`, breaking changes land only in a MAJOR release;
 The support window is stated in [.github/SUPPORT.md](../.github/SUPPORT.md) (mirrored in `SECURITY.md`
 and `docs/ROADMAP.md`): only the newest release line is supported (2.x since 2.0.0), with no calendar window and no
 LTS — releases ship per fix batch. This file states the compatibility promise; the support file states
-how long a release is maintained. Since 2.0.0 (2026-12-29) support is 2.x: the final 1.x release (1.44.1) receives security fixes only until 2027-03-29 (90 days after 2.0.0) and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`).
+how long a release is maintained. Since 2.0.0 (2026-12-29) support is 2.x: the final 1.x release (1.44.1) receives security fixes only until 2027-03-29 (90 days after 2.0.0) and is unsupported afterwards — upgrade or vendor it (see `docs/2.0-REMOVALS.md`). Security fixes for the final 1.x release in this window ship only as part of the newest supported 2.x train (the `docs/RELEASE.md` hotfix topology: cherry-pick onto develop, never tag a backport train behind a newer one); no separate 1.44.x security train is cut.
 
 **One version train for library + templates.** The library package and the `Crystal.UI.Templates`
 package share a single version: the tag, both csproj `<Version>` values and the template's library

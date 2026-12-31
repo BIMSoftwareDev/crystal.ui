@@ -551,10 +551,20 @@ jobs:
                 if ($flakyParts.Count -ne 3) {
                   $summary += "malformed flaky allowlist row (expected flaky<TAB><until-version><TAB><class>): $allowLine"
                   $failed = $true
+                } elseif ($flakyParts[1] -notmatch '^\d+\.\d+\.\d+$') {
+                  $summary += "malformed flaky until-version (expected X.Y.Z): $allowLine"
+                  $failed = $true
                 } else { $flakyExact += $flakyParts[2] }
               }
             }
             $zeroHit = @($classAgg.GetEnumerator() | Where-Object { $_.Value.Covered -eq 0 -and $_.Key -cnotin $flakyExact } | ForEach-Object { $_.Key } | Sort-Object)
+            # Round-25 F25-QA-01: a flaky-exempt class that now has coverage has
+            # recovered - warn (never fail) so its row is removed deliberately.
+            foreach ($flakyClass in $flakyExact) {
+              if ($classAgg.ContainsKey($flakyClass) -and $classAgg[$flakyClass].Covered -gt 0) {
+                $summary += "recovered flaky exemption (class now has coverage - remove its allowlist row deliberately): $flakyClass"
+              }
+            }
             $classMin = @{}
             foreach ($entry in $classAgg.GetEnumerator()) {
               if ($entry.Value.Valid -ge 10 -and $entry.Value.Covered -gt 0) {

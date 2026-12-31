@@ -1432,12 +1432,10 @@ def _stamp_problems(distinct: list) -> list:
     return problems
 
 
-def _perf_problems() -> list:
-    """PERF.md recording citation, currency, budgets, floors, golden topology and
-    headroom recomputation (round-23 F23-ARCH-01 phase extraction from check();
-    behaviour pinned by the classifier suite as characterization): returns the
-    exact problem strings check() prints; waiver notes still print inline."""
-    problems = []
+def _perf_currency_problems(perf, problems, notes) -> None:
+    """Recording citation + currency (round-25 F25-ARCH-02 split of _perf_problems):
+    appends to the shared ordered problems list; waiver notes return through the
+    notes list and print in _perf_problems before check() prints the problems."""
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
     # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
     # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
@@ -1446,7 +1444,6 @@ def _perf_problems() -> list:
     # longer exists, even when src/Crystal.UI itself is untouched. The Budgets column must
     # also agree with the test constants. Requires a full-history checkout (CI uses
     # fetch-depth: 0 at both --check call sites).
-    perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
     if not re.search(r"run `\d{6,}`", perf[:4000]):
         problems.append("docs/PERF.md does not cite the CI run its performance table was recorded from")
     commit_match = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
@@ -1630,9 +1627,9 @@ def _perf_problems() -> list:
             _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
             _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
             if _run_m and _perf_decision == "skip-waived":
-                print("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
+                notes.append("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
             elif _run_m and _perf_decision == "skip-no-gh":
-                print("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
+                notes.append("note: PERF run verification skipped - gh is not on PATH locally (F16-PM-09); CI verifies the cited run/headSha pair, and CRYSTAL_VERIFY_PERF_RUN=1 verifies locally once gh is available")
             elif _run_m and _perf_decision == "fail-no-gh":
                 problems.append("docs/PERF.md cites a run that cannot be verified: gh is required to probe the run/headSha pair, or set CRYSTAL_SKIP_PERF_VERIFY=1 to waive explicitly (F16-PM-09)")
             if _run_m and _perf_decision == "verify":
@@ -1666,19 +1663,12 @@ def _perf_problems() -> list:
                     problems.append(f"  {line}")
                 problems.append("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
 
+
+def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
+    """Budgets column vs test constants (round-25 F25-ARCH-02 split); returns
+    (_theme_budgets, _ceilings, _window_share) for the headroom sub-phase."""
     # The Budgets column must agree with the constants the tests assert (round-12
     # F12-PERF-02): nothing previously checked the two sides against each other.
-    _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
-
-    def _budget_const(name):
-        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
-        # "{name} = N" search also matches usages and locals, so a drifted or
-        # duplicated constant could silently read the wrong number.
-        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
-        if len(found) != 1:
-            problems.append(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
-            return None
-        return int(found[0].replace("_", ""))
 
     def _perf_cell_ints(marker):
         rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
@@ -1761,6 +1751,11 @@ def _perf_problems() -> list:
             or [int(_ceiling_m.group(2))] != _ceilings):
         problems.append(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
 
+
+    return _theme_budgets, _ceilings, _window_share
+
+def _perf_floor_problems(perf, problems) -> None:
+    """Coverage floors + margin honesty (round-25 F25-ARCH-02 split)."""
     # Coverage floors quoted in PERF.md must equal the gates step's $floors (F13-PERF-01):
     # the harvest carve-out exempts floors edits from the currency guard, so without this
     # agreement a lowered floor would leave the PERF paragraph silently stale.
@@ -1791,6 +1786,9 @@ def _perf_problems() -> list:
     for _code in _golden_topology_problems(perf, _scene_count, _non_scene_count):
         problems.append(f"docs/PERF.md golden-topology drift (F21-DOCS-01): {_code} - the intro sentence must quote the enumerated counts ({_scene_count} scene, {_non_scene_count} non-scene per set) from tests/Crystal.UI.Tests/VisualBaselines")
 
+
+def _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share) -> None:
+    """Headroom recomputation (round-25 F25-ARCH-02 split)."""
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
@@ -1872,14 +1870,141 @@ def _perf_problems() -> list:
             problems.append(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
         elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
             pass
+
+def _perf_problems() -> list:
+    """PERF.md recording citation, currency, budgets, floors, golden topology and
+    headroom recomputation (round-23 F23-ARCH-01 phase extraction from check();
+    round-25 F25-ARCH-02 split into currency/budget/floor/headroom sub-phases
+    sharing one ordered problems list - exact strings and order preserved;
+    waiver notes return through the notes list and print here, before check()
+    prints the problems): returns the exact problem strings check() prints."""
+    problems = []
+    notes = []
+    perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
+    _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
+
+    def _budget_const(name):
+        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
+        # "{name} = N" search also matches usages and locals, so a drifted or
+        # duplicated constant could silently read the wrong number.
+        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
+        if len(found) != 1:
+            problems.append(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
+            return None
+        return int(found[0].replace("_", ""))
+
+    _perf_currency_problems(perf, problems, notes)
+    for _note in notes:
+        print(_note)
+    _theme_budgets, _ceilings, _window_share = _perf_budget_problems(perf, _perf_tests, problems, _budget_const)
+    _perf_floor_problems(perf, problems)
+    _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share)
     return problems
+def _errata_key_problems(_version, _prev_tag, _removed_keys, _section, _heading_re) -> list:
+    """Removed-theme-key errata naming + dead-token conditions (round-25 F25-ARCH-03 split)."""
+    problems = []
+    _errata_body = _subsection_body(_section, _heading_re)
+    _removed_body = _subsection_body(_section, r"^###\s+Removed\b.*$")
+    _notes_path = ROOT / "docs" / "releases" / f"{_version}.md"
+    _notes_text = _notes_path.read_text(encoding="utf-8-sig") if _notes_path.exists() else None
+    for _code in _errata_document_problems(_removed_keys, _errata_body, _removed_body, _notes_text):
+        if _code == "keys-not-named":
+            problems.append(f"CHANGELOG.md [{_version}]: removed theme keys are not named in the Breaking (errata) or Removed bullets (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_errata_body, _removed_body])[:8])} - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+        elif _code == "removed-section-missing":
+            problems.append(f"CHANGELOG.md [{_version}]: removed theme keys are not listed under a '### Removed' subsection (F21-CON-07) - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+        elif _code == "notes-missing":
+            problems.append(f"docs/releases/{_version}.md is missing (F21-CON-07): the dead-XAML-token errata release notes must name the removed keys or state the fail-fast consequence (condition d, docs/SEMVER.md)")
+        else:
+            problems.append(f"docs/releases/{_version}.md: removed theme keys are neither named nor covered by fail-fast wording (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_notes_text or ''])[:8])} - condition (d) of the dead-XAML-token exception (docs/SEMVER.md)")
+    _referenced_keys = []
+    _unverifiable = False
+    for _k in _removed_keys:
+        _ref = _theme_key_referenced(_prev_tag, _k)
+        if _ref is None:
+            _unverifiable = True
+        elif _ref:
+            _referenced_keys.append(_k)
+    if _referenced_keys:
+        problems.append(f"removed theme keys are still referenced by shipped src at {_prev_tag} (F21-CON-07): {', '.join(_referenced_keys[:8])} - condition (a) of the dead-XAML-token exception (docs/SEMVER.md): only an unreferenced dead token may ride errata")
+    if _unverifiable:
+        problems.append(f"prev-tag src scan for removed theme keys could not run vs {_prev_tag} (F21-CON-07) - run --check from a full checkout with tags so errata condition (a) is verifiable")
+    return problems
+
+def _deprecated_problems(_version, _prev_tag, _result, _section) -> list:
+    """Newly-[Obsolete] naming/removal-version gate (round-25 F25-ARCH-03 split)."""
+    problems = []
+    if _result["deprecated_transitions"]:
+        _dep_missing = _missing_names(_result["deprecated_names"],
+                                      [_subsection_body(_section, r"^###\s+Deprecated\b.*$")])
+        if _dep_missing:
+            problems.append(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] but not named under '### Deprecated' (F16-PM-05): {', '.join(_dep_missing[:8])} - name every newly deprecated member/type in the Deprecated subsection of CHANGELOG.md [{_version}]")
+        _dep_body = _subsection_body(_section, r"^###\s+Deprecated\b.*$")
+        _dep_noremoval = [n for n in _result["deprecated_names"] if not _bullet_states_removal(_dep_body, n)]
+        if _dep_noremoval:
+            problems.append(f"public API snapshot vs {_prev_tag}: newly deprecated member(s)/type(s) whose '### Deprecated' bullet states no removal version (F17-PM-06): {', '.join(_dep_noremoval[:8])} - state the removal version in the bullet (for example 'removal version 2.0.0') so the two-MINOR deprecation floor in docs/SEMVER.md is checkable")
+    return problems
+
+def _inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff) -> list:
+    """2.0 inventory drift, lift naming, MAJOR floor (round-25 F25-ARCH-03 split)."""
+    problems = []
+    _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
+    if not _inv_path.exists():
+        problems.append("docs/2.0-REMOVALS.md is missing (F15-PM-06): generate it with python3 tools/gen_2_0_removals.py")
+    else:
+        import importlib.util as _ilu
+        _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
+        _gen_mod = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_gen_mod)
+        _expected_inv = _gen_mod.generate(_new_text, _first_deprecated_versions(_new_text, _version))
+        _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        if _actual_inv != _expected_inv:
+            problems.append("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
+        _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if _old_inv_run.returncode != 0:
+            problems.append(f"docs/2.0-REMOVALS.md at {_prev_tag} could not be read (F16-PM-05) - run --check from a full checkout with tags")
+        else:
+            _old_inv_text = _old_inv_run.stdout[1:] if _old_inv_run.stdout.startswith(chr(65279)) else _old_inv_run.stdout
+            _lifted = sorted(_inventory_names(_old_inv_text) - _inventory_names(_actual_inv) - set(_result["removed_names"]))
+            if _lifted:
+                _lift_body = (_subsection_body(_section, r"^###\s+Deprecated\b.*$")
+                              + "\n" + _subsection_body(_section, r"^###\s+Changed\b.*$"))
+                _lift_missing = [n for n in _lifted
+                                 if len(_missing_names([n, n.rsplit(".", 1)[-1]], [_lift_body])) == 2]
+                if _lift_missing:
+                    problems.append(f"docs/2.0-REMOVALS.md entries left the 2.0 inventory vs {_prev_tag} without being removed or named (F16-PM-05): {', '.join(_lift_missing[:8])} - an un-deprecation must be named under '### Deprecated' or '### Changed' in CHANGELOG.md [{_version}]")
+        if _kind == "major" and not _breaking_diff and not (set(_result["removed_names"]) & _inventory_names(_actual_inv)):
+            problems.append(f"MAJOR release {_version} carries no breaking diff vs {_prev_tag} (F16-PM-04): a 2.0.0 must remove inventoried [Obsolete] entries (docs/2.0-REMOVALS.md) or carry a breaking API diff")
+        if _kind == "major":
+            _dep_first = _first_deprecated_versions(_new_text, _version)
+            _trains = sorted({(t[0], t[1]) for t in _merged_tag_versions()} | {_cur_t[:2]})
+            _inv_now = _inventory_names(_actual_inv)
+            _removed_set = set(_result["removed_names"])
+            _floor_bad = []
+            for _inv_name in sorted(_inv_now):
+                _base = _inv_name.split("(")[0]
+                if _inv_name not in _removed_set and _base not in _removed_set and _base.rsplit(".", 1)[-1] not in _removed_set:
+                    continue
+                _dep_s = _dep_first.get(_base)
+                if not _dep_s:
+                    continue
+                _dep_t = tuple(int(p) for p in _dep_s.split("."))[:2]
+                _elapsed = sum(1 for _t in _trains if _dep_t < _t < _cur_t[:2])
+                if _elapsed < 2:
+                    _floor_bad.append(_inv_name)
+            if _floor_bad:
+                problems.append(f"MAJOR release {_version} removes inventoried entries deprecated for fewer than two MINOR trains (F17-PM-06): {', '.join(_floor_bad[:8])} - the deprecation floor in docs/SEMVER.md requires at least two MINOR releases between first deprecation and removal")
+    return problems
+
 
 def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
     """Breaking-change classification problems (round-24 F24-ARCH-01 extraction
     from check()): the snapshot/theme diff consumption formerly inline in check(),
-    in the original print order. The unclassified-snapshot waiver note still
-    prints directly, matching the _perf_problems/_stamp_problems note precedent."""
+    in the original print order. Round-25 F25-ARCH-03: the errata-naming,
+    deprecated-transition and 2.0-inventory gates are separate helpers below
+    (exact strings and order preserved); the unclassified-snapshot waiver note
+    returns through the phase notes list and prints just before return."""
     problems = []
+    notes = []
 
     # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14
     # F14-PM-01/F14-PM-02, classifier extended round-15 F15-PM-01..03): in 1.x a MINOR/PATCH
@@ -1957,40 +2082,8 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
                 if _missing_keys:
                     problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
                 if _cur_t[0] == 1 and _removed_keys:
-                    _errata_body = _subsection_body(_section, _heading_re)
-                    _removed_body = _subsection_body(_section, r"^###\s+Removed\b.*$")
-                    _notes_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
-                    _notes_text = _notes_path.read_text(encoding="utf-8-sig") if _notes_path.exists() else None
-                    for _code in _errata_document_problems(_removed_keys, _errata_body, _removed_body, _notes_text):
-                        if _code == "keys-not-named":
-                            problems.append(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not named in the Breaking (errata) or Removed bullets (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_errata_body, _removed_body])[:8])} - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
-                        elif _code == "removed-section-missing":
-                            problems.append(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not listed under a '### Removed' subsection (F21-CON-07) - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
-                        elif _code == "notes-missing":
-                            problems.append(f"docs/releases/{distinct[0]}.md is missing (F21-CON-07): the dead-XAML-token errata release notes must name the removed keys or state the fail-fast consequence (condition d, docs/SEMVER.md)")
-                        else:
-                            problems.append(f"docs/releases/{distinct[0]}.md: removed theme keys are neither named nor covered by fail-fast wording (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_notes_text or ''])[:8])} - condition (d) of the dead-XAML-token exception (docs/SEMVER.md)")
-                    _referenced_keys = []
-                    _unverifiable = False
-                    for _k in _removed_keys:
-                        _ref = _theme_key_referenced(_prev_tag, _k)
-                        if _ref is None:
-                            _unverifiable = True
-                        elif _ref:
-                            _referenced_keys.append(_k)
-                    if _referenced_keys:
-                        problems.append(f"removed theme keys are still referenced by shipped src at {_prev_tag} (F21-CON-07): {', '.join(_referenced_keys[:8])} - condition (a) of the dead-XAML-token exception (docs/SEMVER.md): only an unreferenced dead token may ride errata")
-                    if _unverifiable:
-                        problems.append(f"prev-tag src scan for removed theme keys could not run vs {_prev_tag} (F21-CON-07) - run --check from a full checkout with tags so errata condition (a) is verifiable")
-            if _result["deprecated_transitions"]:
-                _dep_missing = _missing_names(_result["deprecated_names"],
-                                              [_subsection_body(_section, r"^###\s+Deprecated\b.*$")])
-                if _dep_missing:
-                    problems.append(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] but not named under '### Deprecated' (F16-PM-05): {', '.join(_dep_missing[:8])} - name every newly deprecated member/type in the Deprecated subsection of CHANGELOG.md [{distinct[0]}]")
-                _dep_body = _subsection_body(_section, r"^###\s+Deprecated\b.*$")
-                _dep_noremoval = [n for n in _result["deprecated_names"] if not _bullet_states_removal(_dep_body, n)]
-                if _dep_noremoval:
-                    problems.append(f"public API snapshot vs {_prev_tag}: newly deprecated member(s)/type(s) whose '### Deprecated' bullet states no removal version (F17-PM-06): {', '.join(_dep_noremoval[:8])} - state the removal version in the bullet (for example 'removal version 2.0.0') so the two-MINOR deprecation floor in docs/SEMVER.md is checkable")
+                    problems.extend(_errata_key_problems(distinct[0], _prev_tag, _removed_keys, _section, _heading_re))
+            problems.extend(_deprecated_problems(distinct[0], _prev_tag, _result, _section))
             _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
             _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
             if _kind == "patch":
@@ -1999,57 +2092,145 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
                                     + [f"theme key value {k}" for k in _changed_keys])
                 if _patch_additions:
                     problems.append(f"PATCH release {distinct[0]} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
-            _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
-            if not _inv_path.exists():
-                problems.append("docs/2.0-REMOVALS.md is missing (F15-PM-06): generate it with python3 tools/gen_2_0_removals.py")
-            else:
-                import importlib.util as _ilu
-                _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
-                _gen_mod = _ilu.module_from_spec(_spec)
-                _spec.loader.exec_module(_gen_mod)
-                _expected_inv = _gen_mod.generate(_new_text, _first_deprecated_versions(_new_text, distinct[0]))
-                _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-                if _actual_inv != _expected_inv:
-                    problems.append("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
-                _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                if _old_inv_run.returncode != 0:
-                    problems.append(f"docs/2.0-REMOVALS.md at {_prev_tag} could not be read (F16-PM-05) - run --check from a full checkout with tags")
-                else:
-                    _old_inv_text = _old_inv_run.stdout[1:] if _old_inv_run.stdout.startswith(chr(65279)) else _old_inv_run.stdout
-                    _lifted = sorted(_inventory_names(_old_inv_text) - _inventory_names(_actual_inv) - set(_result["removed_names"]))
-                    if _lifted:
-                        _lift_body = (_subsection_body(_section, r"^###\s+Deprecated\b.*$")
-                                      + "\n" + _subsection_body(_section, r"^###\s+Changed\b.*$"))
-                        _lift_missing = [n for n in _lifted
-                                         if len(_missing_names([n, n.rsplit(".", 1)[-1]], [_lift_body])) == 2]
-                        if _lift_missing:
-                            problems.append(f"docs/2.0-REMOVALS.md entries left the 2.0 inventory vs {_prev_tag} without being removed or named (F16-PM-05): {', '.join(_lift_missing[:8])} - an un-deprecation must be named under '### Deprecated' or '### Changed' in CHANGELOG.md [{distinct[0]}]")
-                if _kind == "major" and not _breaking_diff and not (set(_result["removed_names"]) & _inventory_names(_actual_inv)):
-                    problems.append(f"MAJOR release {distinct[0]} carries no breaking diff vs {_prev_tag} (F16-PM-04): a 2.0.0 must remove inventoried [Obsolete] entries (docs/2.0-REMOVALS.md) or carry a breaking API diff")
-                if _kind == "major":
-                    _dep_first = _first_deprecated_versions(_new_text, distinct[0])
-                    _trains = sorted({(t[0], t[1]) for t in _merged_tag_versions()} | {_cur_t[:2]})
-                    _inv_now = _inventory_names(_actual_inv)
-                    _removed_set = set(_result["removed_names"])
-                    _floor_bad = []
-                    for _inv_name in sorted(_inv_now):
-                        _base = _inv_name.split("(")[0]
-                        if _inv_name not in _removed_set and _base not in _removed_set and _base.rsplit(".", 1)[-1] not in _removed_set:
-                            continue
-                        _dep_s = _dep_first.get(_base)
-                        if not _dep_s:
-                            continue
-                        _dep_t = tuple(int(p) for p in _dep_s.split("."))[:2]
-                        _elapsed = sum(1 for _t in _trains if _dep_t < _t < _cur_t[:2])
-                        if _elapsed < 2:
-                            _floor_bad.append(_inv_name)
-                    if _floor_bad:
-                        problems.append(f"MAJOR release {distinct[0]} removes inventoried entries deprecated for fewer than two MINOR trains (F17-PM-06): {', '.join(_floor_bad[:8])} - the deprecation floor in docs/SEMVER.md requires at least two MINOR releases between first deprecation and removal")
+            problems.extend(_inventory_lift_problems(distinct[0], _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
-            print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
+            notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:
             problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
+    for _note in notes:
+        print(_note)
     return problems
+
+def _migration_problems(changelog, distinct):
+    """MIGRATION walkthrough gate (round-25 F25-ARCH-01 extraction from check()):
+    returns (problems, current_bullet) in the original print order."""
+    problems = []
+    _migration_bullets = {}
+    _migration_current_bullet = ""
+    _mig_text = MIGRATION.read_text(encoding="utf-8-sig")
+    _mig_head = re.search(r"^#{2,4}\s+.*what each release changed", _mig_text, re.M | re.I)
+    _mig_region, _mig_bad = _migration_region(_mig_text)
+    if _mig_head and _mig_bad:
+        problems.append(f"docs/MIGRATION.md walkthrough region carries {len(_mig_bad)} line(s) that are not version bullets or their continuations (F16-DOCS-06): {'; '.join(_mig_bad[:3])} - keep the region bullet-only so no stray subsection can silently truncate it")
+        ok = False
+    _bullet_rows = [(tuple(int(p) for p in m.groups()[:3]), m.group(4).strip(), m.group(0))
+                    for m in re.finditer(r"^- \*\*(\d+)\.(\d+)\.(\d+)\*\*(.*)$", _mig_region, re.M)]
+    bullet_versions = [row[0] for row in _bullet_rows]
+    for _ver, _tail, _full in _bullet_rows:
+        _migration_bullets[_ver] = _full
+    if not _mig_head:
+        problems.append("docs/MIGRATION.md has no 'What each release changed' walkthrough heading to parse bullets under (F15-PM-08)")
+        ok = False
+    if len(bullet_versions) != len(set(bullet_versions)):
+        _dupes = sorted({v for v in bullet_versions if bullet_versions.count(v) > 1})
+        problems.append(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {', '.join('.'.join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
+        ok = False
+    if any(a <= b for a, b in zip(bullet_versions, bullet_versions[1:])):
+        problems.append("docs/MIGRATION.md walkthrough bullets are not newest-first (F15-PM-08): keep strictly descending version order under the walkthrough heading")
+        ok = False
+    _thin = [v for v, tail, _f in _bullet_rows if len(tail) < 40]
+    if _thin:
+        problems.append(f"docs/MIGRATION.md walkthrough bullets under 40 chars of guidance for {', '.join('.'.join(str(p) for p in v) for v in _thin)} (F15-PM-08): a placeholder bullet is not migration guidance")
+        ok = False
+    if distinct:
+        def vkey(text: str) -> tuple[int, ...]:
+            return tuple(int(p) for p in text.split("."))
+
+        _bullet_set = set(bullet_versions)
+        _released = {vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)}
+        _released |= set(_merged_tag_versions())
+        _current = vkey(distinct[0])
+        _migration_current_bullet = _migration_bullets.get(_current, "")
+        _required = {v for v in _released if v >= (1, 3, 0)} | {_current}
+        _missing = sorted(_required - _bullet_set)
+        if _missing:
+            problems.append(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {', '.join('.'.join(str(p) for p in v) for v in _missing)} (see docs/RELEASE.md)")
+            ok = False
+        _extra = sorted(v for v in _bullet_set if v >= (1, 3, 0) and v not in _required)
+        if _extra:
+            problems.append(f"docs/MIGRATION.md walkthrough carries bullets for unreleased versions: {', '.join('.'.join(str(p) for p in v) for v in _extra)} (F15-PM-08): bullets track CHANGELOG sections and merged tags only")
+            ok = False
+        _summary_missing = []
+        for _v in sorted(v for v in _released if v >= (1, 6, 0)):
+            _vtext = '.'.join(str(p) for p in _v)
+            _sp = ROOT / "docs" / "releases" / f"{_vtext}.md"
+            if not _sp.exists() or len(_sp.read_text(encoding="utf-8-sig").strip()) < 40:
+                _summary_missing.append(_vtext)
+        if _summary_missing:
+            problems.append(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
+            ok = False
+        for _doc_problem in _living_doc_problems():
+            problems.append(_doc_problem)
+            ok = False
+        _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
+        if _cur_tail and len(_cur_tail) < 120:
+            problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} has only {len(_cur_tail)} chars of guidance (F16-DOCS-06): the current release's bullet must carry at least 120 chars - a placeholder bullet is not migration guidance")
+            ok = False
+        _prev_version = None
+        _below_tags = [v for v in _merged_tag_versions() if v < _current]
+        if _below_tags:
+            _prev_version = max(_below_tags)
+        else:
+            _below_sections = [v for v in _released if v < _current]
+            if _below_sections:
+                _prev_version = max(_below_sections)
+        if _prev_version is not None and _step_kind(_prev_version, _current) is None:
+            _allowed = ", ".join(".".join(str(p) for p in step) for step in sorted(_allowed_steps(_prev_version)))
+            problems.append(f"version {distinct[0]} is not a single step from the previous release {'.'.join(str(p) for p in _prev_version)} (F16-PM-01): expected one of {_allowed} - a skipped train has no stamp, MIGRATION bullet or migration guidance and must not ship green")
+            ok = False
+    return problems, _migration_current_bullet
+
+def _changelog_problems(changelog, distinct) -> list:
+    """Dated CHANGELOG section gate (round-25 F25-ARCH-01 extraction from check())."""
+    problems = []
+    if "## [Unreleased]" not in changelog:
+        problems.append("CHANGELOG.md has no '## [Unreleased]' section")
+        ok = False
+    elif distinct and f"## [{distinct[0]}]" not in changelog:
+        problems.append(f"CHANGELOG.md has no '## [{distinct[0]}]' section for the current version")
+        ok = False
+    elif distinct:
+        # The current version's section is dated (published or about to be tagged) while [Unreleased] still
+        # carries notes: the next version has to be opened by a bump first (round-5 F5-ARCH-02).
+        _heading_m = re.search(r"^## \[" + re.escape(distinct[0]) + r"\].*$", changelog, re.M)
+        if _heading_m and not re.search(r"\d{4}-\d{2}-\d{2}\s*$", _heading_m.group(0)):
+            problems.append(f"CHANGELOG.md section for [{distinct[0]}] has no date — heading must be '## [{distinct[0]}] — YYYY-MM-DD' (the tag job rejects undated sections, round-17 F17-PM-04)")
+            ok = False
+
+        dated = re.search(r"^## \[" + re.escape(distinct[0]) + r"\] — \d{4}-\d{2}-\d{2}", changelog, re.M)
+        if dated and section(changelog, "## [Unreleased]").strip():
+            problems.append(
+                f"CHANGELOG.md has pending notes under '## [Unreleased]' while '## [{distinct[0]}]' is already "
+                "dated — bump the version to open the next section"
+            )
+            ok = False
+
+        # A dated current-version section means the release is being cut: its human summary must exist
+        # and say something. ROOT-relative: the gate must not depend on the caller's CWD (F9-PM-04).
+        summary_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
+        if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
+            problems.append(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
+            ok = False
+        if dated and summary_path.exists() and not _current_summary_ok(summary_path.read_bytes()):
+            problems.append(f"docs/releases/{distinct[0]}.md must be a plain paragraph with no heading and no BOM (round-22 F22-PM-04) — the headed/BOM formats stand only in pre-1.43.5 files as shipped")
+            ok = False
+
+        _cur_section = section(changelog, f"## [{distinct[0]}]")
+        _props_text = (ROOT / "Directory.Build.props").read_text(encoding="utf-8-sig")
+        _analyzer_pin = ""
+        _ai = _props_text.find("Threading.Analyzers")
+        if _ai >= 0:
+            _vm = re.search(r"Version=\"(\d+\.\d+\.\d+)\"", _props_text[_ai:_ai + 200])
+            _analyzer_pin = _vm.group(1) if _vm else ""
+        if dated and not _analyzer_record_ok(_cur_section, _analyzer_pin):
+            problems.append(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
+            ok = False
+        _cur_parts = distinct[0].split(".")
+        if dated and len(_cur_parts) == 3 and _cur_parts[2] != "0" and not _patch_justification_ok(_cur_section):
+            problems.append(f"CHANGELOG.md section for [{distinct[0]}] is a PATCH carrying set-time rejection or throw wording without naming the documented behavior it restores (round-22 F22-PM-03): add the documented-behavior citation or bump MINOR")
+            ok = False
+    return problems
+
 
 def check() -> int:
     found = versions()
@@ -2079,79 +2260,11 @@ def check() -> int:
     # 1.3.0 (the first walkthrough bullet), NOT derived from the file itself. Versions below
     # 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
-    _migration_bullets = {}
-    _migration_current_bullet = ""
-    _mig_text = MIGRATION.read_text(encoding="utf-8-sig")
-    _mig_head = re.search(r"^#{2,4}\s+.*what each release changed", _mig_text, re.M | re.I)
-    _mig_region, _mig_bad = _migration_region(_mig_text)
-    if _mig_head and _mig_bad:
-        print(f"docs/MIGRATION.md walkthrough region carries {len(_mig_bad)} line(s) that are not version bullets or their continuations (F16-DOCS-06): {'; '.join(_mig_bad[:3])} - keep the region bullet-only so no stray subsection can silently truncate it")
+    _migration_problems_list, _migration_current_bullet = _migration_problems(changelog, distinct)
+    for _problem in _migration_problems_list:
+        print(_problem)
         ok = False
-    _bullet_rows = [(tuple(int(p) for p in m.groups()[:3]), m.group(4).strip(), m.group(0))
-                    for m in re.finditer(r"^- \*\*(\d+)\.(\d+)\.(\d+)\*\*(.*)$", _mig_region, re.M)]
-    bullet_versions = [row[0] for row in _bullet_rows]
-    for _ver, _tail, _full in _bullet_rows:
-        _migration_bullets[_ver] = _full
-    if not _mig_head:
-        print("docs/MIGRATION.md has no 'What each release changed' walkthrough heading to parse bullets under (F15-PM-08)")
-        ok = False
-    if len(bullet_versions) != len(set(bullet_versions)):
-        _dupes = sorted({v for v in bullet_versions if bullet_versions.count(v) > 1})
-        print(f"docs/MIGRATION.md walkthrough has duplicate version bullets: {', '.join('.'.join(str(p) for p in v) for v in _dupes)} — merge them into one bullet per version (F13-DOCS-05)")
-        ok = False
-    if any(a <= b for a, b in zip(bullet_versions, bullet_versions[1:])):
-        print("docs/MIGRATION.md walkthrough bullets are not newest-first (F15-PM-08): keep strictly descending version order under the walkthrough heading")
-        ok = False
-    _thin = [v for v, tail, _f in _bullet_rows if len(tail) < 40]
-    if _thin:
-        print(f"docs/MIGRATION.md walkthrough bullets under 40 chars of guidance for {', '.join('.'.join(str(p) for p in v) for v in _thin)} (F15-PM-08): a placeholder bullet is not migration guidance")
-        ok = False
-    if distinct:
-        def vkey(text: str) -> tuple[int, ...]:
-            return tuple(int(p) for p in text.split("."))
 
-        _bullet_set = set(bullet_versions)
-        _released = {vkey(t) for t in re.findall(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)}
-        _released |= set(_merged_tag_versions())
-        _current = vkey(distinct[0])
-        _migration_current_bullet = _migration_bullets.get(_current, "")
-        _required = {v for v in _released if v >= (1, 3, 0)} | {_current}
-        _missing = sorted(_required - _bullet_set)
-        if _missing:
-            print(f"docs/MIGRATION.md walkthrough is missing entries for released versions: {', '.join('.'.join(str(p) for p in v) for v in _missing)} (see docs/RELEASE.md)")
-            ok = False
-        _extra = sorted(v for v in _bullet_set if v >= (1, 3, 0) and v not in _required)
-        if _extra:
-            print(f"docs/MIGRATION.md walkthrough carries bullets for unreleased versions: {', '.join('.'.join(str(p) for p in v) for v in _extra)} (F15-PM-08): bullets track CHANGELOG sections and merged tags only")
-            ok = False
-        _summary_missing = []
-        for _v in sorted(v for v in _released if v >= (1, 6, 0)):
-            _vtext = '.'.join(str(p) for p in _v)
-            _sp = ROOT / "docs" / "releases" / f"{_vtext}.md"
-            if not _sp.exists() or len(_sp.read_text(encoding="utf-8-sig").strip()) < 40:
-                _summary_missing.append(_vtext)
-        if _summary_missing:
-            print(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
-            ok = False
-        for _doc_problem in _living_doc_problems():
-            print(_doc_problem)
-            ok = False
-        _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
-        if _cur_tail and len(_cur_tail) < 120:
-            print(f"docs/MIGRATION.md bullet for {distinct[0]} has only {len(_cur_tail)} chars of guidance (F16-DOCS-06): the current release's bullet must carry at least 120 chars - a placeholder bullet is not migration guidance")
-            ok = False
-        _prev_version = None
-        _below_tags = [v for v in _merged_tag_versions() if v < _current]
-        if _below_tags:
-            _prev_version = max(_below_tags)
-        else:
-            _below_sections = [v for v in _released if v < _current]
-            if _below_sections:
-                _prev_version = max(_below_sections)
-        if _prev_version is not None and _step_kind(_prev_version, _current) is None:
-            _allowed = ", ".join(".".join(str(p) for p in step) for step in sorted(_allowed_steps(_prev_version)))
-            print(f"version {distinct[0]} is not a single step from the previous release {'.'.join(str(p) for p in _prev_version)} (F16-PM-01): expected one of {_allowed} - a skipped train has no stamp, MIGRATION bullet or migration guidance and must not ship green")
-            ok = False
     # Forgiven-gate review stamps (round-23 F23-ARCH-01 extraction): _stamp_problems.
     for _problem in _stamp_problems(distinct):
         print(_problem)
@@ -2178,52 +2291,9 @@ def check() -> int:
         print(_problem)
         ok = False
 
-    if "## [Unreleased]" not in changelog:
-        print("CHANGELOG.md has no '## [Unreleased]' section")
+    for _problem in _changelog_problems(changelog, distinct):
+        print(_problem)
         ok = False
-    elif distinct and f"## [{distinct[0]}]" not in changelog:
-        print(f"CHANGELOG.md has no '## [{distinct[0]}]' section for the current version")
-        ok = False
-    elif distinct:
-        # The current version's section is dated (published or about to be tagged) while [Unreleased] still
-        # carries notes: the next version has to be opened by a bump first (round-5 F5-ARCH-02).
-        _heading_m = re.search(r"^## \[" + re.escape(distinct[0]) + r"\].*$", changelog, re.M)
-        if _heading_m and not re.search(r"\d{4}-\d{2}-\d{2}\s*$", _heading_m.group(0)):
-            print(f"CHANGELOG.md section for [{distinct[0]}] has no date — heading must be '## [{distinct[0]}] — YYYY-MM-DD' (the tag job rejects undated sections, round-17 F17-PM-04)")
-            ok = False
-
-        dated = re.search(r"^## \[" + re.escape(distinct[0]) + r"\] — \d{4}-\d{2}-\d{2}", changelog, re.M)
-        if dated and section(changelog, "## [Unreleased]").strip():
-            print(
-                f"CHANGELOG.md has pending notes under '## [Unreleased]' while '## [{distinct[0]}]' is already "
-                "dated — bump the version to open the next section"
-            )
-            ok = False
-
-        # A dated current-version section means the release is being cut: its human summary must exist
-        # and say something. ROOT-relative: the gate must not depend on the caller's CWD (F9-PM-04).
-        summary_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
-        if dated and (not summary_path.exists() or len(summary_path.read_text(encoding="utf-8-sig").strip()) < 40):
-            print(f"docs/releases/{distinct[0]}.md is missing or effectively empty — a release needs its human summary (see docs/RELEASE.md)")
-            ok = False
-        if dated and summary_path.exists() and not _current_summary_ok(summary_path.read_bytes()):
-            print(f"docs/releases/{distinct[0]}.md must be a plain paragraph with no heading and no BOM (round-22 F22-PM-04) — the headed/BOM formats stand only in pre-1.43.5 files as shipped")
-            ok = False
-
-        _cur_section = section(changelog, f"## [{distinct[0]}]")
-        _props_text = (ROOT / "Directory.Build.props").read_text(encoding="utf-8-sig")
-        _analyzer_pin = ""
-        _ai = _props_text.find("Threading.Analyzers")
-        if _ai >= 0:
-            _vm = re.search(r"Version=\"(\d+\.\d+\.\d+)\"", _props_text[_ai:_ai + 200])
-            _analyzer_pin = _vm.group(1) if _vm else ""
-        if dated and not _analyzer_record_ok(_cur_section, _analyzer_pin):
-            print(f"CHANGELOG.md section for [{distinct[0]}] carries no analyzer-pin check record (round-22 F22-PM-04): record 'Analyzer pin checked against the nuget.org flat-container, stays <pin>' (or the pin bump itself) in this release's bullets")
-            ok = False
-        _cur_parts = distinct[0].split(".")
-        if dated and len(_cur_parts) == 3 and _cur_parts[2] != "0" and not _patch_justification_ok(_cur_section):
-            print(f"CHANGELOG.md section for [{distinct[0]}] is a PATCH carrying set-time rejection or throw wording without naming the documented behavior it restores (round-22 F22-PM-03): add the documented-behavior citation or bump MINOR")
-            ok = False
 
     # Snapshot classification (round-24 F24-ARCH-01 extraction): _snapshot_problems.
     for _problem in _snapshot_problems(distinct, changelog, _migration_current_bullet):

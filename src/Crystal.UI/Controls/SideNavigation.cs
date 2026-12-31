@@ -965,6 +965,11 @@ namespace Crystal.UI.Controls
         // the synthesized name is applied to the
         // realized toggle only when the toggle would otherwise be unnamed (empty Label
         // binding result), so the same item instance keeps its real Label for other hosts.
+        // Subclass contract (round-25 F25-ARCH-06): a subclass overriding InitItems
+        // without calling base MUST call this pass itself after HookSideContainers
+        // (NavigationRail does); forgetting it silently leaves label-less items
+        // unnamed - no compiler enforcement exists, so this comment, the rail call
+        // site, and the NavigationFunnelTests name pins are the guard.
         internal void ApplySynthesizedSideNames()
         {
             if (NavigationItemsControl is null)
@@ -1247,6 +1252,8 @@ namespace Crystal.UI.Controls
             }
 
             HookSideContainers();
+            // Base-class pass (round-25 F25-ARCH-06): subclasses overriding InitItems
+            // without base must repeat this call themselves (NavigationRail does).
             ApplySynthesizedSideNames();
         }
 

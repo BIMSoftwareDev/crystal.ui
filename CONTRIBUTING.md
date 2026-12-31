@@ -47,6 +47,8 @@ CodeQL runs on push/PR to `main`/`develop` plus a weekly schedule on its own per
 
 Test-project shape (round-23 F23-ARCH-04, reviewed 2026-12-30): `tests/Crystal.UI.Tests` stays a single project referencing the library, the demo, the sample, `Crystal.UI.TemplateHost` and `Crystal.UI.FreshProbe` by explicit acceptance (round-24 F24-ARCH-05: the FreshProbe scenario-executable reference joined in round-23 F23-PERF-02 and is covered by the same re-review); the library-only versus visual/template split is deferred until a demo, sample, template or FreshProbe compile break actually blocks the library suite, and is re-reviewed at that point or by 2027-06-30. The Revit API version is the one shared `$(RevitApiVersion)` pin in the root `Directory.Build.props` (the shipped template keeps its own per-variant pins); the Nice3point ref-copy layout in the test project is parameterized as `$(RevitApiRefTfm)` and fails at build time, not silently, if the feed layout changes.
 
+Logic-test link project (round-25 F25-ARCH-05): `tests/Crystal.UI.LogicCore` owns no sources of its own - it links four pure template helpers from `templates/crystal-revit-plugin/` plus the library's `Converters/FiniteDoubleParsing.cs` into a plain net10.0 library so coverlet can instrument them on the Linux leg, and `Crystal.UI.LogicTests` references it as if it were a normal library (the linked set is pinned by `TemplateHostCompletenessTests`, so a new pure template helper joins the Linux coverage only by being linked there deliberately, never by accident).
+
 ## Visual goldens
 
 The demo pages (`tests/Crystal.UI.Tests/VisualBaseline`-driven `DemoViewGoldenTests`) and the scenes

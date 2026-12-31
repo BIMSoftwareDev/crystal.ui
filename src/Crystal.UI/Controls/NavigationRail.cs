@@ -103,6 +103,9 @@ namespace Crystal.UI.Controls
             }
 
             HookSideContainers();
+            // Manual call required (round-25 F25-ARCH-06): this InitItems override never
+            // calls base, so the base class's own pass at its InitItems end never runs
+            // for the rail; skipping this line silently loses synthesized a11y names.
             ApplySynthesizedSideNames();
         }
 

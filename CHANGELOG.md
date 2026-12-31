@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.30] — 2026-12-31
+
+### Changed
+
+- Performance numbers in the release notes now cross-check against the budgets and rep lists they quote: fresh-process smoke budgets bind both PERF quotes and the recorded medians and ranges, the watch token recomputes from the transcribed reps, pumped table minima and recording-line theme values are verified, and the branch-coverage floor is margin-checked against its transcribed recording (round-26 F26-PERF-01, F26-PERF-02, F26-PERF-03, F26-QA-05).
+- Test and harvest tooling is stricter where silent drift was possible: the PERF caveat is now the single canonical statement with report-only singles enumerated, the harvest golden total fails closed on an unparseable pin with parity preflighted before any copy, and the theme-restore census uses the stripped whitespace-tolerant probe (round-26 F26-PERF-04, F26-QA-01, F26-QA-03).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 101, verifier suite 33, harvest tool tests 21, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.3% recording from run 53054655866 at `1e40341` (slice CI chain 53054655866 -> 53055161090 FULL after the PERF re-record, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.29] — 2026-12-31
 
 ### Changed

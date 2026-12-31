@@ -39,7 +39,7 @@ namespace Crystal.UI.Demo.ViewModels
                 || (item as DemoItem)?.Title?.Contains(FilterText!, StringComparison.OrdinalIgnoreCase) == true;
             _isDrawerOpen = !File.Exists(SettingsFilePath);
 
-            HomeCommand = new DelegateCommand(() => SelectedIndex = 0);
+            HomeCommand = new DelegateCommand(() => SelectedItem = DemoItems[0]);
             MovePrevCommand = new DelegateCommand(() => SelectedIndex--, () => SelectedIndex > 0);
             MoveNextCommand = new DelegateCommand(() => SelectedIndex++, () => SelectedIndex < DemoItems.Count - 1);
 
@@ -48,9 +48,13 @@ namespace Crystal.UI.Demo.ViewModels
                 ThemeManager.SetTheme(CrystalThemeVariant.Dark);
             }
 
-            SelectedIndex = savedSettings.SelectedIndex >= 0 && savedSettings.SelectedIndex < DemoItems.Count
+            var restoredIndex = savedSettings.SelectedIndex >= 0 && savedSettings.SelectedIndex < DemoItems.Count
                 ? savedSettings.SelectedIndex
                 : 0;
+            // Round-24 F24-UXW-01: assign the item directly. SelectedIndex = 0 equals the
+            // backing-field default, so SetProperty would never propagate it to SelectedItem
+            // and a fresh or returning-at-Home start rendered an empty content host.
+            SelectedItem = DemoItems[restoredIndex];
         }
 
         /// <summary>Unsubscribes the theme-changed persistence handler (round-23 F23-QA-02):

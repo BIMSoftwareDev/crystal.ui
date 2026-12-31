@@ -51,6 +51,10 @@ public class DemoShellGoldenTests
                 viewModel = new MainWindowViewModel(services);
                 var home = viewModel.DemoItems[0];
                 Assert.Equal("Home", home.Title);
+                // Round-24 F24-UXW-01: the production construction path itself selects
+                // Home on a fresh start (temp settings -> restored index 0), no forcing.
+                Assert.Same(home, viewModel.SelectedItem);
+                Assert.Equal(0, viewModel.SelectedIndex);
 
                 viewModel.FilterText = "Home";
                 Assert.Contains(home, viewModel.FilteredDemoItems.Cast<DemoItem>());
@@ -66,6 +70,14 @@ public class DemoShellGoldenTests
 
                 viewModel.FilterText = "zzz-no-match";
                 Assert.True(viewModel.HasNoMatches);
+
+                // Round-24 F24-UXW-03: pin the drawer ListView wiring at the source so a
+                // SelectedIndex binding cannot creep back onto the filtered view.
+                var mainWindowXaml = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Crystal.UI.Demo", "MainWindow.xaml"));
+                var listViewTag = mainWindowXaml.Split("<ListView").FirstOrDefault(segment => segment.Contains("FilteredDemoItems"))?.Split('>')[0] ?? "";
+                Assert.Contains("ItemsSource=\"{Binding FilteredDemoItems}\"", listViewTag);
+                Assert.Contains("SelectedItem=", listViewTag);
+                Assert.DoesNotContain("SelectedIndex=", listViewTag);
             }
             finally
             {

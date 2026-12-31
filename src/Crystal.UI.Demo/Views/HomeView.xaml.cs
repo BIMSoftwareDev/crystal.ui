@@ -48,14 +48,25 @@ namespace Crystal.UI.Demo.Views
         }
 
         // Round-20 F20-UXW-07: one feedback path for shell actions (window snackbar).
-        private void ShowDemoFeedback(string message)
-            => (Window.GetWindow(this) as CrystalWindow)?.ShowSnackbar(message);
+        // Round-24 F24-UXW-02: without a CrystalWindow shell the message lands on the
+        // triggering element as a tooltip instead of vanishing silently.
+        private void ShowDemoFeedback(string message, FrameworkElement? source = null)
+        {
+            if ((Window.GetWindow(this) as CrystalWindow) is { } window)
+            {
+                window.ShowSnackbar(message);
+                return;
+            }
+
+            if (source is not null)
+                source.ToolTip = message;
+        }
 
         // Round-22 F22-UXW-04: the landing page links into the catalogue by opening
         // the shell drawer. Round-23 F23-UXW-04: drive the drawer from the shell
         // view model (the DataContext inherited here, or on the host window) instead
-        // of visual-tree spelunking, and fail loudly like the sibling hero actions
-        // when no shell view model is reachable (standalone host).
+        // of visual-tree spelunking, and fail visibly like the sibling hero actions
+        // when no shell view model is reachable (standalone host, round-24 F24-UXW-02).
         private void OnBrowseComponentsClick(object sender, RoutedEventArgs e)
         {
             var viewModel = DataContext as Crystal.UI.Demo.ViewModels.MainWindowViewModel
@@ -66,7 +77,7 @@ namespace Crystal.UI.Demo.Views
                 return;
             }
 
-            ShowDemoFeedback("Navigation drawer unavailable in this host.");
+            ShowDemoFeedback("Navigation drawer unavailable in this host.", sender as FrameworkElement);
         }
 
         private void OnOpenGitHubClick(object sender, RoutedEventArgs e)

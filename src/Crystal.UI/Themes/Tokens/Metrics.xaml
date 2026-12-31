@@ -190,7 +190,10 @@
          Code-driven pacing constants stay outside Crystal.Motion.* by design (round-22
          F22-UXW-07): the DrawerHost open/close/shadow field defaults (the theme setters
          override them via DynamicResource), the Actionbar open/close defaults, the
-         ToolTipAssist 200/150 ms fallbacks, the Snackbar and ProgressBarAssist DP
+         ToolTipAssist 200/150 ms fallbacks (plus round-24 F24-DSGN-02: the DrawerHost
+         reversal floor Math.Max(0.25d, remainingRatio) inside FromTicks x4 and the
+         ToolTipAssist close-scale TotalMilliseconds * 0.7), the Snackbar and
+         ProgressBarAssist DP
          defaults, the TreeItemsCollapseDecorator fallbacks passed to MotionDurations.Get
          (the token wins when present; its differing fallback values are deliberate
          pacing asymmetries) and the PopupBox fallbacks passed to

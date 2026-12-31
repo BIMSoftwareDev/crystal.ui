@@ -27,10 +27,11 @@ namespace Crystal.UI.Controls
         /// </summary>
         protected ItemsControl? NavigationItemsControl;
 
-        // SideNavigation synthesized toggle names (round-22 F22-A11Y-03): the same
-        // mechanism NavigationRail applies to its own toggles, ported to the base class
-        // so a label-less item is never announced unnamed. NavigationRail overrides
-        // InitItems without calling base, so the two passes never double-apply on a rail.
+        // SideNavigation synthesized toggle names (round-22 F22-A11Y-03): the single
+        // mechanism lives here in the base class (round-23 F23-ARCH-06 removed the
+        // former NavigationRail copy; the rail delegates to this class), so a
+        // label-less item is never announced unnamed. NavigationRail overrides
+        // InitItems without calling base, so the pass never double-applies on a rail.
         internal ItemsControl? _sideHookedControl;
 
         internal readonly HashSet<INavigationItem> _sideObservedItems = [];
@@ -960,7 +961,8 @@ namespace Crystal.UI.Controls
         }
 
         // Names a side toggle that has no Label without mutating the item (round-22
-        // F22-A11Y-03, mirroring NavigationRail): the synthesized name is applied to the
+        // F22-A11Y-03; the only copy of the mechanism since round-23 F23-ARCH-06):
+        // the synthesized name is applied to the
         // realized toggle only when the toggle would otherwise be unnamed (empty Label
         // binding result), so the same item instance keeps its real Label for other hosts.
         internal void ApplySynthesizedSideNames()
@@ -1182,7 +1184,7 @@ namespace Crystal.UI.Controls
 
             // Prune side name subscriptions for items the replacement dropped and forget
             // synthesized names so positional numbering re-synthesizes for the new set
-            // (round-22 F22-A11Y-03, mirroring NavigationRail).
+            // (round-22 F22-A11Y-03; single mechanism in the base since round-23 F23-ARCH-06).
             var currentSideItems = new HashSet<INavigationItem>(navigationItems);
             foreach (var observed in _sideObservedItems.ToList())
             {

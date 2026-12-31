@@ -66,6 +66,8 @@ public sealed class CSharpLiteralDefaultsTests
         // per-index stagger (index * 20) and deferred-end offset (deferredStart + 200.0),
         // the DrawerHost reversal ratio floor (Math.Max(0.25d, ...) inside FromTicks)
         // and the ToolTipAssist close-scale factor (TotalMilliseconds * 0.7).
+        // Round-24 F24-DSGN-01 semantic retry intervals join the same census:
+        // bare-integer Task.Delay(20) and Thread.Sleep(20) clipboard retries.
         var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
@@ -108,6 +110,14 @@ public sealed class CSharpLiteralDefaultsTests
                 found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
             }
             foreach (Match match in Regex.Matches(text, @"TotalMilliseconds\s*\*\s*(\d+(?:\.\d+)?)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"Task\.Delay\((\d+)\)"))
+            {
+                found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
+            }
+            foreach (Match match in Regex.Matches(text, @"Thread\.Sleep\((\d+)\)"))
             {
                 found.Add(Path.GetFileName(file) + "=" + NormalizeMs(match.Groups[1].Value, false));
             }
@@ -219,7 +229,9 @@ public sealed class CSharpLiteralDefaultsTests
     {
         "Actionbar.cs=150",
         "Actionbar.cs=220",
+        "ClipboardCopy.cs=20",
         "CrystalDialogBase.cs=1500",
+        "CrystalDialogBase.cs=20",
         "DialogHostControlBase.Template.cs=1500",
         "DrawerHost.Animation.cs=0.25",
         "DrawerHost.Animation.cs=0.25",

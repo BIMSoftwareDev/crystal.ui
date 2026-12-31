@@ -7,8 +7,8 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 ## Rules we keep
 
 - **No upstream PRs by default.** The fork has diverged far beyond a reviewable PR (most files
-  differ: at the 2026-12-30 recount counted at `34c61ef`, 783 fork commits since the `db199fa` baseline, 942 files
-  changed (+120,410/-33,609 lines, 50 files deleted), 287 of 327 upstream files differing (87.8%), 276 of 313
+  differ: at the 2026-12-31 recount counted at `d4ba734`, 810 fork commits since the `db199fa` baseline, 948 files
+  changed (+121,105/-33,615 lines, 50 files deleted), 287 of 327 upstream files differing (87.8%), 276 of 313
   `src/` files (88.2%)). Open an upstream PR only when the maintainer asks for one, or a fix is
   tiny and self-contained - and any outbound PR must also carry a `net48`/`net8.0-windows`
   backport build proof against the upstream TFMs (the fork builds `net10.0-windows`/
@@ -19,10 +19,10 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   upstream package; the fork never publishes under it. The fork package
   `BIMSoftwareDev.Crystal.UI` is not yet on nuget.org (GitHub Release assets only until
   a publish key is provisioned) — always reference the qualified id, never `Crystal.UI`. Disclosure carried until first publish:
-  re-checked 2026-12-30 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
+  re-checked 2026-12-31 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
   1.0.0 is live; this bullet closes on the first successful publish (round-19 F19-UP-01).
 - **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors in `LICENSE.txt` itself (fork line added 2026-12-17; completion basis recorded in `NOTICE.md` 2026-12-28 — the two records previously disagreed on the date, round-20 F20-UP-04); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
-- **Last checked 2026-12-30 (re-verified by ls-remote and a widened fetch):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift (0 commits behind; 783 ahead), and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
+- **Last checked 2026-12-31 (re-verified by ls-remote and a widened fetch):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift (0 commits behind; 810 ahead at the `d4ba734` recount), and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
 - **Upstream `Latest` anomaly (round-19 F19-UP-02):** upstream's single GitHub Release `1.0.0`
   carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 10 commits behind the pinned
   base `db199fa`. Never sync from `Latest`: the baseline is the pinned commit `db199fa` (tag

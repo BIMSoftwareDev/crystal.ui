@@ -1175,11 +1175,11 @@ def _living_doc_problems() -> list:
         problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target; About, headline and alts must not drift from it (F23-DOCS-01)")
     _rel_md = ROOT / "docs" / "RELEASE.md"
     _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
-    _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0") if p in _rel_text]
+    _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0", "per-TFM", "duplicates must agree", "coverage-<leg>", "each leg") if p in _rel_text]
     if _rel_bad:
         problems.append(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
     _uk_texts = {}
-    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/crystal-revit-plugin/README.md"):
+    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/README.md", "templates/crystal-revit-plugin/README.md"):
         _up = ROOT / _rel
         if _up.exists():
             _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")

@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag whose assets are pushed (e.g. v1.2.0)'
+        description: 'Release tag whose assets are pushed (e.g. v2.2.13)'
         required: true
         type: string
 

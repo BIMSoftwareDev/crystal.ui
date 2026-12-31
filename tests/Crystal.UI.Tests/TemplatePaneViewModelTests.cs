@@ -1,4 +1,4 @@
-#if CRYSTAL_VMTESTS // TemplateHost is referenced on the net10 leg; the goldens stay net8-only
+#if CRYSTAL_VMTESTS // TemplateHost is referenced on the net10 leg
 using System;
 using System.IO;
 using System.Windows;

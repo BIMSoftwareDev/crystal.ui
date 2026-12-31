@@ -99,3 +99,11 @@ updates:
     groups:
       logic-core:
         patterns: [ '*' ]
+
+  - package-ecosystem: nuget
+    directory: /tests/Crystal.UI.FreshProbe
+    schedule:
+      interval: weekly
+    groups:
+      fresh-probe:
+        patterns: [ '*' ]

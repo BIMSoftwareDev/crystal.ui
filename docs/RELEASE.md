@@ -66,7 +66,7 @@ The version is the single source of truth in the csprojs; the tag must match it.
    counters, the net10 test total, the pinned test-name list, the line coverage floor)
    and template smoke. LogicTests also run locally on any OS:
    `dotnet test tests/Crystal.UI.LogicTests/Crystal.UI.LogicTests.csproj -c Release`
-   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted per-TFM name lists and the LogicTests list in `.github/test-names/` (F13-DOCS-07; round-20 F20-PM-01: both LogicTests gates derive their expected total from that pinned list — no numeric LogicTests literals in `ci.yml` to update; per-TFM totals literals are asserted against the pinned lists by `--check`, round-20 F20-OPS-02).
+   (set `DOTNET_ROLL_FORWARD=LatestMajor` when only a newer SDK is installed). Pin locations: the `Test gates` totals dict in `ci.yml`, the sorted net10 and LogicTests name lists in `.github/test-names/` (F13-DOCS-07; round-20 F20-PM-01: both LogicTests gates derive their expected total from that pinned list — no numeric LogicTests literals in `ci.yml` to update; net10 totals literals are asserted against the pinned lists by `--check`, round-20 F20-OPS-02).
    If the slice touched PERF measurement inputs (library sources, perf test sources, the
    CI test/coverage step lines), the `Build` job may legitimately be red ONLY on the PERF
    currency guard in `--check` while the test leg still produces numbers — that is step
@@ -88,10 +88,11 @@ The version is the single source of truth in the csprojs; the tag must match it.
    harvest commit before step 8.
 7. PERF re-record (whenever `--check` says the table predates measurement-input changes):
    take the numbers from a CI run at the final commit — the `Test gates` job's Startup
-   performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from the `coverage-net10.xml` files at the artifact root (duplicates must agree, minimum counts). Start
+   performance summary and the single `test-results-net10` artifact (it carries `startup-perf-*.md` at the artifact root; the values are also in its trx output). Coverage comes from `coverage-net10.xml` at the artifact root. Start
    the harvest with `python3 tools/harvest_ci.py --run <id> --artifacts artifacts` (add
    `--write-names` to rewrite the pinned lists, `--copy-snapshot` to copy a snapshot
-   actual): it extracts the sorted name sets, diffs them against the pins and prints the
+   actual, `--copy-goldens` to copy golden actuals and sync the README screenshot
+   copies): it extracts the sorted name sets, diffs them against the pins and prints the
    ci.yml literal moves; the remaining edits stay explicit in the harvest commit. Refresh in
    the same harvest commit: `docs/PERF.md` (table, run/commit citation, coverage
    paragraph), the pinned name lists (`.github/test-names/` — sorted `testName` values

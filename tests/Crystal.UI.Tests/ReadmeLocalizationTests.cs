@@ -233,12 +233,19 @@ public class ReadmeLocalizationTests
         var net48 = CountOccurrences(english, "net48");
         var revit2024 = CountOccurrences(english, "Revit 2024");
         Assert.NotEqual(0, net48);
+        // Round-24 F24-I18N-01: the headline target tokens ride the same equality pin.
+        var net10 = CountOccurrences(english, "net10.0-windows");
+        var revit2025_5 = CountOccurrences(english, "2025.5");
+        Assert.NotEqual(0, net10);
+        Assert.NotEqual(0, revit2025_5);
 
         foreach (var translation in Translations())
         {
             var text = File.ReadAllText(Path.Combine(RepoPaths.Root, translation));
             Assert.Equal(net48, CountOccurrences(text, "net48"));
             Assert.Equal(revit2024, CountOccurrences(text, "Revit 2024"));
+            Assert.Equal(net10, CountOccurrences(text, "net10.0-windows"));
+            Assert.Equal(revit2025_5, CountOccurrences(text, "2025.5"));
         }
     }
 

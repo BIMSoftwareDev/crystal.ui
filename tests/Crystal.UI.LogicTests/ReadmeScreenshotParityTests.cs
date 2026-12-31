@@ -63,6 +63,20 @@ public sealed class ReadmeScreenshotParityTests
         Assert.Equal(pinned, referenced);
     }
 
+    // Round-25 F25-UXW-04: Linux-leg twin of the DemoShellGoldenTests drawer pin (that
+    // file only compiles under CRYSTAL_GOLDENS on the Windows leg): the production
+    // MainWindow ListView tag binds SelectedItem over the filtered catalogue and must
+    // never grow a SelectedIndex binding again (F23-UXW-02 regression shape).
+    [Fact]
+    public void MainWindow_drawer_ListView_binds_SelectedItem_not_SelectedIndex()
+    {
+        var root = RepoRoot();
+        var mainWindowXaml = File.ReadAllText(Path.Combine(root, "src", "Crystal.UI.Demo", "MainWindow.xaml"));
+        var listViewTag = mainWindowXaml.Split("<ListView").FirstOrDefault(segment => segment.Contains("FilteredDemoItems"))?.Split('>')[0] ?? "";
+        Assert.Contains("ItemsSource=\"{Binding FilteredDemoItems}\"", listViewTag);
+        Assert.Contains("SelectedItem=", listViewTag);
+        Assert.DoesNotContain("SelectedIndex=", listViewTag);
+    }
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

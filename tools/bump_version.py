@@ -12,7 +12,7 @@ The version lives in:
     samples/CrystalClashRevitDemo/README.md                    the copied PackageReference snippet
     samples/CrystalClashRevitDemo/CrystalClashRevitDemo.csproj every BIMSoftwareDev.Crystal.UI pin (incl. the commented one)
     docs/MIGRATION.md                                          the install example pin
-    src/Crystal.UI.Demo announcement strings                 the pinned version copy in SnackbarViewModel, CardView, DialogHostView, DialogHostViewModel
+    src/Crystal.UI.Demo announcement strings                 the pinned version copy in SnackbarViewModel, CardView, DialogHostView, DialogHostViewModel (announcement changes require a golden refresh, see docs/RELEASE.md step 3)
 
 CI runs `--check` before the build, so a release cannot ship a library whose version differs from
 the template's pin. `--check` also fails when docs/PERF.md cites no recording run/commit or library

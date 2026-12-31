@@ -1,8 +1,10 @@
 ﻿#if CRYSTAL_GOLDENS
 using System.IO;
 using System.Windows;
+using Crystal.UI.Demo.ViewModels;
 using Crystal.UI.Demo.Views;
 using Crystal.UI.Theming;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Crystal.UI.Tests.Visual;
@@ -179,6 +181,49 @@ public class DemoViewGoldenTests
         var scenes = DemoViewScene.Names.OrderBy(n => n, StringComparer.Ordinal).ToArray();
 
         Assert.Equal(views, scenes);
+    }
+    [Fact]
+    public void Catalogue_matches_scenes_and_views()
+    {
+        // Round-25 F25-UXW-05: the third side of Every_demo_view_has_a_scene - the live
+        // catalogue (MainWindowViewModel DemoItems, constructed on the drawer-fact temp-
+        // settings seam) must reach exactly the pages that have a scene and a view type,
+        // so a page with a golden but no CreatePage entry (or the reverse) fails here.
+        StaRunner.RunVisual(() =>
+        {
+            var initial = ThemeManager.Theme;
+            var settingsDir = Path.Combine(Path.GetTempPath(), "Crystal.UI.Demo.CatalogueTests", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(settingsDir);
+            MainWindowViewModel.SettingsFilePathOverride = Path.Combine(settingsDir, "settings.json");
+            MainWindowViewModel? viewModel = null;
+            try
+            {
+                using var services = new ServiceCollection().BuildServiceProvider();
+                viewModel = new MainWindowViewModel(services);
+
+                var catalogue = viewModel.DemoItems
+                    .Select(item => item.Name)
+                    .OrderBy(n => n, StringComparer.Ordinal)
+                    .ToArray();
+                var scenes = DemoViewScene.Names.OrderBy(n => n, StringComparer.Ordinal).ToArray();
+                var views = typeof(HomeView).Assembly.GetTypes()
+                    .Where(t => t.Namespace == "Crystal.UI.Demo.Views"
+                                && !t.IsAbstract && typeof(FrameworkElement).IsAssignableFrom(t))
+                    .Select(t => t.Name.EndsWith("View", StringComparison.Ordinal) ? t.Name[..^4] : t.Name)
+                    .OrderBy(n => n, StringComparer.Ordinal)
+                    .ToArray();
+
+                Assert.Equal(scenes, catalogue);
+                Assert.Equal(views, catalogue);
+            }
+            finally
+            {
+                viewModel?.DetachThemeChanged();
+                ThemeManager.SetTheme(initial);
+                MainWindowViewModel.SettingsFilePathOverride = null;
+                try { Directory.Delete(settingsDir, recursive: true); } catch { }
+            }
+        });
     }
 }
 #endif

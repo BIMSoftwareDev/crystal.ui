@@ -129,6 +129,9 @@ public class DemoShellGoldenTests
                     Source = new Uri("pack://application:,,,/Crystal.UI.Demo;component/Themes/Generic.xaml", UriKind.Absolute),
                 };
                 Application.Current!.Resources.MergedDictionaries.Add(genericDictionary);
+                // Round-25 F25-UXW-04: forcing below is for drawer-animation determinism
+                // only; the production construction path selecting Home itself is pinned
+                // by the drawer fact above (Assert.Same on SelectedItem).
                 if (window.DataContext is MainWindowViewModel constructedViewModel && constructedViewModel.DemoItems.Count > 0)
                     constructedViewModel.SelectedItem = constructedViewModel.DemoItems[0];
                 // Close the drawer before the first render (round-22 F22-UXW-04

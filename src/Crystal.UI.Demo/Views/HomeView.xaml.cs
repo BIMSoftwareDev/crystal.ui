@@ -1,4 +1,5 @@
 ﻿using Crystal.UI.Controls;
+using System.Runtime.CompilerServices;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
@@ -30,6 +31,16 @@ namespace Crystal.UI.Demo.Views
 
         private readonly DispatcherTimer _copyResetTimer;
 
+        private static readonly ConditionalWeakTable<FrameworkElement, ToolTipFallback> _toolTipFallbacks = new();
+
+        private sealed class ToolTipFallback
+        {
+            public object? OriginalToolTip;
+            public bool Captured;
+            public DispatcherTimer RestoreTimer { get; } = new() { Interval = TimeSpan.FromSeconds(3.0) };
+        }
+
+
         public HomeView()
         {
             InitializeComponent();
@@ -59,7 +70,30 @@ namespace Crystal.UI.Demo.Views
             }
 
             if (source is not null)
+            {
+                // Round-25 F25-UXW-03: keep the element own ToolTip safe across the
+                // fallback: remember it once and restore it after the feedback shows,
+                // instead of overwriting it permanently (Browse button shape).
+                var holder = _toolTipFallbacks.GetValue(source, static _ => new ToolTipFallback());
+                if (!holder.Captured)
+                {
+                    holder.OriginalToolTip = source.ToolTip;
+                    holder.Captured = true;
+                }
+
                 source.ToolTip = message;
+                holder.RestoreTimer.Stop();
+                holder.RestoreTimer.Tick -= RestoreToolTip;
+                holder.RestoreTimer.Tick += RestoreToolTip;
+                holder.RestoreTimer.Start();
+
+                void RestoreToolTip(object? sender, EventArgs e)
+                {
+                    holder.RestoreTimer.Stop();
+                    holder.RestoreTimer.Tick -= RestoreToolTip;
+                    source.ToolTip = holder.OriginalToolTip;
+                }
+            }
         }
 
         // Round-22 F22-UXW-04: the landing page links into the catalogue by opening
@@ -91,7 +125,7 @@ namespace Crystal.UI.Demo.Views
             }
             catch
             {
-                ShowDemoFeedback("Could not open GitHub in a browser.");
+                ShowDemoFeedback("Could not open GitHub in a browser.", sender as FrameworkElement);
             }
         }
 
@@ -103,7 +137,7 @@ namespace Crystal.UI.Demo.Views
             }
             catch
             {
-                ShowDemoFeedback("The clipboard is unavailable right now.");
+                ShowDemoFeedback("The clipboard is unavailable right now.", sender as FrameworkElement);
                 return;
             }
 
@@ -120,11 +154,11 @@ namespace Crystal.UI.Demo.Views
             }
             catch
             {
-                ShowDemoFeedback("The clipboard is unavailable right now.");
+                ShowDemoFeedback("The clipboard is unavailable right now.", sender as FrameworkElement);
                 return;
             }
 
-            ShowDemoFeedback("App.xaml snippet copied to the clipboard.");
+            ShowDemoFeedback("App.xaml snippet copied to the clipboard.", sender as FrameworkElement);
         }
     }
 }

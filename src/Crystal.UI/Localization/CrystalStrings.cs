@@ -87,6 +87,12 @@ namespace Crystal.UI.Localization
         /// <summary>Copy-text button in the dialog ("Copy text").</summary>
         public static string DialogCopyText => Get("Dialog.CopyText");
 
+        /// <summary>Separator line before an inner-exception block in the error dialog details.</summary>
+        internal static string DialogInnerExceptionSeparator => Get("Dialog.InnerExceptionSeparator");
+
+        /// <summary>Indexed separator line before an inner-exception block in the error dialog details: <c>{0}</c> is the index.</summary>
+        internal static string DialogInnerExceptionSeparatorIndexed => Get("Dialog.InnerExceptionSeparatorIndexed");
+
 
         /// <summary>Text of the empty DataGrid table.</summary>
         public static string DataGridEmptyText => Get("DataGrid.EmptyText");

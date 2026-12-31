@@ -130,7 +130,7 @@ namespace Crystal.UI.Controls
                 if (depth > 0)
                 {
                     sb.AppendLine();
-                    sb.AppendLine(CrystalStrings.Get("Dialog.InnerExceptionSeparator"));
+                    sb.AppendLine(CrystalStrings.DialogInnerExceptionSeparator);
                 }
 
                 sb.Append(current.GetType().FullName).Append(": ").AppendLine(current.Message);
@@ -143,7 +143,7 @@ namespace Crystal.UI.Controls
                     for (var i = 1; i < agg.InnerExceptions.Count; i++)
                     {
                         sb.AppendLine();
-                        sb.Append(string.Format(CultureInfo.CurrentCulture, CrystalStrings.Get("Dialog.InnerExceptionSeparatorIndexed"), i)).AppendLine();
+                        sb.Append(string.Format(CultureInfo.CurrentCulture, CrystalStrings.DialogInnerExceptionSeparatorIndexed, i)).AppendLine();
                         sb.AppendLine(agg.InnerExceptions[i].ToString().Trim());
                     }
                 }

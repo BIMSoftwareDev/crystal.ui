@@ -102,7 +102,8 @@ namespace Crystal.UI.Controls
                 nameof(SlideOffset),
                 typeof(double),
                 typeof(Snackbar),
-                new PropertyMetadata(_defaultSlideOffset));
+                new PropertyMetadata(_defaultSlideOffset),
+                IsValidFiniteOrNaN);
 
         /// <summary>
         /// Slide distance, in device-independent pixels, the notification travels while appearing; <c>NaN</c> slides it in at its full size and 0 keeps only the fade.
@@ -179,6 +180,15 @@ namespace Crystal.UI.Controls
         {
             var v = (double)value;
             return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
+        // Round-25 F25-CMP-01: NaN stays the documented full-edge-slide sentinel
+        // and finite (including negative, clamped by the consumer) distances are
+        // legal; only infinities reject at set time.
+        private static bool IsValidFiniteOrNaN(object value)
+        {
+            var v = (double)value;
+            return double.IsNaN(v) || !double.IsInfinity(v);
         }
 
         // Round-22 F22-CMP-04: reconcile the pair at set time instead of letting

@@ -49,6 +49,14 @@ namespace Crystal.UI.Controls
             set => SetValue(HeaderPlacementProperty, value);
         }
 
+        // Round-25 F25-CMP-01: the presenter geometry feeds measure/render paths that
+        // only clamp with Math.Max (which propagates NaN); non-finite or negative
+        // sizes reject at set time instead of reaching layout.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
         /// <summary>Identifies the <c>HeaderGap</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderGapProperty =
             DependencyProperty.Register(
@@ -57,7 +65,8 @@ namespace Crystal.UI.Controls
                 typeof(DividerPanel),
                 new FrameworkPropertyMetadata(
                     8.0,
-                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the free space, in device-independent pixels, between the header and the line; 8 by default.</summary>
         public double HeaderGap
@@ -74,7 +83,8 @@ namespace Crystal.UI.Controls
                 typeof(DividerPanel),
                 new FrameworkPropertyMetadata(
                     0.0,
-                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the length of the line segment kept between the header and the edge of the divider; 0 by default.</summary>
         public double EdgeLineLength

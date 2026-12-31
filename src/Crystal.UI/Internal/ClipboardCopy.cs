@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 
 namespace Crystal.UI.Internal
@@ -23,14 +23,17 @@ namespace Crystal.UI.Internal
                 Clipboard.SetDataObject(text, copy: true);
                 return true;
             }
-            catch (Exception ex) when (ex is COMException or ExternalException)
+            catch (Exception ex) when (ex is COMException or ExternalException or InvalidOperationException)
             {
                 return false;
             }
         }
 
-        /// <summary>Up to five attempts, 20 ms apart; traces an error when the clipboard stays busy.</summary>
-        internal static bool TrySetWithRetry(string? text)
+        /// <summary>Up to five attempts, 20 ms apart, without blocking the UI thread;
+        /// traces an error when the clipboard stays busy (round-25 F25-CMP-03: the
+        /// DialogHost click path now mirrors the dialog async retry instead of a
+        /// synchronous sleep on the UI thread).</summary>
+        internal static async Task<bool> TrySetWithRetryAsync(string? text)
         {
             for (var attempt = 0; attempt < 5; attempt++)
             {
@@ -38,7 +41,7 @@ namespace Crystal.UI.Internal
                     return true;
 
                 if (attempt < 4)
-                    Thread.Sleep(20);
+                    await Task.Delay(20);
             }
 
             Trace.TraceError("Crystal.UI: clipboard stayed busy after retries; the text was not copied.");

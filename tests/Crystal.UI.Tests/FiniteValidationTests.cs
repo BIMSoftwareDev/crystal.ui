@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Windows;
 using Crystal.UI.Controls;
 using Crystal.UI.Converters;
+using Crystal.UI.Theming;
 using Crystal.UI.Tests.Visual;
 using Xunit;
 
@@ -207,6 +208,151 @@ public class FiniteValidationTests
         });
     }
 
+    [Fact]
+    public void TreeViewIndentPresenter_geometry_rejects_non_finite_and_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var presenter = new TreeViewIndentPresenter();
+            // Round-25 F25-CMP-01: consumers only clamp with Math.Max, which propagates NaN.
+            Assert.Throws<ArgumentException>(() => presenter.IndentSize = -1);
+            Assert.Throws<ArgumentException>(() => presenter.IndentSize = double.NaN);
+            Assert.Throws<ArgumentException>(() => presenter.IndentSize = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => presenter.IndentGuideThickness = -1);
+            Assert.Throws<ArgumentException>(() => presenter.IndentGuideThickness = double.NaN);
+            Assert.Throws<ArgumentException>(() => presenter.IndentGuideThickness = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => presenter.ExpanderColumnWidth = -1);
+            Assert.Throws<ArgumentException>(() => presenter.ExpanderColumnWidth = double.NaN);
+            Assert.Throws<ArgumentException>(() => presenter.ExpanderColumnWidth = double.PositiveInfinity);
+            presenter.IndentSize = 20;
+            presenter.IndentGuideThickness = 2;
+            presenter.ExpanderColumnWidth = 22;
+            Assert.Equal(20, presenter.IndentSize);
+            Assert.Equal(2, presenter.IndentGuideThickness);
+            Assert.Equal(22, presenter.ExpanderColumnWidth);
+        });
+    }
+
+    [Fact]
+    public void CrystalTabStripPanel_item_spacing_rejects_non_finite_and_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var panel = new CrystalTabStripPanel();
+            Assert.Throws<ArgumentException>(() => panel.ItemSpacing = -1);
+            Assert.Throws<ArgumentException>(() => panel.ItemSpacing = double.NaN);
+            Assert.Throws<ArgumentException>(() => panel.ItemSpacing = double.PositiveInfinity);
+            panel.ItemSpacing = 8;
+            Assert.Equal(8, panel.ItemSpacing);
+        });
+    }
+
+    [Fact]
+    public void DividerPanel_header_gap_and_edge_line_length_reject_non_finite_and_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var panel = new DividerPanel();
+            Assert.Throws<ArgumentException>(() => panel.HeaderGap = -1);
+            Assert.Throws<ArgumentException>(() => panel.HeaderGap = double.NaN);
+            Assert.Throws<ArgumentException>(() => panel.HeaderGap = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => panel.EdgeLineLength = -1);
+            Assert.Throws<ArgumentException>(() => panel.EdgeLineLength = double.NaN);
+            Assert.Throws<ArgumentException>(() => panel.EdgeLineLength = double.PositiveInfinity);
+            panel.HeaderGap = 12;
+            panel.EdgeLineLength = 4;
+            Assert.Equal(12, panel.HeaderGap);
+            Assert.Equal(4, panel.EdgeLineLength);
+        });
+    }
+
+    [Fact]
+    public void PopupBox_offsets_reject_non_finite_but_allow_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var popup = new PopupBox();
+            // Round-25 F25-CMP-01: offsets multiply raw into placement; negatives stay legal.
+            Assert.Throws<ArgumentException>(() => popup.SideOffset = double.NaN);
+            Assert.Throws<ArgumentException>(() => popup.SideOffset = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => popup.SideOffset = double.NegativeInfinity);
+            Assert.Throws<ArgumentException>(() => popup.PopupHorizontalOffset = double.NaN);
+            Assert.Throws<ArgumentException>(() => popup.PopupHorizontalOffset = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => popup.PopupVerticalOffset = double.NaN);
+            Assert.Throws<ArgumentException>(() => popup.PopupVerticalOffset = double.NegativeInfinity);
+            popup.SideOffset = -2;
+            popup.PopupHorizontalOffset = -4;
+            popup.PopupVerticalOffset = 6;
+            Assert.Equal(-2, popup.SideOffset);
+            Assert.Equal(-4, popup.PopupHorizontalOffset);
+            Assert.Equal(6, popup.PopupVerticalOffset);
+        });
+    }
+
+    [Fact]
+    public void ComboBoxAssist_drop_down_vertical_offset_rejects_non_finite_but_allows_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetDropDownVerticalOffset(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetDropDownVerticalOffset(element, double.PositiveInfinity));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetDropDownVerticalOffset(element, double.NegativeInfinity));
+            ComboBoxAssist.SetDropDownVerticalOffset(element, -3);
+            Assert.Equal(-3, ComboBoxAssist.GetDropDownVerticalOffset(element));
+            ComboBoxAssist.SetDropDownVerticalOffset(element, 5);
+            Assert.Equal(5, ComboBoxAssist.GetDropDownVerticalOffset(element));
+        });
+    }
+
+    [Fact]
+    public void Snackbar_slide_offset_rejects_infinity_but_keeps_nan_sentinel()
+    {
+        StaRunner.Run(() =>
+        {
+            var snackbar = new Snackbar();
+            // Round-25 F25-CMP-01: NaN is the documented full-edge-slide sentinel and
+            // finite negatives clamp in the consumer; only infinities reject.
+            Assert.Throws<ArgumentException>(() => snackbar.SlideOffset = double.PositiveInfinity);
+            Assert.Throws<ArgumentException>(() => snackbar.SlideOffset = double.NegativeInfinity);
+            snackbar.SlideOffset = double.NaN;
+            Assert.True(double.IsNaN(snackbar.SlideOffset));
+            snackbar.SlideOffset = -5;
+            Assert.Equal(-5, snackbar.SlideOffset);
+            snackbar.SlideOffset = 48;
+            Assert.Equal(48, snackbar.SlideOffset);
+        });
+    }
+
+    [Fact]
+    public void AddCornerRadiusConverter_clamps_non_finite_offset_to_default()
+    {
+        var converter = new AddCornerRadiusConverter();
+        // Round-25 F25-CMP-05: non-finite parameters collapse to the default offset 2.
+        Assert.Equal(new CornerRadius(6), converter.Convert(new CornerRadius(4), typeof(CornerRadius), double.PositiveInfinity, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(6), converter.Convert(new CornerRadius(4), typeof(CornerRadius), double.NaN, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(6), converter.Convert(new CornerRadius(4), typeof(CornerRadius), "Infinity", CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(7), converter.Convert(new CornerRadius(4), typeof(CornerRadius), 3d, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(3, 4, 5, 6), converter.Convert(new CornerRadius(1, 2, 3, 4), typeof(CornerRadius), 2d, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(0, 3, 3, 3), converter.Convert(new CornerRadius(double.NaN, 1, 1, 1), typeof(CornerRadius), 2d, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(2), converter.Convert(null, typeof(CornerRadius), null, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void ElevationRadiusConverter_clamps_non_finite_multiplier_to_one()
+    {
+        var converter = new ElevationRadiusConverter();
+        var blur = ElevationInfo.GetDropShadow((int)Elevation.Medium)?.BlurRadius ?? 0;
+        Assert.True(blur > 0);
+        // Round-25 F25-CMP-05: a non-finite Multiplier collapses to the neutral factor 1.
+        converter.Multiplier = double.NaN;
+        Assert.Equal(blur, converter.Convert(Elevation.Medium, typeof(double), null, CultureInfo.InvariantCulture));
+        converter.Multiplier = double.PositiveInfinity;
+        Assert.Equal(blur, converter.Convert(Elevation.Medium, typeof(double), null, CultureInfo.InvariantCulture));
+        converter.Multiplier = 2;
+        Assert.Equal(blur * 2, converter.Convert(Elevation.Medium, typeof(double), null, CultureInfo.InvariantCulture));
+        Assert.Equal(0, converter.Convert(Elevation.None, typeof(double), null, CultureInfo.InvariantCulture));
+    }
     [Fact]
     public void Snackbar_min_and_max_toast_width_reconcile_at_set_time()
     {

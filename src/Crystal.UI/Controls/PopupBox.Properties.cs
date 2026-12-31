@@ -272,13 +272,21 @@ namespace Crystal.UI.Controls
             set => SetValue(AllowFlippingProperty, value);
         }
 
+        // Round-25 F25-CMP-01: placement offsets are multiplied raw into popup
+        // geometry; negative offsets are legal, non-finite ones reject at set time.
+        private static bool IsValidFiniteDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v);
+        }
         /// <summary>Identifies the <c>SideOffset</c> dependency property.</summary>
         public static readonly DependencyProperty SideOffsetProperty =
             DependencyProperty.Register(
                 nameof(SideOffset),
                 typeof(double),
                 typeof(PopupBox),
-                new PropertyMetadata(4d, OnPlacementPropertyChanged));
+                new PropertyMetadata(4d, OnPlacementPropertyChanged),
+                IsValidFiniteDouble);
 
         /// <summary>
         /// Distance from the popup surface to the trigger button along the opening direction (the shadcn sideOffset equivalent).
@@ -295,7 +303,8 @@ namespace Crystal.UI.Controls
                 nameof(PopupHorizontalOffset),
                 typeof(double),
                 typeof(PopupBox),
-                new PropertyMetadata(0d, OnPlacementPropertyChanged));
+                new PropertyMetadata(0d, OnPlacementPropertyChanged),
+                IsValidFiniteDouble);
 
         /// <summary>Horizontal offset of the popup added to the placement computed from <c>PlacementMode</c>.</summary>
         public double PopupHorizontalOffset
@@ -310,7 +319,8 @@ namespace Crystal.UI.Controls
                 nameof(PopupVerticalOffset),
                 typeof(double),
                 typeof(PopupBox),
-                new PropertyMetadata(0d, OnPlacementPropertyChanged));
+                new PropertyMetadata(0d, OnPlacementPropertyChanged),
+                IsValidFiniteDouble);
 
         /// <summary>Vertical offset of the popup added to the placement computed from <c>PlacementMode</c>.</summary>
         public double PopupVerticalOffset

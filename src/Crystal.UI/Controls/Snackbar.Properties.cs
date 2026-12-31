@@ -44,7 +44,7 @@ namespace Crystal.UI.Controls
                 typeof(SnackbarMessageQueue),
                 typeof(Snackbar),
                 new PropertyMetadata(null, OnMessageQueueChanged),
-                ValidateMessageQueueValue);
+                IsValidMessageQueueValue);
 
         /// <summary>
         /// Queue the notification takes its messages from; the control subscribes to it while the property is set.
@@ -55,7 +55,7 @@ namespace Crystal.UI.Controls
             set => SetValue(MessageQueueProperty, value);
         }
 
-        private static bool ValidateMessageQueueValue(object? value)
+        private static bool IsValidMessageQueueValue(object? value)
         {
             return value is null ||
                    (value is SnackbarMessageQueue queue && queue.Dispatcher == Dispatcher.CurrentDispatcher);

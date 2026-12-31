@@ -461,6 +461,14 @@ namespace Crystal.UI.Controls
             return !double.IsNaN(v) && v >= 0.0;
         }
 
+        // Round-25 F25-CMP-01: the drop-down gap is scaled raw into popup
+        // placement; negative gaps are legal, non-finite ones reject at set time.
+        private static bool IsValidFiniteDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v);
+        }
+
         /// <summary>
         /// Largest width of the drop-down popup, in device-independent pixels; the popup never grows wider than this.
         /// </summary>
@@ -492,7 +500,8 @@ namespace Crystal.UI.Controls
                 "DropDownVerticalOffset",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(4.0));
+                new PropertyMetadata(4.0),
+                IsValidFiniteDouble);
 
         /// <summary>
         /// Sets the value of the <c>DropDownVerticalOffset</c> attached property.

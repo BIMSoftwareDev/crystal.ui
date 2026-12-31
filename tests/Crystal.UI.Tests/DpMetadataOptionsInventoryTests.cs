@@ -406,6 +406,51 @@ public class DpMetadataOptionsInventoryTests
         return result.ToString();
     }
 
+    // Splits a Register call block on its top-level commas (round-25 F25-CMP-04), so
+    // the validator slot can be told apart from lambdas nested inside the metadata.
+    private static List<string> SplitTopLevelArguments(string block)
+    {
+        var arguments = new List<string>();
+        var current = new StringBuilder();
+        var parenDepth = 0;
+        var braceDepth = 0;
+        var bracketDepth = 0;
+        var seenParen = false;
+        foreach (var c in block)
+        {
+            if (!seenParen)
+            {
+                if (c == '(')
+                {
+                    seenParen = true;
+                }
+
+                continue;
+            }
+
+            if (c == '(') parenDepth++;
+            else if (c == ')') parenDepth--;
+            else if (c == '{') braceDepth++;
+            else if (c == '}') braceDepth--;
+            else if (c == '[') bracketDepth++;
+            else if (c == ']') bracketDepth--;
+            else if (c == ',' && parenDepth == 0 && braceDepth == 0 && bracketDepth == 0)
+            {
+                arguments.Add(current.ToString());
+                current.Clear();
+                continue;
+            }
+
+            current.Append(c);
+        }
+
+        if (current.Length > 0)
+        {
+            arguments.Add(current.ToString());
+        }
+
+        return arguments;
+    }
     [Fact]
     public void ValidateValueCallback_sites_match_the_pinned_inventory()
     {
@@ -419,9 +464,15 @@ public class DpMetadataOptionsInventoryTests
         // The scan walks each Register/RegisterAttached/RegisterReadOnly call to its
         // balanced closing paren (lambdas inside metadata must not truncate the block);
         // registrations named by a constant fall back to the enclosing DP field name.
+        // Round-25 F25-CMP-04: the scan also cross-counts every IsValid token inside a
+        // Register block (an orphan token fails) and rejects a lambda or any other
+        // non-IsValid expression in the fifth (validator) argument slot, so swapping
+        // a method-group validator for a lambda cannot slip past the inventory.
         var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
         var found = new List<string>();
         var literalFound = new List<string>();
+        var orphanValidators = new List<string>();
+        var lambdaValidators = new List<string>();
         foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -479,6 +530,28 @@ public class DpMetadataOptionsInventoryTests
                 {
                     found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + validator.Groups[1].Value);
                 }
+
+                foreach (Match token in Regex.Matches(block, @"IsValid[A-Z][A-Za-z0-9]*"))
+                {
+                    if (propertyName is null || !validator.Success || validator.Groups[1].Value != token.Value)
+                    {
+                        orphanValidators.Add(Path.GetFileName(file) + ":" + token.Value + " @" + match.Index);
+                    }
+                }
+
+                var arguments = SplitTopLevelArguments(block);
+                if (arguments.Count >= 5)
+                {
+                    var last = arguments[arguments.Count - 1];
+                    if (last.Contains("=>"))
+                    {
+                        lambdaValidators.Add(Path.GetFileName(file) + " @" + match.Index);
+                    }
+                    else if (!Regex.IsMatch(last, @"IsValid[A-Z][A-Za-z0-9]*"))
+                    {
+                        orphanValidators.Add(Path.GetFileName(file) + ":last-arg=" + last.Trim() + " @" + match.Index);
+                    }
+                }
             }
         }
 
@@ -502,6 +575,7 @@ public class DpMetadataOptionsInventoryTests
             "ComboBoxAssist.Addons.cs:IconSize=IsValidLengthOrAuto",
             "ComboBoxAssist.Addons.cs:LeadingIconSize=IsValidLengthOrAuto",
             "ComboBoxAssist.Chrome.cs:FieldMinHeight=IsValidNonNegativeDouble",
+            "ComboBoxAssist.States.cs:DropDownVerticalOffset=IsValidFiniteDouble",
             "ComboBoxAssist.States.cs:MaxDropDownWidth=IsValidLengthOrUnbounded",
             "CrystalDialogBase.Properties.cs:UniformCornerRadius=IsValidNonNegativeDouble",
             "CrystalWindow.Properties.cs:BottomMargin=IsValidLengthOrAuto",
@@ -518,6 +592,8 @@ public class DpMetadataOptionsInventoryTests
             "Divider.Properties.cs:HeaderGap=IsValidNonNegativeDouble",
             "Divider.Properties.cs:IconSize=IsValidNonNegativeDouble",
             "Divider.Properties.cs:LineThickness=IsValidNonNegativeDouble",
+            "DividerPanel.cs:EdgeLineLength=IsValidNonNegativeDouble",
+            "DividerPanel.cs:HeaderGap=IsValidNonNegativeDouble",
             "DrawerHost.Properties.cs:CloseDuration=IsValidDuration",
             "DrawerHost.Properties.cs:OpenDuration=IsValidDuration",
             "ExpanderAssist.Description.cs:DescriptionFontSize=IsValidFontSize",
@@ -542,7 +618,10 @@ public class DpMetadataOptionsInventoryTests
             "PackIcon.Spin.cs:SpinDuration=IsValidFiniteDouble",
             "PackIconContainer.Properties.cs:IconSize=IsValidNonNegativeDouble",
             "PackIconContainer.Properties.cs:SpinDuration=IsValidFiniteDouble",
+            "PopupBox.Properties.cs:PopupHorizontalOffset=IsValidFiniteDouble",
             "PopupBox.Properties.cs:PopupUniformCornerRadius=IsValidCornerRadius",
+            "PopupBox.Properties.cs:PopupVerticalOffset=IsValidFiniteDouble",
+            "PopupBox.Properties.cs:SideOffset=IsValidFiniteDouble",
             "ProgressBarAssist.cs:SmoothAnimationDuration=IsValidDuration",
             "RadioButtonAssist.Indicator.cs:DotSize=IsValidLengthOrAuto",
             "RadioButtonAssist.Indicator.cs:IndicatorSize=IsValidLengthOrAuto",
@@ -554,6 +633,8 @@ public class DpMetadataOptionsInventoryTests
             "Snackbar.Animation.cs:DeactivateDuration=IsValidDuration",
             "Snackbar.Appearance.cs:MaxToastWidth=IsValidNonNegativeDouble",
             "Snackbar.Appearance.cs:MinToastWidth=IsValidNonNegativeDouble",
+            "Snackbar.Appearance.cs:SlideOffset=IsValidFiniteOrNaN",
+            "Snackbar.Properties.cs:MessageQueue=IsValidMessageQueueValue",
             "SnackbarMessage.cs:ContentMaxHeight=IsValidContentMaxHeight",
             "TabAssist.Properties.cs:ItemSpacing=IsValidNonNegativeDouble",
             "TabAssist.Properties.cs:SelectionIndicatorHeight=IsValidLengthOrAuto",
@@ -561,6 +642,7 @@ public class DpMetadataOptionsInventoryTests
             "TabItemAssist.Icons.cs:IconSize=IsValidLengthOrAuto",
             "TabItemAssist.Indicator.cs:SelectionIndicatorHeight=IsValidLengthOrAuto",
             "TabItemAssist.Indicator.cs:SelectionIndicatorWidth=IsValidNonNegativeDouble",
+            "TabPrimitives.cs:ItemSpacing=IsValidNonNegativeDouble",
             "TabStripScrollViewer.cs:ScrollStep=IsValidPositiveDouble",
             "Tag.Properties.cs:IconSize=IsValidLengthOrAuto",
             "TextBoxAssist.Chrome.cs:LeadingIconSize=IsValidLengthOrAuto",
@@ -569,8 +651,15 @@ public class DpMetadataOptionsInventoryTests
             "TreeViewAssist.Properties.cs:IndentGuideThickness=IsValidNonNegativeDouble",
             "TreeViewAssist.Properties.cs:IndentSize=IsValidNonNegativeDouble",
             "TreeViewItemAssist.Icons.cs:IconSize=IsValidLengthOrAuto",
-        };
+            "TreeViewPrimitives.cs:ExpanderColumnWidth=IsValidNonNegativeDouble",
+            "TreeViewPrimitives.cs:IndentGuideThickness=IsValidNonNegativeDouble",
+            "TreeViewPrimitives.cs:IndentSize=IsValidNonNegativeDouble",
+                };
         Assert.Equal(expected, found);
         Assert.Empty(literalFound);
+        Assert.True(orphanValidators.Count == 0,
+            "Register-block IsValid tokens the inventory did not capture: " + string.Join(", ", orphanValidators));
+        Assert.True(lambdaValidators.Count == 0,
+            "Register calls with a lambda in the validator (fifth) argument: " + string.Join(", ", lambdaValidators));
     }
 }

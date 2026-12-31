@@ -120,6 +120,38 @@ public class Slice12BControlTests
     }
 
     [Fact]
+    public void ScrollBar_track_repeat_buttons_are_not_tabbable_in_both_orientations()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-25 F25-A11Y-02: twin of the Slider fact above; both ScrollBar
+            // templates style the track repeat buttons Crystal.RepeatButton.Transparent,
+            // whose setters keep them out of the tab order in either orientation.
+            foreach (var orientation in new[] { Orientation.Vertical, Orientation.Horizontal })
+            {
+                var scrollBar = Realize(new ScrollBar
+                {
+                    Orientation = orientation,
+                    Minimum = 0,
+                    Maximum = 100,
+                    ViewportSize = 20,
+                    Value = 40,
+                    Width = 200,
+                    Height = 200,
+                });
+
+                var track = scrollBar.Template?.FindName("PART_Track", scrollBar) as Track;
+                Assert.NotNull(track);
+                Assert.NotNull(track!.IncreaseRepeatButton);
+                Assert.NotNull(track.DecreaseRepeatButton);
+                Assert.False(track.IncreaseRepeatButton!.Focusable);
+                Assert.False(track.IncreaseRepeatButton.IsTabStop);
+                Assert.False(track.DecreaseRepeatButton!.Focusable);
+                Assert.False(track.DecreaseRepeatButton.IsTabStop);
+            }
+        });
+    }
+    [Fact]
     public void Empty_DataGrid_announces_its_empty_text_across_a_tick_and_restores_it()
     {
         StaRunner.Run(() =>

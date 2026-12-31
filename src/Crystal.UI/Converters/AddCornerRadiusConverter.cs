@@ -34,16 +34,30 @@ namespace Crystal.UI.Converters
                 offset = parsed;
             }
 
+            // Round-25 F25-CMP-05: a non-finite offset (a double.NaN/Infinity parameter
+            // or a parsed "Infinity"/"NaN" string) collapses to the default 2 instead
+            // of propagating through Math.Max into the radius.
+            if (!double.IsFinite(offset))
+            {
+                offset = 2.0;
+            }
+
             if (value is CornerRadius cr)
             {
                 return new CornerRadius(
-                    Math.Max(0.0, cr.TopLeft + offset),
-                    Math.Max(0.0, cr.TopRight + offset),
-                    Math.Max(0.0, cr.BottomRight + offset),
-                    Math.Max(0.0, cr.BottomLeft + offset));
+                    GrowCorner(cr.TopLeft, offset),
+                    GrowCorner(cr.TopRight, offset),
+                    GrowCorner(cr.BottomRight, offset),
+                    GrowCorner(cr.BottomLeft, offset));
             }
 
             return new CornerRadius(Math.Max(0.0, offset));
+        }
+
+        private static double GrowCorner(double corner, double offset)
+        {
+            var grown = corner + offset;
+            return double.IsFinite(grown) ? Math.Max(0.0, grown) : 0.0;
         }
 
         /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>

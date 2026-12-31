@@ -27,6 +27,14 @@ namespace Crystal.UI.Controls
             Unloaded += OnUnloaded;
         }
 
+        // Round-25 F25-CMP-01: the presenter geometry feeds measure/render paths that
+        // only clamp with Math.Max (which propagates NaN); non-finite or negative
+        // sizes reject at set time instead of reaching layout.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
         /// <summary>Identifies the <c>IndentSize</c> dependency property.</summary>
         public static readonly DependencyProperty IndentSizeProperty =
             DependencyProperty.Register(
@@ -35,7 +43,8 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewIndentPresenter),
                 new FrameworkPropertyMetadata(
                     16.0,
-                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the width of one indentation level in device-independent units. Default is <c>16.0</c>.</summary>
         public double IndentSize
@@ -86,7 +95,8 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewIndentPresenter),
                 new FrameworkPropertyMetadata(
                     1.0,
-                    FrameworkPropertyMetadataOptions.AffectsRender));
+                    FrameworkPropertyMetadataOptions.AffectsRender),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the thickness of the indent guide lines in device-independent units. Default is <c>1.0</c>.</summary>
         public double IndentGuideThickness
@@ -103,7 +113,8 @@ namespace Crystal.UI.Controls
                 typeof(TreeViewIndentPresenter),
                 new FrameworkPropertyMetadata(
                     18.0,
-                    FrameworkPropertyMetadataOptions.AffectsRender));
+                    FrameworkPropertyMetadataOptions.AffectsRender),
+                IsValidNonNegativeDouble);
 
         /// <summary>Gets or sets the width of the expander column the guide lines are centred under. Default is <c>18.0</c>.</summary>
         public double ExpanderColumnWidth

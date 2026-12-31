@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using System.Threading.Tasks;
 using Crystal.UI.Localization;
 
 namespace Crystal.UI.Controls
@@ -55,24 +56,36 @@ namespace Crystal.UI.Controls
             SetValue(IsCopiedPropertyKey, BooleanBoxes.FalseBox);
         }
 
-        private void OnCopyTextButtonClick(object sender, RoutedEventArgs e)
+#pragma warning disable VSTHRD100 // A WPF click handler has to be async void; the whole body is wrapped in try/catch.
+        private async void OnCopyTextButtonClick(object sender, RoutedEventArgs e)
         {
-            var textToCopy = !string.IsNullOrWhiteSpace(AdditionalMessage)
-                ? AdditionalMessage
-                : Message;
-
-            if (string.IsNullOrEmpty(textToCopy))
+            try
             {
-                return;
+                var textToCopy = !string.IsNullOrWhiteSpace(AdditionalMessage)
+                    ? AdditionalMessage
+                    : Message;
+
+                if (string.IsNullOrEmpty(textToCopy))
+                {
+                    return;
+                }
+
+                // Same retry policy as the dialogs (Internal.ClipboardCopy, F7-ARCH-09),
+                // async like the dialog path (round-25 F25-CMP-03) and wrapped in the same
+                // trace catch; on failure the copied feedback simply does not show, which
+                // is the user-visible signal.
+                if (await Internal.ClipboardCopy.TrySetWithRetryAsync(textToCopy))
+                {
+                    ShowCopiedFeedback();
+                }
             }
-
-            // Same retry policy as the dialogs (Internal.ClipboardCopy, F7-ARCH-09); on failure
-            // the copied feedback simply does not show, which is the user-visible signal.
-            if (Internal.ClipboardCopy.TrySetWithRetry(textToCopy))
+            catch (Exception ex)
             {
-                ShowCopiedFeedback();
+                // async void: an exception in the handler would otherwise crash the whole process.
+                Trace.TraceError(ex.ToString());
             }
         }
+#pragma warning restore VSTHRD100
 
         private void ShowCopiedFeedback()
         {

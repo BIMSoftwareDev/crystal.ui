@@ -81,6 +81,14 @@ namespace Crystal.UI.Controls
                         DispatcherPriority.Input,
                         new Action(() =>
                         {
+                            // Round-25 F25-CMP-02: recheck on dispatch, mirroring the
+                            // DrawerHost restore pattern; an unload or hide between the
+                            // toggle and this queued action must not steal focus back.
+                            if (!revealTextBox.IsLoaded || !revealTextBox.IsVisible)
+                            {
+                                return;
+                            }
+
                             revealTextBox.Focus();
                             revealTextBox.CaretIndex = revealTextBox.Text.Length;
                         }));

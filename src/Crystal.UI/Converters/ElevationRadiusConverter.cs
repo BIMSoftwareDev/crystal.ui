@@ -19,7 +19,10 @@ namespace Crystal.UI.Controls
         {
             if (value is Elevation elevation && elevation != Elevation.None)
             {
-                return (ElevationInfo.GetDropShadow((int)elevation)?.BlurRadius ?? 0) * Multiplier;
+                // Round-25 F25-CMP-05: a non-finite Multiplier collapses to the neutral
+                // factor 1 instead of propagating into the blur radius.
+                var multiplier = double.IsFinite(Multiplier) ? Multiplier : 1.0;
+                return (ElevationInfo.GetDropShadow((int)elevation)?.BlurRadius ?? 0) * multiplier;
             }
 
             return 0;

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.16" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.17" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.17** — Accessibility-diagnostic train (round-24 slice 24-E): no public API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump; projects copying the synthesized-name mechanism should note that the traced flag now resets with the retry counter on a complete pass, so each unrealized-toggle cohort in one loaded lifetime gets its own exhaustion trace instead of only the first (see CHANGELOG).
 - **2.2.16** — Library guards batch 2 (round-24 slice 24-D): review any code that sets `ScrollBarAssist.ThumbMinLength`, either `FieldMinHeight` property, or `ComboBoxAssist.MaxDropDownWidth` to negative or NaN values (and the field minimums to infinite values), which now reject at set time matching the documented behavior of their validated siblings, with positive infinity still accepted as the unbounded sentinel for `MaxDropDownWidth` only; otherwise upgrading is a plain PackageReference version bump with no public API, theme-token or package-shape changes (see CHANGELOG).
 - **2.2.15** — Tooling and CI train (round-24 slice 24-C): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the total-shape SBOM pin at the publish gate (13 components / 2 dependency entries), the last floating workflow leg pinned to global.json, and a golden harvest that fails closed on unrefreshed parity goldens with pinned-topology totals printed (see CHANGELOG).
 - **2.2.14** — Docs and release-tooling train (round-24 slice 24-B): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the singular-leg RELEASE harvest prose with `--copy-goldens` named and residue phrases gate-banned, corrected coverage-triage arithmetic (14 + 97 + 43 = 154), the UK-spelling gate over `templates/README.md`, aligned publish/Dependabot/upstream-recount tails, and the headline-token localization pin (see CHANGELOG).

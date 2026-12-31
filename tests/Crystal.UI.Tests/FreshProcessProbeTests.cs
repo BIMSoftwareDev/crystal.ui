@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -12,10 +14,13 @@ namespace Crystal.UI.Tests;
 /// <summary>Round-23 F23-PERF-02: spawns the Crystal.UI.FreshProbe scenario executable so
 /// first icons + first theme + first show are timed in a cold process (cold JIT,
 /// embedded-resource and font loads) — the Revit add-in first-window cost every
-/// warm-process budget in StartupPerformanceTests cannot see. Report-only: the fact
-/// asserts the probe ran and produced finite segments; the recorded values ride the
-/// startup-perf artifact into docs/PERF.md, and calibration budgets land once that
-/// distribution is visible (smoke bounds only until then).</summary>
+/// warm-process budget in StartupPerformanceTests cannot see. Three cold spawns per run are reduced to per-segment medians (ranges ride the
+/// summary line, round-24 F24-PERF-02); the fact asserts each spawn produced finite
+/// segments and that the medians sit inside loose smoke budgets calibrated in
+/// round-24 F24-QA-07 once at least three recordings existed (about 8x the recorded
+/// maxima: icons 236.4, theme 554.0, show 564.8, total 1298.8 ms). The recorded
+/// medians ride the startup-perf artifact into docs/PERF.md and stay report-only
+/// transcriptions, not regression budgets.</summary>
 public sealed class FreshProcessProbeTests
 {
     private readonly ITestOutputHelper _output;
@@ -24,6 +29,42 @@ public sealed class FreshProcessProbeTests
 
     [Fact]
     public void Fresh_process_first_window_reported()
+    {
+        // Round-24 F24-PERF-02: three cold spawns, median per segment (range in the
+        // summary line) - a single sample could not separate runner weather from drift.
+        var spawns = new List<double[]>();
+        for (var spawn = 0; spawn < 3; spawn++)
+        {
+            spawns.Add(RunOnce());
+        }
+
+        var medians = new double[4];
+        var ranges = new double[4];
+        for (var segment = 0; segment < 4; segment++)
+        {
+            var values = spawns.Select(s => s[segment]).OrderBy(v => v).ToArray();
+            medians[segment] = values[1];
+            ranges[segment] = values[2] - values[0];
+        }
+
+        var summary = "Fresh process first window (spawned probe, report only): "
+            + $"FRESH-PROCESS icons {Format(medians[0])} ms, theme {Format(medians[1])} ms, show {Format(medians[2])} ms, total {Format(medians[3])} ms "
+            + $"(ranges over 3 cold spawns: icons {Format(ranges[0])} ms, theme {Format(ranges[1])} ms, show {Format(ranges[2])} ms, total {Format(ranges[3])} ms; "
+            + "round-24 F24-PERF-02 median of 3, round-23 F23-PERF-02; warm minima stay the regression budgets)";
+        _output.WriteLine(summary);
+        WriteSummary(summary);
+
+        // Loose smoke budgets (round-24 F24-QA-07): about 8x the recorded maxima, so a
+        // cold regression still trips loudly without flaking on runner weather.
+        Assert.True(medians[0] < 2_000, $"fresh probe median icons = {medians[0]} ms is outside the loose smoke budget");
+        Assert.True(medians[1] < 5_000, $"fresh probe median theme = {medians[1]} ms is outside the loose smoke budget");
+        Assert.True(medians[2] < 5_000, $"fresh probe median show = {medians[2]} ms is outside the loose smoke budget");
+        Assert.True(medians[3] < 10_000, $"fresh probe median total = {medians[3]} ms is outside the loose smoke budget");
+    }
+
+    private static string Format(double value) => value.ToString("F1", CultureInfo.InvariantCulture);
+
+    private double[] RunOnce()
     {
         var exe = Path.Combine(AppContext.BaseDirectory, "Crystal.UI.FreshProbe.exe");
         var dll = Path.Combine(AppContext.BaseDirectory, "Crystal.UI.FreshProbe.dll");
@@ -70,15 +111,15 @@ public sealed class FreshProcessProbeTests
             @"FRESH-PROCESS icons (?<icons>[\d.]+) ms, theme (?<theme>[\d.]+) ms, show (?<show>[\d.]+) ms, total (?<total>[\d.]+) ms");
         Assert.True(match.Success, $"fresh probe output unparseable: {stdout.Trim()}");
 
-        var summary = $"Fresh process first window (spawned probe, report only): {match.Value} (round-23 F23-PERF-02; warm minima stay the regression budgets)";
-        _output.WriteLine(summary);
-        WriteSummary(summary);
-
-        foreach (var name in new[] { "icons", "theme", "show", "total" })
+        var values = new double[4];
+        var names = new[] { "icons", "theme", "show", "total" };
+        for (var i = 0; i < names.Length; i++)
         {
-            var value = double.Parse(match.Groups[name].Value, CultureInfo.InvariantCulture);
-            Assert.True(value >= 0 && value < 120_000, $"fresh probe segment {name} = {value} ms is outside the smoke bounds");
+            values[i] = double.Parse(match.Groups[names[i]].Value, CultureInfo.InvariantCulture);
+            Assert.True(values[i] >= 0 && values[i] < 120_000, $"fresh probe segment {names[i]} = {values[i]} ms is outside the smoke bounds");
         }
+
+        return values;
     }
 
     /// <summary>Same startup-perf file contract as StartupPerformanceTests.WriteSummary,

@@ -80,7 +80,11 @@ public class StartupPerformanceTests
     /// library-cost half of the theme-switch measurement. The pumped total stays 150 ms.
     /// Recalibrated 80 -> 100 ms in round-23 F23-QA-01 from the observed 81-85 ms firing
     /// minima (four documented occurrences), with timed reps raised 3 -> 5; every timed rep
-    /// is transcribed into docs/PERF.md since round-23 F23-PERF-01 so the tail stays visible.</summary>
+    /// is transcribed into docs/PERF.md since round-23 F23-PERF-01 so the tail stays visible.
+    /// Watch trigger (round-24 F24-QA-06/F24-PERF-01): if a recorded SetTheme-only minimum
+    /// exceeds 90 ms in two consecutive recordings, re-open the reps-versus-budget
+    /// calibration; the recorder warns earlier on tail pressure. Budgets are not
+    /// raised for slow pools alone.</summary>
     private const long ThemeSwitchSetThemeBudgetMs = 100;
 
     /// <summary>Allocation budgets in MB (round-14 F14-PERF-04): GC.GetTotalAllocatedBytes delta
@@ -703,10 +707,17 @@ public class StartupPerformanceTests
             }
         });
 
+        // Round-24 F24-PERF-04: the transcribed rep counts are asserted on the lists
+        // themselves, not carried by prose labels alone.
+        Assert.Equal(5, setRepsToDark.Count);
+        Assert.Equal(5, setRepsToLight.Count);
+        Assert.Equal(5, pumpedRepsToDark.Count);
+        Assert.Equal(5, pumpedRepsToLight.Count);
+
         var switchAllocBudgetMb = ThemeSwitchAllocBudgetMb;
         var setRepsText = $"SetTheme reps Light->Dark [{string.Join(", ", setRepsToDark.ConvertAll(v => v.ToString("F1")))}] ms, Dark->Light [{string.Join(", ", setRepsToLight.ConvertAll(v => v.ToString("F1")))}] ms";
         var pumpedRepsText = $"pumped reps Light->Dark [{string.Join(", ", pumpedRepsToDark.ConvertAll(v => v.ToString("F1")))}] ms, Dark->Light [{string.Join(", ", pumpedRepsToLight.ConvertAll(v => v.ToString("F1")))}] ms";
-        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchAllocBudgetMb, switchAllocSpreadMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchAllocBudgetMb, switchAllocLightSpreadMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms; first-ever switch over the populated window {coldFirstSwitchMs:F1} ms (report only, round-20 F20-PERF-07)); {setRepsText}; {pumpedRepsText}; large-shape switch (SetTheme-only, min of 3, report only): {largeSwitchMs:F1} ms";
+        var switchLine = $"Theme switch (populated window, dispatcher-drained): Light->Dark {bestToDark:F1} ms, Dark->Light {bestToLight:F1} ms (budget {ThemeSwitchBudgetMs} ms each; SetTheme-only {bestSetToDark:F1}/{bestSetToLight:F1} ms, sub-budget {ThemeSwitchSetThemeBudgetMs} ms; {AllocOrRetainedText(switchAllocMb, switchAllocBudgetMb, switchAllocSpreadMb)}, reversed {AllocOrRetainedText(switchAllocLightMb, switchAllocBudgetMb, switchAllocLightSpreadMb)}; pumped max-of-reps Light->Dark {worstToDark:F1} ms, Dark->Light {worstToLight:F1} ms; first-ever switch over the populated window {coldFirstSwitchMs:F2} ms (report only, round-20 F20-PERF-07)); {setRepsText}; {pumpedRepsText}; large-shape switch (SetTheme-only, min of 3, report only): {largeSwitchMs:F1} ms";
         _output.WriteLine(switchLine);
         WriteSummary("theme-switch", switchLine);
 
@@ -827,7 +838,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var cascadeLine = $"TreeView checkbox cascade: best {bestMs:F1} ms (budget {TreeViewCascadeBudgetMs} ms)";
+        var cascadeLine = $"TreeView checkbox cascade: best {bestMs:F2} ms (budget {TreeViewCascadeBudgetMs} ms)";
         _output.WriteLine(cascadeLine);
         WriteSummary("treeview-cascade", cascadeLine);
 
@@ -1056,7 +1067,7 @@ public class StartupPerformanceTests
             warmCount = warmHits.Count;
         }
 
-        var line = $"PackIcon search first call (cold index): {hits.Count} hits in {sw.Elapsed.TotalMilliseconds:F1} ms (budget {IconSearchFirstCallBudgetMs} ms); warm search (report only): {warmCount} hits in {warmBest:F1} ms (min of 3, round-21 F21-PERF-07)";
+        var line = $"PackIcon search first call (cold index): {hits.Count} hits in {sw.Elapsed.TotalMilliseconds:F1} ms (budget {IconSearchFirstCallBudgetMs} ms); warm search (report only): {warmCount} hits in {warmBest:F2} ms (min of 3, round-21 F21-PERF-07)";
         _output.WriteLine(line);
         WriteSummary("icon-search", line);
 

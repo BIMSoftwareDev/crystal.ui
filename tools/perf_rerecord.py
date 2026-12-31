@@ -97,7 +97,10 @@ def collect(artifacts):
         def _reps(label):
             _m = re.search(label + r' Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms', sw)
             assert _m, label
-            return [[float(v) for v in g.split(', ')] for g in _m.groups()]
+            _r = [[float(v) for v in g.split(', ')] for g in _m.groups()]
+            # Round-24 F24-PERF-04: rep counts are asserted here, not carried by labels.
+            assert all(len(_d) == 5 for _d in _r), (label, _r)
+            return _r
         d['set_reps'] = _reps(r'SetTheme reps')
         d['pumped_reps'] = _reps(r'pumped reps')
         d['large_switch'] = float(grab(sw, r'large-shape switch \(SetTheme-only, min of 3, report only\): ([\d.]+) ms')[0])
@@ -113,6 +116,8 @@ def collect(artifacts):
         d['cascade'] = float(grab(scenario_text(artifacts, leg, 'cascade'), r'best ([\d.]+) ms')[0])
         d['fresh'] = [float(x) for x in grab(
             scenario_text(artifacts, leg, 'fresh'), r'icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms')]
+        d['fresh_ranges'] = [float(x) for x in grab(
+            scenario_text(artifacts, leg, 'fresh'), r'ranges over 3 cold spawns: icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms')]
         _spreads = [float(x) for _t in (icons_text, th, ct, sw) for x in re.findall(r'spread ([\d.]+) MB', _t)]
         d['spread_max'] = max(_spreads) if _spreads else None
         data[leg] = d
@@ -146,7 +151,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
            f"cache-hit Light builds {f1(data['net10']['cache_hit'])} ms (report only); "
            f"first window in a fresh process (report only): icons {f1ms(data['net10']['fresh'][0])} ms, "
            f"theme {f1ms(data['net10']['fresh'][1])} ms, show {f1ms(data['net10']['fresh'][2])} ms, "
-           f"total {f1ms(data['net10']['fresh'][3])} ms (round-23 F23-PERF-02)")
+           f"total {f1ms(data['net10']['fresh'][3])} ms (3-spawn ranges: icons {f1ms(data['net10']['fresh_ranges'][0])} ms, theme {f1ms(data['net10']['fresh_ranges'][1])} ms, show {f1ms(data['net10']['fresh_ranges'][2])} ms, total {f1ms(data['net10']['fresh_ranges'][3])} ms, round-24 F24-QA-07/F24-PERF-02 medians of 3 cold spawns, round-23 F23-PERF-02)")
     t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
                    r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
                    r'against the same per-variant budget'
@@ -176,7 +181,7 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget):
                  f"Dark->Light [{', '.join(f1ms(v) for v in _sr[1])}] ms; "
                  f"pumped reps recorded at {label} ({date_str}): "
                  f"Light->Dark [{', '.join(f1ms(v) for v in _pr[0])}] ms, "
-                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01)")
+                 f"Dark->Light [{', '.join(f1ms(v) for v in _pr[1])}] ms (round-23 F23-PERF-01; watch round-24 F24-PERF-01: the recorder warns when 2+ of 5 reps in a direction exceed the sub-budget or a pumped minimum exceeds 135 ms, and two consecutive recordings with either warning open a budget review)")
     # Wholesale segment replace anchored on the sanctioned-response tail, so segment
     # extensions (reps transcription, scope labels) cannot strand a stale suffix.
     pat = (r'recorded beside the minima in the summary'
@@ -288,7 +293,19 @@ def main():
         _offenders.append('theme-hc')
     if any(_v >= 2 * budget_const(tests_src, 'ThemeSwitchBudgetMs') for _v in data['net10']['switch_worst']):
         _offenders.append('switch_worst')
+    # Round-24 F24-PERF-02 sanity backstop (orders of magnitude above the recorded
+    # distribution; the probe fact carries the tighter loose smoke budgets).
+    if max(data['net10']['fresh'][:3]) >= 30_000 or data['net10']['fresh'][3] >= 60_000:
+        _offenders.append('fresh_sanity')
     assert not _offenders, f'over-budget values in run artifacts (round-21 F21-PERF-04): {_offenders}'
+    # Round-24 F24-PERF-01 watch (warning, not an offender): tail pressure the
+    # minima-based budgets cannot see. Two consecutive recordings with either
+    # warning open a budget-review slice; budgets are never raised for slow pools.
+    _set_over = [sum(1 for _v in _dir if _v >= _set_budget) for _dir in data['net10']['set_reps']]
+    if any(_c >= 2 for _c in _set_over):
+        print(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
+    if max(data['net10']['switch']) > 135:
+        print(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds 135 ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     print('headrooms:', H)
 

@@ -428,7 +428,7 @@ class HelperTests(unittest.TestCase):
             return {'net10': {'theme': [10.0, 9.0, 8.0], 'hc_first': 5.0, 'cache_hit': 6.0,
                              'switch_worst': [7.0, 8.0], 'cold_switch': 1.0, 'settheme': [2.0, 3.0],
                              'cards144': 4.0, 'large_switch': 11.0, 'large_show': 12.0,
-                             'set_reps': [[2.0, 3.0], [4.0, 5.0]], 'pumped_reps': [[6.0, 7.0], [8.0, 9.0]], 'fresh': [1.0, 2.0, 3.0, 6.0],
+                             'set_reps': [[2.0, 3.0], [4.0, 5.0]], 'pumped_reps': [[6.0, 7.0], [8.0, 9.0]], 'fresh': [1.0, 2.0, 3.0, 6.0], 'fresh_ranges': [0.1, 0.2, 0.3, 0.4],
                              'spread_max': spread, 'warm_search': [99.0, warm_ms]}}
         _t1, _, _ = _mod.apply_segments(_text, _fake(0.5, 1.5), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)
         _t2, _, _ = _mod.apply_segments(_t1, _fake(9.9, 9.9), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)

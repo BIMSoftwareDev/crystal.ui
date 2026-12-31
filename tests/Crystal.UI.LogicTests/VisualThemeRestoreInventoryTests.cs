@@ -14,7 +14,11 @@ namespace Crystal.UI.LogicTests;
 /// a finally block of the comment/string-stripped text. The definition site
 /// (VisualTestHost.UseTheme) and the scene builder (DemoViewScene.Build, whose callers
 /// restore) are the two pinned exclusions; they must stay present so a rename cannot
-/// silently drop a file out of the inventory.</summary>
+/// silently drop a file out of the inventory. Round-24 F24-QA-05 scope: visual golden
+/// surfaces (Visual/ plus VisualRegressionTests.cs) plus the one pinned non-visual
+/// themed file, StartupPerformanceTests.cs; other non-visual theme-setting tests stay
+/// deliberately out of scope (no golden-pollution risk). Round-24 F24-QA-04: the
+/// RunVisual adoption inventory below shares the visual enumeration.</summary>
 public sealed class VisualThemeRestoreInventoryTests
 {
     private static readonly string[] ExcludedFiles = ["DemoViewScene.cs", "VisualTestHost.cs"];
@@ -24,7 +28,11 @@ public sealed class VisualThemeRestoreInventoryTests
     {
         var root = RepoRoot();
         var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs")
-            .Concat(new[] { Path.Combine(root, "tests", "Crystal.UI.Tests", "VisualRegressionTests.cs") })
+            .Concat(new[]
+            {
+                Path.Combine(root, "tests", "Crystal.UI.Tests", "VisualRegressionTests.cs"),
+                Path.Combine(root, "tests", "Crystal.UI.Tests", "StartupPerformanceTests.cs"),
+            })
             .Where(File.Exists)
             .ToArray();
 
@@ -53,6 +61,44 @@ public sealed class VisualThemeRestoreInventoryTests
         {
             Assert.Contains(files, f => string.Equals(Path.GetFileName(f), excluded, StringComparison.Ordinal));
         }
+
+        // Round-24 F24-QA-05: the pinned non-visual themed file must stay enumerated.
+        Assert.Contains(files, f => string.Equals(Path.GetFileName(f), "StartupPerformanceTests.cs", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RunVisual_adopted_at_every_visual_choke_point()
+    {
+        // Detector self-checks (round-24 F24-QA-04): bare Run( counts, RunVisual and
+        // RunWithTimeout do not, and neither counts inside strings or comments.
+        Assert.True(ContainsBareStaRun("StaRunner.Run(() => { });"));
+        Assert.False(ContainsBareStaRun("StaRunner.RunVisual(() => { });"));
+        Assert.False(ContainsBareStaRun("StaRunner.RunWithTimeout(() => { }, TimeSpan.FromSeconds(30));"));
+        Assert.False(ContainsBareStaRun("var s = \"StaRunner.Run(\";"));
+        Assert.False(ContainsBareStaRun("// StaRunner.Run(\nvar x = 1;"));
+
+        var root = RepoRoot();
+        var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs")
+            .Concat(new[] { Path.Combine(root, "tests", "Crystal.UI.Tests", "VisualRegressionTests.cs") })
+            .Where(File.Exists)
+            .ToArray();
+        Assert.True(files.Length >= 10,
+            $"RunVisual scan enumerated only {files.Length} visual files - an emptied or moved tree must fail loud, not pass vacuously (round-24 F24-QA-04)");
+
+        var offenders = new List<string>();
+        var runVisualCount = 0;
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            if (ContainsBareStaRun(text))
+                offenders.Add(Path.GetFileName(file));
+            runVisualCount += CountOccurrences(StripCommentsAndStrings(text), "StaRunner.RunVisual");
+        }
+
+        Assert.True(runVisualCount >= 15,
+            $"RunVisual scan found only {runVisualCount} call sites - the adoption floor must fail loud, not pass vacuously (round-24 F24-QA-04)");
+        Assert.True(offenders.Count == 0,
+            "Visual files use unbounded StaRunner.Run( instead of RunVisual at a visual choke point: " + string.Join(", ", offenders));
     }
 
     [Fact]
@@ -116,6 +162,44 @@ public sealed class VisualThemeRestoreInventoryTests
         }
 
         return false;
+    }
+
+    /// <summary>True when the comment/string-stripped text calls StaRunner.Run( directly
+    /// (not RunVisual/RunWithTimeout). Visual golden facts must use RunVisual so a hang
+    /// fails loud with a named timeout instead of stalling the leg (round-24 F24-QA-04).</summary>
+    internal static bool ContainsBareStaRun(string source)
+    {
+        var text = StripCommentsAndStrings(source);
+        var index = 0;
+        while (index < text.Length)
+        {
+            var at = text.IndexOf("StaRunner.Run", index, StringComparison.Ordinal);
+            if (at < 0)
+                return false;
+
+            var probe = at + "StaRunner.Run".Length;
+            while (probe < text.Length && (text[probe] == ' ' || text[probe] == '\t'))
+                probe++;
+            if (probe < text.Length && text[probe] == '(')
+                return true;
+
+            index = at + "StaRunner.Run".Length;
+        }
+
+        return false;
+    }
+
+    private static int CountOccurrences(string text, string needle)
+    {
+        var count = 0;
+        var index = 0;
+        while ((index = text.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += needle.Length;
+        }
+
+        return count;
     }
 
     // Removes C# comments and string/char literals (replaced by a space, newlines inside

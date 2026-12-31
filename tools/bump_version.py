@@ -1605,13 +1605,14 @@ def _perf_problems() -> list:
     # allocation budgets must be quoted in PERF.md so constants and doc cannot drift apart.
     _sub_budget = _budget_const("ThemeSwitchSetThemeBudgetMs")
     _sub_budget_anchored = _sub_budget is not None and any(
-        "SetTheme-only" in _line and f"{_sub_budget} ms" in _line for _line in perf.splitlines())
+        f"SetTheme-only minima vs the {_sub_budget} ms sub-budget" in _line for _line in perf.splitlines())
     if _sub_budget is None or not _sub_budget_anchored:
-        problems.append(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the SetTheme-only {_sub_budget} ms sub-budget on a SetTheme-only line - keep the table and the test constants in sync")
+        problems.append(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the segment phrase 'SetTheme-only minima vs the {_sub_budget} ms sub-budget' - keep the table and the test constants in sync")
     for _alloc_label, _alloc_const, _alloc_marker in [
         ("icons", "IconAllocBudgetMb", "Icons parse"),
         ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
         ("theme dark", "ThemeAllocBudgetMb", "Theme build Dark (cache cleared)"),
+        ("theme highcontrast", "ThemeAllocBudgetMb", "Theme build HighContrast (cache cleared)"),
         ("cards", "CardsAllocBudgetMb", "50 Cards create+resize"),
         ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:

@@ -729,11 +729,17 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
         _decided = datetime.date.fromisoformat(_m.group(1))
     except ValueError:
         return False
-    if _decided > today:
+    # Round-24 F24-PM-01: the decision cannot predate the 2026-12-29 resumption
+    # instruction, the outcome enum matches the docs (publish|github-only; a
+    # 'published' claim belongs to a probed published stamp, not this line), and
+    # trigger-review boilerplate never counts as decision content.
+    if _decided > today or _decided < datetime.date(2026, 12, 29):
         return False
     _rest = _m.group(2).strip().lower()
-    _om = re.match(r"(github-only|published|publish|pause)\b", _rest)
+    _om = re.match(r"(github-only|publish|pause)\b", _rest)
     if not _om or _om.group(1) == "pause":
+        return False
+    if any(_stem in _rest for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
         return False
     return len(_rest) > len(_om.group(1)) + 10
 
@@ -747,7 +753,9 @@ def _patch_justification_ok(section: str) -> bool:
     _low = section.lower()
     _trig = ("rejects at set time", "rejected at set time", "rejection at set time",
              "no longer throws", "now throws", "starts throwing", "stops throwing",
-             "throw", "reject", "set time")
+             "throw", "reject", "set time",
+             # Round-24 F24-PM-05: synonym paraphrases (raises/refused/validates) gate too.
+             "rais", "refus", "validat")
     if not any(_t in _low for _t in _trig):
         return True
     return "documented" in _low

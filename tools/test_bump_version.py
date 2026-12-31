@@ -540,6 +540,10 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._pause_decision_ok(_pause, "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2027-01-15"), "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok(_good, "2.4.0", _today))
+        # Round-24 F24-PM-01 negatives: published outcome word, boilerplate reason, stale date.
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only", "published somewhere over the rainbow"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -550,6 +554,11 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._patch_justification_ok('- The setter no longer throws and now uses the documented fallback.'))
         self.assertFalse(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing.'))
         self.assertTrue(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing, restoring the documented behavior.'))
+        # Round-24 F24-PM-05: synonym paraphrases gate the same way.
+        self.assertFalse(bv._patch_justification_ok('- Raises ArgumentException when a size is set below zero.'))
+        self.assertFalse(bv._patch_justification_ok('- Invalid values are refused at assignment time.'))
+        self.assertFalse(bv._patch_justification_ok('- The setter validates and fails fast on negative input.'))
+        self.assertTrue(bv._patch_justification_ok('- The setter validates and fails fast, restoring the documented behavior.'))
 
     def test_current_record_helpers(self):
         # Round-22 F22-PM-04: current-train summary format + analyzer record presence.

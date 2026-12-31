@@ -535,7 +535,7 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_required(24, _today))
         self.assertTrue(bv._trigger_required(25, _today))
         self.assertTrue(bv._trigger_required(3, bv.datetime.date(2027, 6, 28)))
-        _line = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
+        _line = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded on the count evidence for this train until 1.43.0\n"
         self.assertTrue(bv._trigger_review_ok(_line, "1.42.0", _today))
         self.assertFalse(bv._trigger_review_ok("", "1.42.0", _today))
         _future = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2027-01-01: future-dated until 1.43.0\n"
@@ -544,10 +544,15 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_review_ok(_lapsed, "1.42.0", _today))
         _wrong = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: wrong horizon until 1.44.0\n"
         self.assertFalse(bv._trigger_review_ok(_wrong, "1.42.0", _today))
-        _unlabelled = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.43.0\n"
+        _unlabelled = "- **Trigger review** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded on the count evidence for this train until 1.43.0\n"
         self.assertFalse(bv._trigger_review_ok(_unlabelled, "1.42.0", _today))
-        _other = "- **Trigger review for 1.41.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded until 1.42.0\n"
+        _other = "- **Trigger review for 1.41.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded on the count evidence for this train until 1.42.0\n"
         self.assertFalse(bv._trigger_review_ok(_other, "1.42.0", _today))
+        # Round-26 F26-PM-02: a 1-char reason and postponement boilerplate never satisfy.
+        _short = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: x until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_short, "1.42.0", _today))
+        _boiler = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: the gate is re-reviewed before the next MINOR and the mandate simply rolls forward until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_boiler, "1.42.0", _today))
 
     def test_pause_decision_helper(self):
         # Round-23 F23-PM-01: from 2.3.0 a re-forgiven MINOR needs a dated per-train
@@ -569,6 +574,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today))
         # Round-25 F25-PM-02: freshness horizon - a decision older than 366 days is stale.
         self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31)))
+        # Round-26 F26-PM-02: filler after the outcome (+11 chars) is not a reason.
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only xxxxxxxxxxx"), "2.3.0", _today))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -587,6 +594,8 @@ class HelperTests(unittest.TestCase):
         # Round-25 F25-PM-03: "documented" must sit in the same bullet as the trigger.
         self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time.\n- The documented behavior is restored.'))
         self.assertTrue(bv._patch_justification_ok('- Radius now rejects at set time, restoring the documented behavior.\n- Unrelated bullet.'))
+        # Round-26 F26-PM-03: an unrelated "documented" noun in the trigger bullet is not a citation.
+        self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time; the documented UI style guide says blue.'))
         self.assertTrue(bv._patch_justification_ok('- Fixed a crash.\n- Documented in the migration guide.'))
 
     def test_current_record_helpers(self):
@@ -596,6 +605,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._current_summary_ok(bytes([0xEF, 0xBB, 0xBF]) + b'Plain paragraph summary text here.\n'))
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.'))
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.'))
+        # Round-26 F26-PM-03: the record must name its flat-container source on the line.
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked, stays 18.13.4.'))
         self.assertFalse(bv._analyzer_record_ok('- Fixed a crash in the loader.'))
         # Round-25 F25-CON-04: a stated version must equal the props pin.
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 0.0.1.', '18.13.4'))
@@ -788,12 +799,24 @@ class HelperTests(unittest.TestCase):
         self.assertIn("observing run id", _ev[0])
         self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 after observing run 12345678901.\n"))
         self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.2.1", "- No citation needed on a PATCH train.\n"))
+        # Round-26 F26-PM-01: off-canonical horizons (2.5.0, and a PATCH until 2.3.1)
+        # need the same citation at the .0 train; the canonical blind roll stays caught.
+        _far = "flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        _ev2 = bv._flaky_expiry_problems(_far, "2.3.0", "- Flaky rows renewed to 2.5.0 deliberately.\n")
+        self.assertEqual(1, len(_ev2))
+        self.assertIn("observing run id", _ev2[0])
+        self.assertEqual([], bv._flaky_expiry_problems(_far, "2.3.0", "- Flaky rows renewed to 2.5.0 after observing run 12345678901.\n"))
+        _patch_until = "flaky\t2.3.1\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        self.assertEqual(1, len(bv._flaky_expiry_problems(_patch_until, "2.3.0", "- Flaky rows renewed to 2.3.1 deliberately.\n")))
 
     def test_support_window_gate(self):
         # Round-25 F25-PM-04: dormant inside the window, stale promises fail after 2027-03-29.
         self.assertEqual([], bv._support_window_problems(bv.datetime.date(2026, 12, 31)))
         _late = bv._support_window_problems(bv.datetime.date(2027, 4, 1))
         self.assertTrue(_late and all("2027-03-29" in _p for _p in _late))
+        # Round-26 F26-DOCS-04: ROADMAP, the removals doc and the MIGRATION
+        # support-end bullet are living promises too (6 stale sites in all).
+        self.assertEqual(6, len(_late))
 
 
 class ThemeValueAndErrataTests(unittest.TestCase):
@@ -895,7 +918,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -917,7 +940,7 @@ class CheckEndToEndTests(unittest.TestCase):
         at = text.index(anchor)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + waiver + text[line_end:]
-        trigger = '- **Trigger review for 2.3.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.4.0.\n'
+        trigger = '- **Trigger review for 2.3.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.4.0.\n'
         at = text.index(waiver)
         line_end = text.index('\n', at) + 1
         text = text[:line_end] + trigger + text[line_end:]

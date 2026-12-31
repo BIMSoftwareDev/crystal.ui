@@ -108,10 +108,10 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None)
                 f"(HEAD {head_version}): renew the until-version deliberately or remove the row "
                 f"(round-22 F22-QA-01)")
     if changelog_section is not None and len(head) == 3 and head[2] == 0:
-        # Round-25 F25-PM-01: rows renewed at THIS train (until == the next MINOR)
-        # must carry their observing run id evidence in the train CHANGELOG
-        # section - one citation line per renewed cohort (until-version).
-        _next_minor = (head[0], head[1] + 1, 0)
+        # Round-25 F25-PM-01, widened round-26 F26-PM-01: at a .0 train every
+        # future flaky cohort (until > head, not only the next MINOR) must carry
+        # its observing run id evidence in the train CHANGELOG section - one
+        # citation line per renewed cohort (until-version).
         _renewed_to = set()
         for _line in allowlist_text.splitlines():
             if not _line.startswith("flaky\t"):
@@ -119,7 +119,7 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None)
             _parts = _line.split("\t")
             if len(_parts) != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", _parts[1] or ""):
                 continue
-            if tuple(int(_part) for _part in _parts[1].split(".")) == _next_minor:
+            if tuple(int(_part) for _part in _parts[1].split(".")) > head:
                 _renewed_to.add(_parts[1])
         for _until_str in sorted(_renewed_to):
             _cited = any(_until_str in _l and re.search(r"\brun\s+`?\d{5,}`?", _l)
@@ -127,7 +127,7 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None)
             if not _cited:
                 problems.append(
                     f"coverage-allowlist flaky rows renewed to {_until_str} at the {head_version} train "
-                    f"carry no observing run id citation in the CHANGELOG section (round-25 F25-PM-01): "
+                    f"carry no observing run id citation in the CHANGELOG section (round-25 F25-PM-01, round-26 F26-PM-01): "
                     f"record 'run <id>' with the {_until_str} renewal evidence, or remove the rows")
     return problems
 
@@ -141,12 +141,23 @@ def _support_window_problems(today) -> list:
     if today <= datetime.date(2027, 3, 29):
         return []
     problems = []
-    for _rel in ("docs/SEMVER.md", ".github/SUPPORT.md", "SECURITY.md"):
+    for _rel in ("docs/SEMVER.md", ".github/SUPPORT.md", "SECURITY.md", "docs/ROADMAP.md", "docs/2.0-REMOVALS.md"):
         _path = ROOT / _rel
         if _path.exists() and "2027-03-29" in _path.read_text(encoding="utf-8-sig"):
             problems.append(
                 f"{_rel} still promises final-1.x security fixes until 2027-03-29 after the "
                 f"support window expired (round-25 F25-PM-04): update the support dates deliberately")
+    # Round-26 F26-DOCS-04: the MIGRATION support-end bullet is a current-tense
+    # promise too, but a whole-file scan would flag the historical per-version
+    # bullets, so only that bullet's line is checked.
+    _mig = ROOT / "docs" / "MIGRATION.md"
+    if _mig.exists():
+        for _line in _mig.read_text(encoding="utf-8-sig").splitlines():
+            if "Support end date for 1.x" in _line and "2027-03-29" in _line:
+                problems.append(
+                    "docs/MIGRATION.md support-end bullet still promises final-1.x security fixes until 2027-03-29 after the "
+                    "support window expired (round-26 F26-DOCS-04): update the support dates deliberately")
+                break
     return problems
 
 
@@ -747,6 +758,11 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     _exp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _m.group(2))
     if not _exp:
         return False
+    # Round-26 F26-PM-02: the reason needs substance (40+ chars) and must not be
+    # the postponement boilerplate the RELEASE paragraph disowns.
+    _reason = _m.group(2)[:_exp.start()].strip().lower()
+    if len(_reason) < 40 or any(_stem in _reason for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
+        return False
     if re.fullmatch(r"\d+\.\d+\.0", _exp.group(1)):
         _parts = [int(x) for x in cur_name.split(".")]
         return _exp.group(1) == f"{_parts[0]}.{_parts[1] + 1}.0"
@@ -787,7 +803,8 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
         return False
     if any(_stem in _rest for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
         return False
-    return len(_rest) > len(_om.group(1)) + 10
+    # Round-26 F26-PM-02: the reason floor rises from filler (+10) to substance (+40).
+    return len(_rest) > len(_om.group(1)) + 40
 
 
 def _patch_justification_ok(section: str) -> bool:
@@ -806,6 +823,8 @@ def _patch_justification_ok(section: str) -> bool:
         return True
     # Round-25 F25-PM-03: the citation must sit in the same bullet as the trigger
     # wording; an unrelated "documented" elsewhere in the section no longer counts.
+    # Round-26 F26-PM-03: the citation must be restorative in form (restoring the
+    # documented behavior/contract/fallback/default), not any "documented".
     _bullets = [""]
     for _line in section.splitlines():
         if _line.startswith("- "):
@@ -814,7 +833,7 @@ def _patch_justification_ok(section: str) -> bool:
             _bullets[-1] += "\n" + _line
     for _bullet in _bullets:
         _bl = _bullet.lower()
-        if any(_t in _bl for _t in _trig) and "documented" not in _bl:
+        if any(_t in _bl for _t in _trig) and not re.search(r"restor\w*\s+the\s+documented|documented\s+(behavior|behaviour|contract|fallback|default)", _bl):
             return False
     return True
 
@@ -824,6 +843,11 @@ def _analyzer_record_ok(section: str, pin: str = "") -> bool:
     record the pin check outcome. Shipped 2.0.1-2.0.3 sections used the
     "verified" wording; both record forms satisfy the gate."""
     if re.search(r"Analyzer pin (checked|verified)", section) is None:
+        return False
+    # Round-26 F26-PM-03: the record must name its source (flat-container /
+    # nuget.org) on the analyzer line itself, not somewhere in the section.
+    _record_lines = [_l for _l in section.splitlines() if "Analyzer pin" in _l]
+    if not any("flat-container" in _l or "nuget.org" in _l for _l in _record_lines):
         return False
     # Round-25 F25-CON-04: a stated version must equal the props pin.
     _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", section)
@@ -1430,7 +1454,11 @@ def _stamp_problems(distinct: list) -> list:
                 except ValueError:
                     _granted = None
                 _wexp = re.search(r"\buntil (\d+\.\d+\.0|\d{4}-\d{2}-\d{2})\b", _waiver.group(2))
-                if _granted is not None and _granted <= _dt.date.today() and _wexp:
+                # Round-26 F26-PM-02: waiver reasons carry the same substance floor
+                # and postponement-stem ban as trigger reviews.
+                _wreason = _waiver.group(2)[:_wexp.start()].strip().lower() if _wexp else ""
+                _wreason_ok = len(_wreason) >= 40 and not any(_stem in _wreason for _stem in ("re-reviewed before the next minor", "gate is re-reviewed"))
+                if _granted is not None and _granted <= _dt.date.today() and _wexp and _wreason_ok:
                     if re.fullmatch(r"\d+\.\d+\.0", _wexp.group(1)):
                         _waiver_ok = _wexp.group(1) == f"{_cur[0]}.{_cur[1] + 1}.0"
                     else:
@@ -1447,7 +1475,7 @@ def _stamp_problems(distinct: list) -> list:
         if ((_cur[0], _cur[1]) >= (2, 3)
                 and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
                 and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
-            problems.append(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
+            problems.append(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01; a decision older than 366 days is stale and needs a fresh dated line, round-26 F26-PM-02): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
     return problems
 
 

@@ -409,14 +409,19 @@ public class DpMetadataOptionsInventoryTests
     [Fact]
     public void ValidateValueCallback_sites_match_the_pinned_inventory()
     {
-        // Round-21 F21-CON-05: ValidateValueCallback registration arguments are
-        // absent from the handed-out metadata (like the options above) and the
-        // snapshot pins only changed/coerce callbacks, so the current zero
-        // stays a conscious inventory: the first validate callback must grow
-        // this pin deliberately instead of shipping rejection behavior that
-        // no snapshot line can see.
+        // Round-21 F21-CON-05 pinned the zero; round-24 F24-CMP-04 makes the inventory
+        // match reality instead: validate callbacks are registered as IsValid* method
+        // groups (never the literal ValidateValueCallback token) and the snapshot prints
+        // no validate segment, so this pinned site list is the only guard that keeps a
+        // removed or retargeted validator from shipping invisibly. The snapshot segment
+        // route was deliberately not taken: a validate= segment would reclassify every
+        // site as a snapshot addition and force a harvest (and a MINOR train) per validator.
+        // The scan walks each Register/RegisterAttached/RegisterReadOnly call to its
+        // balanced closing paren (lambdas inside metadata must not truncate the block);
+        // registrations named by a constant fall back to the enclosing DP field name.
         var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
         var found = new List<string>();
+        var literalFound = new List<string>();
         foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -428,10 +433,144 @@ public class DpMetadataOptionsInventoryTests
             var text = StripComments(File.ReadAllText(file));
             foreach (Match match in Regex.Matches(text, @"ValidateValueCallback"))
             {
-                found.Add(Path.GetFileName(file) + ": " + match.Index);
+                literalFound.Add(Path.GetFileName(file) + ": " + match.Index);
+            }
+
+            foreach (Match match in Regex.Matches(text, @"Register(?:Attached|ReadOnly)?\s*\("))
+            {
+                var depth = 0;
+                var end = -1;
+                for (var i = match.Index; i < text.Length; i++)
+                {
+                    if (text[i] == '(')
+                    {
+                        depth++;
+                    }
+                    else if (text[i] == ')' && --depth == 0)
+                    {
+                        end = i;
+                        break;
+                    }
+                }
+
+                if (end < 0)
+                {
+                    continue;
+                }
+
+                var block = text.Substring(match.Index, end - match.Index).TrimEnd();
+                var nameMatch = Regex.Match(block, @"\(\s*""([^""]+)""");
+                string? propertyName = nameMatch.Success ? nameMatch.Groups[1].Value : null;
+                if (propertyName is null)
+                {
+                    var windowStart = Math.Max(0, match.Index - 400);
+                    var fieldMatches = Regex.Matches(text.Substring(windowStart, match.Index - windowStart), @"DependencyProperty\s+([A-Za-z0-9_]+)\s*=");
+                    if (fieldMatches.Count > 0)
+                    {
+                        var field = fieldMatches[fieldMatches.Count - 1].Groups[1].Value;
+                        propertyName = field.EndsWith("Property", StringComparison.Ordinal)
+                            ? field.Substring(0, field.Length - "Property".Length)
+                            : field;
+                    }
+                }
+
+                var validator = Regex.Match(block, @",\s*(?:[A-Za-z0-9_]+\.)?(IsValid[A-Za-z0-9]+)$");
+                if (propertyName is not null && validator.Success)
+                {
+                    found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + validator.Groups[1].Value);
+                }
             }
         }
 
-        Assert.Empty(found);
+        found.Sort(StringComparer.Ordinal);
+        var expected = new[]
+        {
+            "Actionbar.Properties.cs:SelectionCount=IsValidSelectionCount",
+            "Actionbar.Properties.cs:UniformCornerRadius=IsValidCornerRadius",
+            "Badge.Properties.cs:MaxValue=IsValidMaxValue",
+            "BadgeAssist.cs:MaxValue=IsValidMaxValue",
+            "Badged.cs:MaxValue=IsValidMaxValue",
+            "Banner.cs:IconSize=IsValidLengthOrAuto",
+            "ButtonAssist.cs:LeadingIconSize=IsValidLengthOrAuto",
+            "ButtonAssist.cs:TrailingIconSize=IsValidLengthOrAuto",
+            "ButtonAssist.cs:UniformCornerRadius=IsValidUniformCornerRadius",
+            "Card.cs:UniformCornerRadius=IsValidCornerRadius",
+            "CheckBoxAssist.Properties.cs:IndicatorHeight=IsValidLengthOrAuto",
+            "CheckBoxAssist.Properties.cs:IndicatorWidth=IsValidLengthOrAuto",
+            "CheckBoxAssist.Properties.cs:ThumbSize=IsValidNonNegativeDouble",
+            "ComboBoxAssist.Addons.cs:ChevronIconSize=IsValidLengthOrAuto",
+            "ComboBoxAssist.Addons.cs:IconSize=IsValidLengthOrAuto",
+            "ComboBoxAssist.Addons.cs:LeadingIconSize=IsValidLengthOrAuto",
+            "ComboBoxAssist.Chrome.cs:FieldMinHeight=IsValidNonNegativeDouble",
+            "ComboBoxAssist.States.cs:MaxDropDownWidth=IsValidLengthOrUnbounded",
+            "CrystalDialogBase.Properties.cs:UniformCornerRadius=IsValidNonNegativeDouble",
+            "CrystalWindow.Properties.cs:BottomMargin=IsValidLengthOrAuto",
+            "CrystalWindow.Properties.cs:HeaderHeight=IsValidNonNegativeDouble",
+            "CrystalWindow.Properties.cs:LeftMargin=IsValidLengthOrAuto",
+            "CrystalWindow.Properties.cs:RightMargin=IsValidLengthOrAuto",
+            "CrystalWindow.Properties.cs:UniformCornerRadius=IsValidNonNegativeDouble",
+            "DataGridAssist.Properties.cs:ColumnHeaderMinHeight=IsValidNonNegativeDouble",
+            "DataGridAssist.Properties.cs:UniformCornerRadius=IsValidNonNegativeDouble",
+            "DialogHost.Properties.cs:DialogContentUniformCornerRadius=IsValidNonNegativeDouble",
+            "DialogHost.Properties.cs:OverlayOpacity=IsValidOpacity",
+            "DialogHostControlBase.Properties.cs:UniformCornerRadius=IsValidNonNegativeDouble",
+            "Divider.Properties.cs:EdgeLineLength=IsValidNonNegativeDouble",
+            "Divider.Properties.cs:HeaderGap=IsValidNonNegativeDouble",
+            "Divider.Properties.cs:IconSize=IsValidNonNegativeDouble",
+            "Divider.Properties.cs:LineThickness=IsValidNonNegativeDouble",
+            "DrawerHost.Properties.cs:CloseDuration=IsValidDuration",
+            "DrawerHost.Properties.cs:OpenDuration=IsValidDuration",
+            "ExpanderAssist.Description.cs:DescriptionFontSize=IsValidFontSize",
+            "ExpanderAssist.Header.cs:IconSize=IsValidLengthOrAuto",
+            "ExpanderAssist.Indicator.cs:ToggleSize=IsValidLengthOrAuto",
+            "ExpanderAssist.Properties.cs:CornerRadius=IsValidCornerRadiusStruct",
+            "ExpanderAssist.Properties.cs:UniformCornerRadius=IsValidUniformCornerRadiusOrNaN",
+            "ExpanderAssist.Surface.cs:HeaderFontSize=IsValidFontSize",
+            "GroupBoxAssist.Description.cs:DescriptionFontSize=IsValidFontSize",
+            "GroupBoxAssist.Header.cs:HeaderFontSize=IsValidFontSize",
+            "GroupBoxAssist.Icon.cs:IconSize=IsValidLengthOrAuto",
+            "GroupBoxAssist.Properties.cs:CornerRadius=IsValidCornerRadiusStruct",
+            "GroupBoxAssist.Properties.cs:UniformCornerRadius=IsValidUniformCornerRadius",
+            "ListViewAssist.cs:UniformCornerRadius=IsValidNonNegativeDouble",
+            "ListViewItemAssist.cs:SelectionIndicatorHeight=IsValidLengthOrAuto",
+            "ListViewItemAssist.cs:SelectionIndicatorWidth=IsValidNonNegativeDouble",
+            "MenuAssist.cs:IconSize=IsValidIconSize",
+            "MenuAssist.cs:MaxDropDownHeight=IsValidNonNegativeDouble",
+            "PackIcon.Properties.cs:DefaultSize=IsValidDefaultSize",
+            "PackIcon.Properties.cs:Rotation=IsValidFiniteDouble",
+            "PackIcon.Properties.cs:Size=IsValidSizeOrNaN",
+            "PackIcon.Spin.cs:SpinDuration=IsValidFiniteDouble",
+            "PackIconContainer.Properties.cs:IconSize=IsValidNonNegativeDouble",
+            "PackIconContainer.Properties.cs:SpinDuration=IsValidFiniteDouble",
+            "PopupBox.Properties.cs:PopupUniformCornerRadius=IsValidCornerRadius",
+            "ProgressBarAssist.cs:SmoothAnimationDuration=IsValidDuration",
+            "RadioButtonAssist.Indicator.cs:DotSize=IsValidLengthOrAuto",
+            "RadioButtonAssist.Indicator.cs:IndicatorSize=IsValidLengthOrAuto",
+            "ScrollBarAssist.cs:ThumbHoverThickness=IsValidNonNegativeDouble",
+            "ScrollBarAssist.cs:ThumbMinLength=IsValidNonNegativeDouble",
+            "ScrollBarAssist.cs:ThumbThickness=IsValidNonNegativeDouble",
+            "ShadowAssist.cs:ShadowAnimationDuration=IsValidDuration",
+            "Snackbar.Animation.cs:ActivateDuration=IsValidDuration",
+            "Snackbar.Animation.cs:DeactivateDuration=IsValidDuration",
+            "Snackbar.Appearance.cs:MaxToastWidth=IsValidNonNegativeDouble",
+            "Snackbar.Appearance.cs:MinToastWidth=IsValidNonNegativeDouble",
+            "SnackbarMessage.cs:ContentMaxHeight=IsValidContentMaxHeight",
+            "TabAssist.Properties.cs:ItemSpacing=IsValidNonNegativeDouble",
+            "TabAssist.Properties.cs:SelectionIndicatorHeight=IsValidLengthOrAuto",
+            "TabAssist.Properties.cs:SelectionIndicatorWidth=IsValidNonNegativeDouble",
+            "TabItemAssist.Icons.cs:IconSize=IsValidLengthOrAuto",
+            "TabItemAssist.Indicator.cs:SelectionIndicatorHeight=IsValidLengthOrAuto",
+            "TabItemAssist.Indicator.cs:SelectionIndicatorWidth=IsValidNonNegativeDouble",
+            "TabStripScrollViewer.cs:ScrollStep=IsValidPositiveDouble",
+            "Tag.Properties.cs:IconSize=IsValidLengthOrAuto",
+            "TextBoxAssist.Chrome.cs:LeadingIconSize=IsValidLengthOrAuto",
+            "TextBoxAssist.Chrome.cs:TrailingIconSize=IsValidLengthOrAuto",
+            "TextBoxAssist.Properties.cs:FieldMinHeight=IsValidNonNegativeDouble",
+            "TreeViewAssist.Properties.cs:IndentGuideThickness=IsValidNonNegativeDouble",
+            "TreeViewAssist.Properties.cs:IndentSize=IsValidNonNegativeDouble",
+            "TreeViewItemAssist.Icons.cs:IconSize=IsValidLengthOrAuto",
+        };
+        Assert.Equal(expected, found);
+        Assert.Empty(literalFound);
     }
 }

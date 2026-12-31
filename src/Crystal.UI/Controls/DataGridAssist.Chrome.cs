@@ -430,6 +430,12 @@ namespace Crystal.UI.Controls
                     DispatcherPriority.Background,
                     new Action(() =>
                     {
+                        // Round-24 F24-CMP-03: never write captured text into an unloaded twin.
+                        if (!textBlock.IsLoaded)
+                        {
+                            return;
+                        }
+
                         try
                         {
                             binding.UpdateTarget();

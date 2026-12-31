@@ -33,13 +33,22 @@ namespace Crystal.UI.Controls
         /// <param name="element">The element whose attached property value is read.</param>
         public static TextBoxSize GetSize(DependencyObject element) => (TextBoxSize)element.GetValue(SizeProperty);
 
+        // Round-24 F24-CMP-01: the field minimum feeds MinHeight in the templates and the
+        // resize clamp; negative or non-finite values reject at set time.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
         /// <summary>Identifies the attached property that holds the minimum height of the field of the text box. Default is <c>32.0</c>.</summary>
         public static readonly DependencyProperty FieldMinHeightProperty =
             DependencyProperty.RegisterAttached(
                 "FieldMinHeight",
                 typeof(double),
                 typeof(TextBoxAssist),
-                new PropertyMetadata(32.0));
+                new PropertyMetadata(32.0),
+                IsValidNonNegativeDouble);
 
         /// <summary>Sets the minimum height of the field of the text box.</summary>
         /// <param name="element">The element whose attached property value is set.</param>

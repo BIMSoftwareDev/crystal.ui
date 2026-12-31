@@ -35,13 +35,22 @@ namespace Crystal.UI.Controls
         /// <param name="element">The element whose attached property value is being read.</param>
         public static ComboBoxSize GetSize(DependencyObject element) => (ComboBoxSize)element.GetValue(SizeProperty);
 
+        // Round-24 F24-CMP-01: the field minimum feeds MinHeight in the template;
+        // negative or non-finite values reject at set time.
+        private static bool IsValidNonNegativeDouble(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
+        }
+
         /// <summary>Identifies the <c>FieldMinHeight</c> attached property.</summary>
         public static readonly DependencyProperty FieldMinHeightProperty =
             DependencyProperty.RegisterAttached(
                 "FieldMinHeight",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(32.0));
+                new PropertyMetadata(32.0),
+                IsValidNonNegativeDouble);
 
         /// <summary>Sets the value of the <c>FieldMinHeight</c> attached property, the minimum height of the field.</summary>
         /// <param name="element">The element whose attached property value is being set.</param>

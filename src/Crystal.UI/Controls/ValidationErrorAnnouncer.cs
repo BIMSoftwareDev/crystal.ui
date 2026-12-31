@@ -105,6 +105,7 @@ namespace Crystal.UI.Controls
         private static void CycleValidationError(DependencyObject control)
         {
             if (control is not Control templated
+                || !templated.IsLoaded
                 || FindValidationPresenter(templated) is not { } presenter
                 || presenter.Visibility != Visibility.Visible)
             {

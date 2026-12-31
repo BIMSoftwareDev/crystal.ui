@@ -332,6 +332,12 @@ namespace Crystal.UI.Controls
                     DispatcherPriority.Background,
                     new Action(() =>
                     {
+                        // Round-24 F24-CMP-03: never write restored text into an unloaded twin.
+                        if (!emptyState.IsLoaded)
+                        {
+                            return;
+                        }
+
                         try
                         {
                             binding.UpdateTarget();
@@ -447,6 +453,14 @@ namespace Crystal.UI.Controls
         /// <param name="element">The element whose attached property value is being read.</param>
         public static object? GetPopupFooterContent(DependencyObject element) => element.GetValue(PopupFooterContentProperty);
 
+        // Round-24 F24-CMP-01: positive infinity is the documented unbounded sentinel;
+        // NaN and negative widths reject at set time.
+        private static bool IsValidLengthOrUnbounded(object value)
+        {
+            var v = (double)value;
+            return !double.IsNaN(v) && v >= 0.0;
+        }
+
         /// <summary>
         /// Largest width of the drop-down popup, in device-independent pixels; the popup never grows wider than this.
         /// </summary>
@@ -455,7 +469,8 @@ namespace Crystal.UI.Controls
                 "MaxDropDownWidth",
                 typeof(double),
                 typeof(ComboBoxAssist),
-                new PropertyMetadata(double.PositiveInfinity));
+                new PropertyMetadata(double.PositiveInfinity),
+                IsValidLengthOrUnbounded);
 
         /// <summary>
         /// Sets the value of the <c>MaxDropDownWidth</c> attached property.

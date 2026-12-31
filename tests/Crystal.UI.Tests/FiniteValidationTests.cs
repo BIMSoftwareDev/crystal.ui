@@ -125,6 +125,12 @@ public class FiniteValidationTests
         StaRunner.Run(() =>
         {
             var element = new FrameworkElement();
+            // Round-24 F24-CMP-01: ThumbMinLength feeds the thumb MinHeight/MinWidth.
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbMinLength(element, -1));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbMinLength(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbMinLength(element, double.PositiveInfinity));
+            ScrollBarAssist.SetThumbMinLength(element, 30);
+            Assert.Equal(30, ScrollBarAssist.GetThumbMinLength(element));
             Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, -1));
             Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, double.NaN));
             Assert.Throws<ArgumentException>(() => ScrollBarAssist.SetThumbThickness(element, double.PositiveInfinity));
@@ -142,6 +148,44 @@ public class FiniteValidationTests
         Assert.Equal(4d, Convert(4d, double.PositiveInfinity, 1d));
         Assert.Equal(4d, Convert(4d, 8d, double.NaN));
         Assert.Equal(6d, Convert(4d, 8d, 0.5d));
+    }
+
+    [Fact]
+    public void ComboBoxAssist_field_min_height_and_max_drop_down_width_reject_invalid_values()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            // Round-24 F24-CMP-01: FieldMinHeight feeds MinHeight; MaxDropDownWidth feeds MaxWidth.
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetFieldMinHeight(element, -1));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetFieldMinHeight(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetFieldMinHeight(element, double.PositiveInfinity));
+            ComboBoxAssist.SetFieldMinHeight(element, 32);
+            Assert.Equal(32, ComboBoxAssist.GetFieldMinHeight(element));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetMaxDropDownWidth(element, -1));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetMaxDropDownWidth(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => ComboBoxAssist.SetMaxDropDownWidth(element, double.NegativeInfinity));
+            // Positive infinity stays the unbounded sentinel.
+            ComboBoxAssist.SetMaxDropDownWidth(element, double.PositiveInfinity);
+            Assert.Equal(double.PositiveInfinity, ComboBoxAssist.GetMaxDropDownWidth(element));
+            ComboBoxAssist.SetMaxDropDownWidth(element, 400);
+            Assert.Equal(400, ComboBoxAssist.GetMaxDropDownWidth(element));
+        });
+    }
+
+    [Fact]
+    public void TextBoxAssist_field_min_height_rejects_invalid_values()
+    {
+        StaRunner.Run(() =>
+        {
+            var element = new FrameworkElement();
+            // Round-24 F24-CMP-01: FieldMinHeight feeds MinHeight and the resize clamp.
+            Assert.Throws<ArgumentException>(() => TextBoxAssist.SetFieldMinHeight(element, -1));
+            Assert.Throws<ArgumentException>(() => TextBoxAssist.SetFieldMinHeight(element, double.NaN));
+            Assert.Throws<ArgumentException>(() => TextBoxAssist.SetFieldMinHeight(element, double.PositiveInfinity));
+            TextBoxAssist.SetFieldMinHeight(element, 32);
+            Assert.Equal(32, TextBoxAssist.GetFieldMinHeight(element));
+        });
     }
 
     [Fact]

@@ -121,7 +121,8 @@ namespace Crystal.UI.Controls
                 "ThumbMinLength",
                 typeof(double),
                 typeof(ScrollBarAssist),
-                new PropertyMetadata(24d));
+                new PropertyMetadata(24d),
+                IsValidNonNegativeDouble);
 
         /// <summary>
         /// Sets the value of the <c>ThumbMinLength</c> attached property.

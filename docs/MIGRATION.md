@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.28" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.29" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.29** — Verifier hardening train (round-26 slice 26-B): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the publish verifier pins package contents and SBOM identities exactly, the analyzer record binds fail-closed, and harvest downloads verify the CI run and SHA first (see CHANGELOG).
 - **2.2.28** — Governance floors train (round-26 slice 26-A): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; flaky renewal evidence, pause/trigger/waiver substance floors, PATCH wording citations and the support-expiry scan are tightened in the checker and release docs (see CHANGELOG).
 - **2.2.27** — Docs, contracts, i18n and ops hygiene train (round-25 slice 25-F): upgrading is a plain PackageReference version bump in this repository and in downstream forks, with no library API, XAML theme, token or package-shape changes; the error-dialog inner-exception separator is localized in all 21 resource files, consumer docs and the upstream recount are corrected, and the release tooling gates are widened (see CHANGELOG).
 - **2.2.26** — ARCH decomposition train (round-25 slice 25-E): no library API, XAML theme, token or package-shape changes in Crystal.UI itself, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the bump checker phases were extracted behind one output mechanism with strings and order preserved, the snapshot-only triage is machine-pinned, LogicCore is documented in CONTRIBUTING, and the SideNavigation subclass-call contract is written at its call sites (see CHANGELOG).

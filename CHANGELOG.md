@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.29] — 2026-12-31
+
+### Changed
+
+- The publish verifier now pins the full package and SBOM identity shape before anything can be pushed: the library main assembly and a non-empty Templates package are required, SBOM format, root, library, Templates and generated-component identities with their licences are pinned, the artifacts directory must contain exactly the four release assets, and the verifier declines optimized-interpreter runs where its checks would compile away (round-26 F26-CON-01, F26-CON-02, F26-CON-03, F26-CON-05).
+- Release tooling guards are tighter at the point of use: the analyzer-pin record binds its version with boundary matching and fails closed when the pin cannot be extracted, the snapshot triage list is pinned duplicate-free, and the harvest download verifies a CI run at the expected SHA before fetching so a same-SHA CodeQL run stops with guidance (round-26 F26-CON-04, F26-CON-06, F26-OPS-01).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 101, verifier suite 33, harvest tool tests 19, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.3% recording from run 53051336665 at `d12a60e` (slice CI chain 53051336665 -> 53051724143 FULL after the PERF re-record, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.28] — 2026-12-31
 
 ### Changed

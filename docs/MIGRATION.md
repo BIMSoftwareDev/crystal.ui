@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.23" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.24" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.24** — Demo-truth train (round-25 slice 25-C): no library API, XAML theme, token or package-shape changes in Crystal.UI itself, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the demo card goldens and README screenshot show the current version again, the README High Contrast claim matches the live demo, home-page feedback restores button tooltips, and the drawer wiring plus catalogue reachability gained Linux-leg pins (see CHANGELOG).
 - **2.2.23** — Numeric-guards train (round-25 slice 25-B): assigning NaN or infinite values to tree-indent, tab-spacing, divider-gap and popup-offset properties now fails fast instead of flowing NaN into layout, the password-reveal focus restore rechecks visibility at dispatch, dialog-host clipboard copy retries without blocking the UI thread, and the corner-radius/elevation converters clamp non-finite parameters; no public API shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks (see CHANGELOG).
 - **2.2.22** — Checker-hardening train (round-25 slice 25-A): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the flaky-renewal evidence gate ahead of the 2.3.0 train, the pause-decision freshness horizon, same-bullet PATCH citations, the pin-bound analyzer record and the support-window date gate (see CHANGELOG).
 - **2.2.21** — Architecture-remainder train (round-24 slice 24-I, closing round 24): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the extracted snapshot-classification phase in the release checker and the corrected snapshot-only triage in EXECUTED-COVERAGE (see CHANGELOG).

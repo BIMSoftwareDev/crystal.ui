@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.24] — 2026-12-31
+
+### Changed
+
+- The demo card golden baselines and the README card screenshot now show the current package version again (the 2.2.23 announcement copy regenerated on the Windows golden leg; the dialoghost and snackbar scenes were checked and their actuals were byte-identical), and the release runbook now requires a golden refresh whenever the demo announcement strings move (round-25 F25-UXW-01).
+- The README demo section now describes the live theme switch honestly: Light and Dark switch in the demo window, while High Contrast is rendered by the golden tests (round-25 F25-UXW-02).
+- Demo home-page feedback outside a CrystalWindow shell now lands on the triggering button at every call site, and the button original tooltip is restored after the message instead of being overwritten permanently (round-25 F25-UXW-03).
+- The demo drawer selection wiring is now also pinned on the plain Linux LogicTests leg (SelectedItem over the filtered catalogue, no SelectedIndex binding), not only in the Windows golden leg (round-25 F25-UXW-04).
+- A new catalogue fact pins that every demo page reachable from the shell catalogue has both a view type and a golden scene, so an unreachable page can no longer look covered (round-25 F25-UXW-05).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 100, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.3% recording from run 52984513594 at `f5d91b0` (slice CI chain 52983737475 -> 52984513594 -> 52985099059 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.23] — 2026-12-31
 
 ### Changed

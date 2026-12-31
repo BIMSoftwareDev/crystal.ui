@@ -507,11 +507,12 @@ jobs:
           # re-record (round-23 F23-PERF-04, against the 67.1 % recording; the checker
           # asserts floors stay within five points under the recording).
           $floors = @{ 'net10' = 0.640 }
-          # Branch-rate floors (round-19 F19-QA-02): the recording run measured
-          # 41.6/36.1/34.9 % branch coverage; floors sit ~5 points under. A distinct
+          # Branch-rate floors (round-19 F19-QA-02, ratcheted round-26 F26-QA-05): the
+          # slice 26-B recording measured 46.3 % branch coverage on the single net10 leg;
+          # the floor sits within five points under it (checker margin-checked). A distinct
           # name and unquoted keys keep the line-floor parser in tools/bump_version.py
           # matching only the $floors hashtable above.
-          $branchFloors = @{ net10 = 0.31 }
+          $branchFloors = @{ net10 = 0.42 }
           # Single-leg topology (round-25 F25-QA-05): the one-element loop and the
           # one-entry floor hashtables above are the retained shape of the retired
           # multi-leg machinery; there is exactly one leg to iterate.

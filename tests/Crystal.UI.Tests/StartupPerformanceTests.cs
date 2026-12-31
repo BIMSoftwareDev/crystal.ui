@@ -83,8 +83,7 @@ public class StartupPerformanceTests
     /// is transcribed into docs/PERF.md since round-23 F23-PERF-01 so the tail stays visible.
     /// Watch state (round-24 F24-QA-06/F24-PERF-01, durable home round-25 F25-PERF-01):
     /// docs/PERF.md records the state in the worst-of-reps segment - raised when 2+ of
-    /// 5 SetTheme reps in a direction reach this sub-budget or a pumped minimum exceeds
-    /// 135 ms; two consecutive raised recordings open a budget review. Budgets are not
+    /// 5 SetTheme reps in a direction reach this sub-budget or a pumped minimum exceeds 0.9x the switch budget (135 ms at the 150 ms budget); two consecutive raised recordings open a budget review. Budgets are not
     /// raised for slow pools alone.</summary>
     private const long ThemeSwitchSetThemeBudgetMs = 100;
 

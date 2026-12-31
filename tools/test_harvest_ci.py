@@ -172,6 +172,43 @@ class MainTests(unittest.TestCase):
             self.assertIn("baselines-copied=1", out.getvalue())
             self.assertIn("parity-copied=0", out.getvalue())
 
+    def test_main_copy_goldens_unparseable_pin_refused_before_writes(self):
+        # Round-26 F26-QA-01: pinned=None refuses the harvest before any byte is copied.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--copy-goldens"])
+            self.assertEqual(2, code)
+            self.assertIn("cannot parse PinnedCounts", out.getvalue())
+            self.assertFalse((root / "tests" / "Crystal.UI.Tests" / "VisualBaselines" / "views" / "home.png").exists())
+
+    def test_main_copy_goldens_missing_parity_preflighted(self):
+        # Round-26 F26-QA-01: a missing parity golden fails before any baseline write.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            inv = root / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+            inv.parent.mkdir(parents=True)
+            inv.write_text('private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)\n'
+                           '    {\n        [""] = 1,\n    };\n', encoding="utf-8")
+            parity_src = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity_src.parent.mkdir(parents=True, exist_ok=True)
+            parity_src.write_text('("docs/3.png", "tests/Crystal.UI.Tests/VisualBaselines/views/card.png")\n', encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--copy-goldens"])
+            self.assertEqual(2, code)
+            self.assertIn("parity goldens not refreshed", out.getvalue())
+            self.assertFalse((root / "tests" / "Crystal.UI.Tests" / "VisualBaselines" / "views" / "home.png").exists())
+
     def test_main_missing_trx_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = io.StringIO()
@@ -236,7 +273,6 @@ class GoldenCopyTests(unittest.TestCase):
             self.assertEqual(b"PNGDATA", (root / "docs" / "1.png").read_bytes())
             self.assertEqual(1, len(baselines))
             self.assertEqual(1, len(parity))
-
 
 
 class DownloadLegTests(unittest.TestCase):

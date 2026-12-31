@@ -323,13 +323,19 @@ def main():
     print('headrooms:', H)
 
     cov = []
+    branch_cov = []
     for leg in LEGS:
         _cov_files = sorted((args.artifacts / f'test-results-{leg}').glob(f'coverage-{leg}*.xml'))
         assert _cov_files, leg
         _rates = [float(ET.parse(_f).getroot().get('line-rate')) * 100 for _f in _cov_files]
         assert max(_rates) - min(_rates) <= 0.1, (leg, _rates)
         cov.append(min(_rates))
+        # Round-26 F26-QA-05: the branch-rate recording rides beside the line rate.
+        _brates = [float(ET.parse(_f).getroot().get('branch-rate')) * 100 for _f in _cov_files]
+        assert max(_brates) - min(_brates) <= 0.1, (leg, _brates)
+        branch_cov.append(min(_brates))
     print('coverage:', cov)
+    print('branch coverage:', branch_cov)
 
     full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                           capture_output=True, text=True).stdout.strip()
@@ -416,7 +422,10 @@ def main():
 
     t = chr(10).join(lines) + chr(10)
 
-    _prev_watch_raised = 'watch: raised' in t
+    # Round-26 F26-PERF-02: previous state parses from the durable-state segment
+    # anchor, not a whole-file substring any stray prose mention could flip.
+    _pwm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", t)
+    _prev_watch_raised = bool(_pwm and _pwm.group(1) == 'watch: raised')
     _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
                     if (_watch_raised and _prev_watch_raised)
                     else ('watch: raised' if _watch_raised else 'watch: clear'))
@@ -430,6 +439,9 @@ def main():
     assert cov_matches, 'coverage sentence'
     mm = cov_matches[-1]
     t = t[:mm.start()] + f"{cov[0]:.1f} % (net10.0-windows)" + t[mm.end():]
+    _bm = re.search(r"branch coverage [\d.]+ %", t)
+    assert _bm, 'branch coverage sentence'
+    t = t[:_bm.start()] + f"branch coverage {branch_cov[0]:.1f} %" + t[_bm.end():]
 
     # Test-count sentence: counts read from the pinned test-name lists.
     def count_names(rel):

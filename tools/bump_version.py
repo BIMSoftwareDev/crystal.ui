@@ -1803,6 +1803,52 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         problems.append(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
 
 
+    # Round-26 F26-PERF-01/02/03: fresh budgets bind both PERF quotes and the
+    # recorded medians/ranges; the watch token recomputes from the rep lists;
+    # pumped table minima and recording-line Dark/HC values cross-check.
+    _fresh_path = ROOT / "tests" / "Crystal.UI.Tests" / "FreshProcessProbeTests.cs"
+    _fresh_src = _fresh_path.read_text(encoding="utf-8-sig") if _fresh_path.exists() else ""
+    _fresh_budgets = []
+    for _fname in ("FreshIconsBudgetMs", "FreshThemeBudgetMs", "FreshShowBudgetMs", "FreshTotalBudgetMs"):
+        _fm2 = re.search(rf"{_fname} = (\d+);", _fresh_src)
+        _fresh_budgets.append(int(_fm2.group(1)) if _fm2 else None)
+    if any(_b is None for _b in _fresh_budgets):
+        problems.append(f"docs/PERF.md fresh-budget drift: FreshProcessProbeTests constants unparseable ({_fresh_budgets}) - keep them in sync (round-26 F26-PERF-01)")
+    else:
+        _fquote = f"icons {_fresh_budgets[0]} ms, theme {_fresh_budgets[1]} ms, show {_fresh_budgets[2]} ms, total {_fresh_budgets[3]} ms"
+        if perf.count(_fquote) < 2:
+            problems.append(f"docs/PERF.md fresh-budget quotes drift: expected both PERF quotes to carry '{_fquote}', found {perf.count(_fquote)} (round-26 F26-PERF-01)")
+        _fresh_m = re.search(r"first window in a fresh process \(report only\): icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms \(3-spawn ranges: icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms,", perf)
+        if _fresh_m:
+            _meds = [float(_fresh_m.group(i)) for i in range(1, 5)]
+            _rngs = [float(_fresh_m.group(i)) for i in range(5, 9)]
+            if any(_meds[i] >= _fresh_budgets[i] for i in range(4)) or any(_rngs[i] > _fresh_budgets[i] for i in range(4)):
+                problems.append(f"docs/PERF.md fresh medians/ranges vs Fresh*BudgetMs: medians {_meds}, ranges {_rngs}, budgets {_fresh_budgets} (round-26 F26-PERF-01)")
+    def _lists2(label_pat):
+        _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
+        return [[float(v) for v in _g.split(', ')] for _g in _m.groups()] if _m else None
+    _set2 = _lists2(r"SetTheme reps recorded at [^:]+:")
+    _pumped2 = _lists2(r"pumped reps recorded at [^:]+:")
+    _sub2 = _budget_const("ThemeSwitchSetThemeBudgetMs")
+    _sw2 = _budget_const("ThemeSwitchBudgetMs")
+    if _set2 and _pumped2 and _sub2 and _sw2:
+        _raised = any(sum(1 for _v in _d if _v >= _sub2) >= 2 for _d in _set2) or any(min(_d) > 0.9 * _sw2 for _d in _pumped2)
+        _watch_m = re.search(r"durable state round-25 F25-PERF-01: (watch: (?:clear|raised))", perf)
+        if not _watch_m:
+            problems.append("docs/PERF.md watch token missing from the durable-state segment (round-26 F26-PERF-02)")
+        elif _watch_m.group(1) != ("watch: raised" if _raised else "watch: clear"):
+            problems.append(f"docs/PERF.md watch token drift: segment carries {_watch_m.group(1)!r}, rep lists recompute {'raised' if _raised else 'clear'} (round-26 F26-PERF-02)")
+        _trow = [line for line in perf.splitlines() if line.strip().startswith("|") and "Theme switch Light" in line]
+        _tcells = _trow[0].split("|") if len(_trow) == 1 else []
+        _tvals = [float(x) for x in re.findall(r"[\d.]+", _tcells[2])] if len(_tcells) > 2 else []
+        _pmins = [min(_d) for _d in _pumped2]
+        if _tvals != _pmins:
+            problems.append(f"docs/PERF.md pumped table minima drift: table {_tvals}, pumped lists give {_pmins} (round-26 F26-PERF-03)")
+    _dark_m = re.search(r"Dark theme builds recorded ([\d.]+) ms and HighContrast ([\d.]+) ms on net10\.0-windows against the same per-variant budget", perf)
+    if not _dark_m:
+        problems.append("docs/PERF.md recording-line Dark/HC values missing (round-26 F26-PERF-03)")
+    elif _theme_budgets and (float(_dark_m.group(1)) >= _theme_budgets[0] or float(_dark_m.group(2)) >= _theme_budgets[0]):
+        problems.append(f"docs/PERF.md recording-line Dark/HC builds {_dark_m.groups()} not under ThemeBudgetMs={_theme_budgets[0]} (round-26 F26-PERF-03)")
     return _theme_budgets, _ceilings, _window_share
 
 def _perf_floor_problems(perf, problems) -> None:
@@ -1831,6 +1877,18 @@ def _perf_floor_problems(perf, problems) -> None:
         if _margin_error is not None:
             problems.append(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
 
+    # Round-26 F26-QA-05: the branch floor is margin-checked against the transcribed
+    # branch recording exactly like the line floor above.
+    _branch_m = re.search(r"\$branchFloors = @\{ net10 = ([\d.]+) \}", _ci_text)
+    _branch_rec = list(re.finditer(r"branch coverage ([\d.]+) %", perf))
+    if not _branch_m or not _branch_rec:
+        problems.append("docs/PERF.md branch-coverage recording missing or ci.yml branch floor unparseable (round-26 F26-QA-05): transcribe the recording branch rate next to the line recording")
+    else:
+        _berr = _coverage_floor_margin_error(
+            [float(_branch_m.group(1)) * 100],
+            [float(_branch_rec[-1].group(1))])
+        if _berr is not None:
+            problems.append(f"docs/PERF.md branch-coverage floor margin drift: {_berr}")
     _vb_root = ROOT / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
     _scene_count = len(list(_vb_root.glob("*.png"))) if _vb_root.is_dir() else -1
     _non_scene_count = (sum(len(list(_d.glob("*.png"))) for _d in _vb_root.iterdir() if _d.is_dir() and _d.name != "net10") if _vb_root.is_dir() else -1)

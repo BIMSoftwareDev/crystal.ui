@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace Crystal.UI.LogicTests;
@@ -37,6 +38,12 @@ public sealed class VisualThemeRestoreInventoryTests
             .Where(File.Exists)
             .ToArray();
 
+        // Round-26 F26-QA-03: the theme-call probe is stripped and whitespace-tolerant,
+        // like the RunVisual detector below (spaced/newline forms count, strings do not).
+        Assert.True(ContainsThemeCall("ThemeManager.SetTheme (initial);"));
+        Assert.True(ContainsThemeCall("ThemeManager.SetTheme\n(initial);"));
+        Assert.False(ContainsThemeCall("var s = \"SetTheme(\";"));
+        Assert.False(ContainsThemeCall("// SetTheme(\nvar x = 1;"));
         var offenders = new List<string>();
         var themed = 0;
         foreach (var file in files)
@@ -46,7 +53,7 @@ public sealed class VisualThemeRestoreInventoryTests
                 continue;
 
             var text = File.ReadAllText(file);
-            if (!text.Contains("UseTheme(") && !text.Contains("SetTheme("))
+            if (!ContainsThemeCall(text))
                 continue;
 
             themed++;
@@ -76,7 +83,7 @@ public sealed class VisualThemeRestoreInventoryTests
             if (inScopeRoot.Contains(name))
                 continue;
             var text = File.ReadAllText(file);
-            if (text.Contains("SetTheme(") || text.Contains("UseTheme("))
+            if (ContainsThemeCall(text))
                 outOfScopeThemed.Add(name);
         }
 
@@ -241,6 +248,11 @@ public sealed class VisualThemeRestoreInventoryTests
 
         return false;
     }
+
+    /// <summary>True when the comment/string-stripped text calls SetTheme or UseTheme,
+    /// tolerating whitespace (incl. newlines) before the parenthesis (round-26 F26-QA-03).</summary>
+    internal static bool ContainsThemeCall(string source)
+        => Regex.IsMatch(StripCommentsAndStrings(source), @"\b(SetTheme|UseTheme)\s*\(");
 
     private static int CountOccurrences(string text, string needle)
     {

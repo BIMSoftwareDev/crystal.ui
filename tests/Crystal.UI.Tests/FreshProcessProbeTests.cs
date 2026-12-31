@@ -18,7 +18,7 @@ namespace Crystal.UI.Tests;
 /// summary line, round-24 F24-PERF-02); the fact asserts each spawn produced finite
 /// segments and that the medians sit inside loose smoke budgets calibrated in
 /// round-24 F24-QA-07 and tightened in round-25 F25-QA-06 (about 3x the recorded
-/// maxima: icons 236.4, theme 554.0, show 564.8, total 1298.8 ms; the budgets are
+/// maxima: icons 236.4, theme 554.0, show 604.0, total 1334.5 ms; the budgets are
 /// the Fresh*BudgetMs constants below, also read by the PERF recorder). The recorded
 /// medians ride the startup-perf artifact into docs/PERF.md and are transcribed
 /// report-only values: the smoke budgets above are the asserted guard, the
@@ -28,7 +28,7 @@ public sealed class FreshProcessProbeTests
     private readonly ITestOutputHelper _output;
 
     // Fresh-process smoke budgets (round-25 F25-QA-06): about 3x the recorded maxima
-    // (icons 236.4, theme 554.0, show 564.8, total 1298.8 ms); the PERF recorder
+    // (icons 236.4, theme 554.0, show 604.0, total 1334.5 ms); the PERF recorder
     // reads these constants for its sanity backstop instead of detached literals.
     private const int FreshIconsBudgetMs = 600;
     private const int FreshThemeBudgetMs = 1500;
@@ -71,6 +71,11 @@ public sealed class FreshProcessProbeTests
         Assert.True(medians[1] < FreshThemeBudgetMs, $"fresh probe median theme = {medians[1]} ms is outside the loose smoke budget");
         Assert.True(medians[2] < FreshShowBudgetMs, $"fresh probe median show = {medians[2]} ms is outside the loose smoke budget");
         Assert.True(medians[3] < FreshTotalBudgetMs, $"fresh probe median total = {medians[3]} ms is outside the loose smoke budget");
+        // Round-26 F26-PERF-01: ranges are asserted in the fact too (recorder-only sanity was the hole).
+        Assert.True(ranges[0] <= FreshIconsBudgetMs, $"fresh probe range icons = {ranges[0]} ms exceeds the loose smoke budget");
+        Assert.True(ranges[1] <= FreshThemeBudgetMs, $"fresh probe range theme = {ranges[1]} ms exceeds the loose smoke budget");
+        Assert.True(ranges[2] <= FreshShowBudgetMs, $"fresh probe range show = {ranges[2]} ms exceeds the loose smoke budget");
+        Assert.True(ranges[3] <= FreshTotalBudgetMs, $"fresh probe range total = {ranges[3]} ms exceeds the loose smoke budget");
     }
 
     private static string Format(double value) => value.ToString("F1", CultureInfo.InvariantCulture);
@@ -124,10 +129,13 @@ public sealed class FreshProcessProbeTests
 
         var values = new double[4];
         var names = new[] { "icons", "theme", "show", "total" };
+        // Round-26 F26-QA-04: per-spawn sanity derives from the segment budgets
+        // (10x), distinct from the 120 s hang guard on WaitForExit above.
+        var budgets = new[] { FreshIconsBudgetMs, FreshThemeBudgetMs, FreshShowBudgetMs, FreshTotalBudgetMs };
         for (var i = 0; i < names.Length; i++)
         {
             values[i] = double.Parse(match.Groups[names[i]].Value, CultureInfo.InvariantCulture);
-            Assert.True(values[i] >= 0 && values[i] < 120_000, $"fresh probe segment {names[i]} = {values[i]} ms is outside the smoke bounds");
+            Assert.True(values[i] >= 0 && values[i] < 10 * budgets[i], $"fresh probe segment {names[i]} = {values[i]} ms is outside 10x the loose smoke budget");
         }
 
         return values;

@@ -161,11 +161,12 @@ def read_parity_pairs(repo_root):
 
 def copy_goldens(artifacts_dir, goldens_out, repo_root):
     """Copy actual-goldens PNGs over the committed baselines, then sync the README
-    screenshot copies from the refreshed baselines (round-23 F23-QA-04)."""
+    screenshot copies from the refreshed baselines (round-23 F23-QA-04).
+    Round-26 F26-QA-01: the parity set is preflighted before any byte is written,
+    so a failed harvest cannot leave a partially refreshed baseline tree. """
     source_root = Path(artifacts_dir) / "actual-goldens"
     dest_root = Path(goldens_out)
-    baselines = []
-    parity_copied = []
+    planned = []
     for source in sorted(source_root.rglob("*.png")):
         rel = source.relative_to(source_root)
         # Round-23 harvest fix: CI actuals are named <baseline>.actual.png; copying
@@ -173,29 +174,32 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
         # *.actual.png files and refreshes nothing.
         if rel.name.endswith(".actual.png"):
             rel = rel.with_name(rel.name[: -len(".actual.png")] + ".png")
-        dest = dest_root / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(source.read_bytes())
-        baselines.append(dest)
+        planned.append((source, dest_root / rel))
+    planned_dests = {dest for _src, dest in planned}
     prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
-    copied_set = set(baselines)
     missing_parity = []
     for doc_rel, golden_rel in read_parity_pairs(repo_root):
         rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
-        source = dest_root / rel
-        if source not in copied_set:
+        if dest_root / rel not in planned_dests:
             # Round-24 F24-QA-03: fail closed - a parity golden the artifact did not
             # refresh must not leave a stale README screenshot behind a success report.
             missing_parity.append(golden_rel)
-            continue
+    if missing_parity:
+        raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
+    baselines = []
+    for source, dest in planned:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(source.read_bytes())
+        baselines.append(dest)
+    parity_copied = []
+    for doc_rel, golden_rel in read_parity_pairs(repo_root):
+        rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
+        source = dest_root / rel
         dest = Path(repo_root) / doc_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
         parity_copied.append(dest)
-    if missing_parity:
-        raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
     return baselines, parity_copied
-
 
 def pinned_golden_total(repo_root):
     """Sum of BaselineInventoryTests.PinnedCounts, or None when the file/shape is absent."""
@@ -289,6 +293,11 @@ def main(argv=None):
     if args.copy_goldens:
         if not (artifacts / "actual-goldens").is_dir():
             out.write(f"error: no actual-goldens under {artifacts} - --copy-goldens needs the downloaded net10 artifact\n")
+            return 2
+        # Round-26 F26-QA-01/F26-OPS-02: an unparseable golden-total pin refuses the
+        # harvest before any byte is copied, instead of passing silently.
+        if pinned_golden_total(root) is None:
+            out.write("error: cannot parse PinnedCounts from BaselineInventoryTests.cs - --copy-goldens refused (round-26 F26-QA-01)\n")
             return 2
         dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
         try:

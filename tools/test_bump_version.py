@@ -715,6 +715,7 @@ class HelperTests(unittest.TestCase):
             "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj", "tests/Crystal.UI.TemplateHost/",
             "tests/Crystal.UI.Tests/", "tests/Crystal.UI.Tests/PublicApi.snapshot.txt",
             "tests/Crystal.UI.Tests/StartupPerformanceTests.cs",
+            "tests/Crystal.UI.Tests/FreshProcessProbeTests.cs",  # F26-PERF-01 fresh-budget read from the clone
             "tests/Crystal.UI.Tests/xunit.runner.json", "tools/extract_workflow_pwsh.py",
             "tests/Crystal.UI.LogicTests/coverlet.runsettings",  # F25-PERF-03 counted-input name
             "tests/Crystal.UI.FreshProbe/", "tests/Crystal.UI.LogicCore/", "tests/Crystal.UI.LogicTests/",  # F25-PERF-03 counted prefixes

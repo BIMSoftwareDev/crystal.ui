@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.19] — 2026-12-31
+
+### Changed
+
+- The fresh-process perf segment is now the median of 3 cold probe spawns with per-segment ranges transcribed beside it (icons 129.1 ms range 0.30 ms, theme 277.0 ms range 12.0 ms, show 437.4 ms range 32.6 ms, total 913.2 ms range 38.3 ms in this recording), and the probe fact carries loose smoke budgets calibrated at about 8x the recorded maxima instead of the open-ended 120 s bound alone; the recorder also gained a sanity offender orders of magnitude above the recorded distribution (round-24 F24-PERF-02, F24-QA-07).
+- Theme-switch tail pressure is now watched instead of eyeballed: the recorder warns (without failing the re-record) when 2 or more of 5 SetTheme reps in a direction exceed the 100 ms sub-budget or a pumped minimum exceeds 135 ms, a matching revisit trigger sits beside the sub-budget constant (recorded minimum over 90 ms in two consecutive recordings re-opens the calibration), and no budget changed on this single recording (round-24 F24-PERF-01, F24-QA-06).
+- The perf methodology numbers are now asserted rather than label-carried: the switch fact asserts 5 reps on each of its four rep lists, the recorder asserts the same counts while parsing, the HighContrast allocation row joined the drift list, and the sub-budget anchor narrowed to the exact segment phrase (round-24 F24-PERF-04).
+- Sub-millisecond perf summaries (tree cascade, warm icon search, first-ever switch) now print 2 decimal places at the source, so the recorder's 2 dp publication is earned by the measurement instead of formatting 1 dp input (round-24 F24-PERF-03).
+- The visual test inventories are pinned: a new LogicTests fact bans unbounded `StaRunner.Run(` in the visual golden files in favor of the 30 s `RunVisual` choke point (15 call sites today, with detector self-checks), and the theme-restore inventory now also enumerates the one pinned non-visual themed file, `StartupPerformanceTests.cs`, with the remaining scope boundary recorded in its docstring (round-24 F24-QA-04, F24-QA-05).
+- Gates: net10 tests 832, LogicTests 97, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.3% recording (PERF re-recorded from slice CI run 52953637101 at `4822943`, raw coverage 67.28%, counts 832/97).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.18] — 2026-12-31
 
 ### Changed

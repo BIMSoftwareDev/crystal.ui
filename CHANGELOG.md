@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.21] — 2026-12-31
+
+### Changed
+
+- The release checker's snapshot-classification phase now lives in its own `_snapshot_problems(...)` function (snapshot diff, theme-key diff, breaking-step gate, errata conditions, deprecation naming and the 2.0 removals inventory), with `check()` left as aggregation and printing; the 98-case classifier suite passes unmodified against the extracted phase (round-24 F24-ARCH-01).
+- The `EXECUTED-COVERAGE` snapshot-only triage now marks the six pure dialog/window shapes (`DialogClosedEventHandler`, `DialogClosingEventHandler`, `DialogOpenedEventHandler`, `DialogLevelType`, `DialogHostControlOptions`, `CrystalWindowBannerOptions`) as snapshot-only by design instead of behavioural candidates, and records that per-type funnel pointers are added when a type gains logic (triage now 14 event-args + 103 shape-only + 37 behavioural = 154; the pinned 154-name list is untouched) (round-24 F24-ARCH-03).
+- Gates: net10 tests 832, LogicTests 97, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.3% recording (no re-record needed for this tools/docs train; the slice CI run 52961144769 stayed FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.20] — 2026-12-31
 
 ### Changed

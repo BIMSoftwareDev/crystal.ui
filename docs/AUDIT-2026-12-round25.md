@@ -351,7 +351,7 @@ prerequisites.
 
 ## 5. Ship log
 
-- **25-A PM checker hardening** — pending
+- **25-A PM checker hardening** — shipped 2026-12-31 as PATCH 2.2.22: slice `6de9104`, Release `c60e546`, tag `v2.2.22` at `c60e546` (tag run 52976764276 FULL, exactly 4 assets, SBOM 13 components / 4 Nice3point purls spot-checked); the flaky-renewal gate now requires a `run <id>` citation naming the renewed until-version in the reaching MINOR train's CHANGELOG section (e2e fixture carries it; a copy without it fails `--check` on exactly that gate, and the CI gates parser validates the until format and warns on recovered exemptions without failing), pause decisions go stale after 366 days, PATCH citations must sit in the trigger bullet, the analyzer record binds its stated version to the props pin, and the final-1.x support window gained a post-2027-03-29 date gate plus newest-train topology sentences (classifier suite 98 -> 100); slice CI 52975417426 and release CI 52976170950 FULL green (no PERF re-record: tools/docs/CI only, currency guard stayed green).
 - **25-B CMP numeric guards** — pending
 - **25-C UXW demo truth** — pending
 - **25-D PERF/QA watch and harvest hardening** — pending

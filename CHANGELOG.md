@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.16] — 2026-12-31
+
+### Changed
+
+- Length properties that feed layout now reject invalid values at set time, matching the documented behavior of their validated siblings: scroll bar `ThumbMinLength` and both `FieldMinHeight` properties (ComboBox and TextBox) reject negative, NaN and infinite values, and `MaxDropDownWidth` rejects NaN and negative widths while positive infinity remains the documented unbounded sentinel (round-24 F24-CMP-01).
+- Validation and empty-state announcement cycles no longer write captured content into unloaded elements: the error announcer bails at cycle entry when its control is not loaded, and the DataGrid and ComboBox empty-text twins gate both the binding refresh and the captured-text restore on `IsLoaded` (round-24 F24-CMP-02, F24-CMP-03).
+- Set-time validation coverage is now guard-pinned by a source inventory of every validator registration site (84 sites by balanced-paren scan), so removing or retargeting a validator fails CI instead of shipping invisibly behind the snapshot (round-24 F24-CMP-04).
+- Gates: net10 tests 832, LogicTests 96, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52943389908 at `474feff`; citation-fix CI 52944644142 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.15] — 2026-12-31
 
 ### Changed

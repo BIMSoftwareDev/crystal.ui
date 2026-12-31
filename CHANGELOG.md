@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.28] — 2026-12-31
+
+### Changed
+
+- Release governance records now need substance before a future MINOR train can ship: every future flaky-exemption cohort needs its observing run id in the reaching train notes, pause, trigger and waiver reasons must clear a minimum length without postponement boilerplate, and the 366-day pause freshness is written into the release checklist and the failure wording (round-26 F26-PM-01, F26-PM-02).
+- The version checker wording gates and support window are stricter at the point of use: a PATCH note that describes acceptance tightening must cite the documented behavior it restores in the same bullet, the analyzer record must name the nuget.org flat-container source on its own line, and the final-1.x support-expiry scan now covers ROADMAP, the removals doc and the MIGRATION support-end bullet (round-26 F26-PM-03, F26-DOCS-04).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 101, verifier suite 26, harvest tool tests 16, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.4% recording from run 53046656012 at `92ced4e` (slice CI 53048839004 FULL, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.27] — 2026-12-31
 
 ### Changed

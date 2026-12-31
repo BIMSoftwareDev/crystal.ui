@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.25] — 2026-12-31
+
+### Changed
+
+- The SetTheme watch now has one durable home: `docs/PERF.md` records the documented watch state (clear/raised) in the worst-of-reps segment on every re-record, the pumped threshold derives from the switch budget (135 ms at the 150 ms budget), and two consecutive raised recordings open a budget review; the test constant comment points at that home instead of restating a separate trigger (round-25 F25-PERF-01).
+- The PERF currency gate now counts the measurement projects themselves (FreshProbe, LogicTests, LogicCore, plus the LogicTests coverlet settings file) as recording inputs, so a probe-only or Logic-suite-only change can no longer leave the table looking current (round-25 F25-PERF-03).
+- The bump gate now parses the numbers inside the PERF recording prose: rep-list lengths with minima and worst-of-reps cross-checked against the lists, the fresh-process medians+ranges shape, and the test-count sentence against the pinned name lists; the recorder asserts the rep count at transcription too (round-25 F25-PERF-04).
+- FreshProbe smoke budgets are now named constants in the probe fact (600/1500/2000/4000 ms, about 3x the recorded maxima instead of 8-13x), the PERF recorder reads the same constants for its sanity backstop with a range check added, and the detached 30 s/60 s recorder literals are gone (round-25 F25-PERF-05, F25-QA-06).
+- The golden harvest now enforces the pinned golden total (exit 2 when the on-disk count or the copied baselines drift from PinnedCounts) and reports baselines and README parity copies as separate counts instead of one mixed total (round-25 F25-QA-02).
+- The visual inventory now pins the RunVisual wrapper body (30 s RunWithTimeout delegation), the bare-Run detector catches a newline before the opening parenthesis with self-checks, and the 21 themed root test files outside the restore scope are pinned as an exact census so the boundary cannot grow silently (round-25 F25-QA-03, F25-QA-04).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 100, verifier suite 19, harvest tool tests 16, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.3% recording from run 52989059147 at `20c9278` (slice CI chain 52989059147 -> 52989585950 FULL, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.24] — 2026-12-31
 
 ### Changed

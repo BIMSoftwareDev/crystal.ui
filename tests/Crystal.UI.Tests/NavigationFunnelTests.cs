@@ -516,6 +516,28 @@ public class NavigationFunnelTests
                 StaRunner.PumpBackgroundPasses(3);
                 var updatedToggle = FindToggle(host, realized);
                 Assert.Equal("Navigation item 1 of 2", AutomationProperties.GetName(updatedToggle));
+
+                // Round-24 F24-A11Y-01: the realized pass above reset the retry counter
+                // and the traced flag, so a second ghost cohort draining its own bounded
+                // retries must trace again instead of exhausting silently.
+                var secondListener = new CollectingTraceListener();
+                var secondGhost = new FirstLevelNavigationItem { Icon = PackIconKind.Settings };
+                Trace.Listeners.Add(secondListener);
+                try
+                {
+                    navigation.Items = new object[] { realized, ghost, secondGhost };
+                    for (var i = 0; i < 30; i++)
+                    {
+                        navigation._sideRetryScheduled = false;
+                        navigation.ApplySynthesizedSideNames();
+                    }
+                }
+                finally
+                {
+                    Trace.Listeners.Remove(secondListener);
+                }
+
+                Assert.Contains(secondListener.Messages, m => m.Contains("a SideNavigation toggle stayed unrealized"));
             }
             finally
             {

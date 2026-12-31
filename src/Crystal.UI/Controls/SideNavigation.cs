@@ -1080,9 +1080,12 @@ namespace Crystal.UI.Controls
             // Round-23 F23-A11Y-03: the retry counter resets only when a pass completes
             // with no missing toggle; a mixed pass must not re-arm the bounded retry
             // forever, so the exhaustion trace above can actually fire.
+            // Round-24 F24-A11Y-01: the traced flag resets with it, so a later ghost
+            // cohort in the same loaded lifetime traces when its retries exhaust.
             if (!missingToggle)
             {
                 _sideRetryCount = 0;
+                _sideRetryTracedMissingToggle = false;
             }
         }
 

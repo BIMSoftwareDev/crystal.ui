@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.19" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.20" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.20** — Pins-completion train (round-24 slice 24-H): no library API, XAML resource, theme-token or package-shape changes (two source comments and one XAML discipline comment only), so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the completed motion census, the completed Metrics enumeration, corrected SideNavigation comments and a complete god-project acceptance list (see CHANGELOG).
 - **2.2.19** — Performance-measurement train (round-24 slice 24-G): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the FreshProbe median-of-3 calibration with loose smoke budgets, the SetTheme/pumped watch warnings with a recorded revisit trigger, asserted perf methodology pins, and the RunVisual plus theme-restore test inventories (see CHANGELOG).
 - **2.2.18** — Release-governance tooling train (round-24 slice 24-F): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the hardened pause-decision content floor, the widened PATCH justification stems with the stated limitation, and the named CHANGELOG home for flaky observing run ids at the 2.3.0 train (the decision and the renewal execution themselves remain owner-tied) (see CHANGELOG).
 - **2.2.17** — Accessibility-diagnostic train (round-24 slice 24-E): no public API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump; projects copying the synthesized-name mechanism should note that the traced flag now resets with the retry counter on a complete pass, so each unrealized-toggle cohort in one loaded lifetime gets its own exhaustion trace instead of only the first (see CHANGELOG).

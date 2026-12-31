@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.20] — 2026-12-31
+
+### Changed
+
+- The C# motion census now also pins the two semantic clipboard retry intervals, `Task.Delay(20)` in `CrystalDialogBase` and `Thread.Sleep(20)` in `ClipboardCopy` (35 classified entries in total), so a future edit to those intervals fails the census until it is classified as a retry interval (round-24 F24-DSGN-01).
+- The `Metrics.xaml` motion-discipline comment now enumerates the two derived pacing constants it previously omitted, the DrawerHost reversal floor `Math.Max(0.25d, remainingRatio)` (x4 inside `FromTicks`) and the ToolTipAssist close-scale `TotalMilliseconds * 0.7`, matching what the census already pinned (round-24 F24-DSGN-02).
+- The three stale "mirroring NavigationRail" comments in `SideNavigation` now state the current shape in past tense: the synthesized toggle-name mechanism lives only in the base class since round-23, and `NavigationRail` delegates to it instead of keeping a second copy (round-24 F24-ARCH-04).
+- The god-project acceptance in `CONTRIBUTING.md` now lists all five references of `tests/Crystal.UI.Tests`, adding `Crystal.UI.FreshProbe` with the same compile-break trigger and re-review date as the other references (round-24 F24-ARCH-05).
+- Gates: net10 tests 832, LogicTests 97, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.3% recording (PERF re-recorded from slice CI run 52957570639 at `624fc5f`, counts 832/97).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.19] — 2026-12-31
 
 ### Changed

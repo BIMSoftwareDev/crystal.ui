@@ -34,7 +34,7 @@ namespace Crystal.UI.Demo.ViewModels
 
             var dialog = new DialogHostControl
             {
-                Title = "Release publishing v2.2.19",
+                Title = "Release publishing v2.2.20",
                 Message = "Are you sure you want to publish the package to the corporate feed?",
                 DialogLevelType = DialogLevelType.Info,
                 AcceptButtonLabel = "Publish",

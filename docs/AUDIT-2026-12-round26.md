@@ -333,7 +333,7 @@ remaining prerequisites.
 
 ## 5. Ship log
 
-- **26-A Governance and contract floors** — pending
+- - **26-A Governance and contract floors** — shipped 2026-12-31 as PATCH 2.2.28: slice `c339d4f`, Release `867e80e`, tag `v2.2.28` at `867e80e` (tag run 53049647630 FULL, exactly 4 assets, SBOM 13 components / 4 Nice3point purls spot-checked); flaky renewal citation now required for every future cohort at a .0 train, pause/trigger/waiver reasons carry a 40-char substance floor with postponement stems rejected and the 366-day pause freshness in RELEASE.md and the failure text, PATCH justification requires the restorative documented form in the trigger bullet, the analyzer record must name its flat-container source on the line, and the support-expiry scan covers ROADMAP, the removals doc and the MIGRATION support-end bullet; gates net10 842 / Logic 98, classifier 101; slice CI 53048839004 FULL, release CI 53049252890 FULL (no PERF re-record: tools/docs only, currency guard stayed green).
 - **26-B Verifier and publish hardening** — pending
 - **26-C PERF/QA gate binding** — pending
 - **26-D ARCH decomposition II** — pending

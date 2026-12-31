@@ -725,6 +725,7 @@ Crystal.UI.Tests.Visual.CrystalWindowChromeGoldenTests.Focused_button_matches_ba
 Crystal.UI.Tests.Visual.DemoShellGoldenTests.Drawer_filter_keeps_selection_on_the_underlying_item
 Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_dark_matches_baseline
 Crystal.UI.Tests.Visual.DemoShellGoldenTests.MainWindow_light_matches_baseline
+Crystal.UI.Tests.Visual.DemoViewGoldenTests.Catalogue_matches_scenes_and_views
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Actionbar")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Badge")
 Crystal.UI.Tests.Visual.DemoViewGoldenTests.Dark_view_matches_baseline(name: "Banner")

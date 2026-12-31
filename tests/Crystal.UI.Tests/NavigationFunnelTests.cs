@@ -477,6 +477,9 @@ public class NavigationFunnelTests
         {
             var item = new FirstLevelNavigationItem { Icon = PackIconKind.Accessibility };
             var navigation = new HookOnlySideNavigation { Items = new[] { item } };
+            // The theme carries no "Crystal.HookOnlySideNavigation" style for the Host
+            // fallback to find by type name, so point the subclass at the base style.
+            navigation.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.SideNavigation");
 
             var (host, _) = Host(navigation);
             try

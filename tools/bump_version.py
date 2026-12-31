@@ -1764,6 +1764,183 @@ def _perf_problems() -> list:
             pass
     return problems
 
+def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
+    """Breaking-change classification problems (round-24 F24-ARCH-01 extraction
+    from check()): the snapshot/theme diff consumption formerly inline in check(),
+    in the original print order. The unclassified-snapshot waiver note still
+    prints directly, matching the _perf_problems/_stamp_problems note precedent."""
+    problems = []
+
+    # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14
+    # F14-PM-01/F14-PM-02, classifier extended round-15 F15-PM-01..03): in 1.x a MINOR/PATCH
+    # whose public snapshot diff is breaking per classify_snapshot_diff (removals, header
+    # token changes, interface/abstract member additions; multiset per owning type after
+    # [Obsolete]-segment normalization), or which removes a shipped theme x:Key, FAILS - a
+    # plain "Breaking" word no longer labels it through. The only deliberate exception is
+    # a "### Breaking (errata)" heading (recorded errata); a >=2.0 MAJOR must carry a
+    # "### Breaking" heading for the same diff. When no previous tag/snapshot is reachable
+    # the check FAILS instead of skipping, unless CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1
+    # waives it explicitly (shallow/tagless clones); full-history checkouts (CI fetch-depth: 0) need no waiver.
+    if distinct:
+        _cur_t = tuple(int(p) for p in distinct[0].split("."))
+        _section_m = re.search(rf"^## \[{re.escape(distinct[0])}\].*?(?=^## \[|\Z)", changelog, re.M | re.S)
+        _section = _section_m.group(0) if _section_m else ""
+        _has_breaking = bool(re.search(r"^###\s+Breaking\b", _section, re.M))
+        _has_errata = bool(re.search(r"^###\s+Breaking\s*\(errata\)", _section, re.M))
+        if "### Removed" in _section and not _has_breaking:
+            problems.append(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a ### Breaking heading (F14-PM-02): removals must be labelled with the heading, and in 1.x only a deliberate ### Breaking (errata) heading may carry them")
+
+        def _subsection_bullets(heading_re):
+            return [l for l in _subsection_body(_section, heading_re).splitlines()
+                    if re.match(r"\s*[-*]\s+\S", l)]
+
+        _prev_tag = None
+        _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if _tags_run.returncode == 0:
+            _cands = []
+            for _tag in _tags_run.stdout.splitlines():
+                _vm = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", _tag.strip())
+                if _vm:
+                    _vt = tuple(int(x) for x in _vm.groups())
+                    if _vt < _cur_t and (_cur_t[0] > 1 or _vt[0] == _cur_t[0]):
+                        _cands.append((_vt, _tag.strip()))
+            if _cands:
+                _prev_tag = max(_cands)[1]
+        _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
+        _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig") if _prev_tag else None
+        if _prev_tag and _show is not None and _show.returncode == 0:
+            _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
+            _new_text = (ROOT / _snap_path).read_text(encoding="utf-8-sig")
+            _result = classify_snapshot_diff(_old_text, _new_text)
+            _key_diff = _theme_key_diff(_prev_tag)
+            if _key_diff is None:
+                problems.append(f"theme-key diff vs {_prev_tag} could not run: git ls-tree failed (F15-PM-07) - run --check from a full checkout with tags")
+                _removed_keys, _added_keys, _changed_keys = [], [], []
+            else:
+                _removed_keys, _added_keys, _changed_keys = _key_diff
+            _breaking_diff = _result["breaking"] or bool(_removed_keys)
+            _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
+            _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
+            _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
+            _step_problem = _breaking_step_problem(
+                _breaking_diff,
+                _step_kind(_prev_ver, _cur_t) if _prev_ver else None,
+                _cur_t[0], _result["reasons"][:3], _removed_keys[:5],
+                _prev_tag, distinct[0])
+            if _step_problem:
+                problems.append(_step_problem)
+            elif not _errata_may_carry(_result["breaking"], _cur_t[0]):
+                problems.append(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
+            elif _breaking_diff and not _heading_ok:
+                if _cur_t[0] == 1:
+                    problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
+                else:
+                    problems.append(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
+            elif _breaking_diff:
+                if not _subsection_bullets(_heading_re):
+                    problems.append(f"CHANGELOG.md [{distinct[0]}]: the breaking heading carries no bullet (F15-PM-03) - name what was sealed/removed and what replaces it")
+                _missing = _missing_names(_result["removed_names"] + _result["removed_lines"],
+                                          [_subsection_body(_section, _heading_re), migration_current_bullet])
+                if _missing:
+                    problems.append(f"CHANGELOG.md [{distinct[0]}] / MIGRATION bullet do not name removed API members (F15-PM-03): {', '.join(_missing[:8])} - name every removed member/type in the section or the migration bullet")
+                _missing_keys = _missing_names(_removed_keys, [migration_current_bullet])
+                if _missing_keys:
+                    problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
+                if _cur_t[0] == 1 and _removed_keys:
+                    _errata_body = _subsection_body(_section, _heading_re)
+                    _removed_body = _subsection_body(_section, r"^###\s+Removed\b.*$")
+                    _notes_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
+                    _notes_text = _notes_path.read_text(encoding="utf-8-sig") if _notes_path.exists() else None
+                    for _code in _errata_document_problems(_removed_keys, _errata_body, _removed_body, _notes_text):
+                        if _code == "keys-not-named":
+                            problems.append(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not named in the Breaking (errata) or Removed bullets (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_errata_body, _removed_body])[:8])} - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+                        elif _code == "removed-section-missing":
+                            problems.append(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not listed under a '### Removed' subsection (F21-CON-07) - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
+                        elif _code == "notes-missing":
+                            problems.append(f"docs/releases/{distinct[0]}.md is missing (F21-CON-07): the dead-XAML-token errata release notes must name the removed keys or state the fail-fast consequence (condition d, docs/SEMVER.md)")
+                        else:
+                            problems.append(f"docs/releases/{distinct[0]}.md: removed theme keys are neither named nor covered by fail-fast wording (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_notes_text or ''])[:8])} - condition (d) of the dead-XAML-token exception (docs/SEMVER.md)")
+                    _referenced_keys = []
+                    _unverifiable = False
+                    for _k in _removed_keys:
+                        _ref = _theme_key_referenced(_prev_tag, _k)
+                        if _ref is None:
+                            _unverifiable = True
+                        elif _ref:
+                            _referenced_keys.append(_k)
+                    if _referenced_keys:
+                        problems.append(f"removed theme keys are still referenced by shipped src at {_prev_tag} (F21-CON-07): {', '.join(_referenced_keys[:8])} - condition (a) of the dead-XAML-token exception (docs/SEMVER.md): only an unreferenced dead token may ride errata")
+                    if _unverifiable:
+                        problems.append(f"prev-tag src scan for removed theme keys could not run vs {_prev_tag} (F21-CON-07) - run --check from a full checkout with tags so errata condition (a) is verifiable")
+            if _result["deprecated_transitions"]:
+                _dep_missing = _missing_names(_result["deprecated_names"],
+                                              [_subsection_body(_section, r"^###\s+Deprecated\b.*$")])
+                if _dep_missing:
+                    problems.append(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] but not named under '### Deprecated' (F16-PM-05): {', '.join(_dep_missing[:8])} - name every newly deprecated member/type in the Deprecated subsection of CHANGELOG.md [{distinct[0]}]")
+                _dep_body = _subsection_body(_section, r"^###\s+Deprecated\b.*$")
+                _dep_noremoval = [n for n in _result["deprecated_names"] if not _bullet_states_removal(_dep_body, n)]
+                if _dep_noremoval:
+                    problems.append(f"public API snapshot vs {_prev_tag}: newly deprecated member(s)/type(s) whose '### Deprecated' bullet states no removal version (F17-PM-06): {', '.join(_dep_noremoval[:8])} - state the removal version in the bullet (for example 'removal version 2.0.0') so the two-MINOR deprecation floor in docs/SEMVER.md is checkable")
+            _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
+            _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
+            if _kind == "patch":
+                _patch_additions = (list(_result["additions"])
+                                    + [f"theme key {k}" for k in _added_keys]
+                                    + [f"theme key value {k}" for k in _changed_keys])
+                if _patch_additions:
+                    problems.append(f"PATCH release {distinct[0]} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
+            _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
+            if not _inv_path.exists():
+                problems.append("docs/2.0-REMOVALS.md is missing (F15-PM-06): generate it with python3 tools/gen_2_0_removals.py")
+            else:
+                import importlib.util as _ilu
+                _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
+                _gen_mod = _ilu.module_from_spec(_spec)
+                _spec.loader.exec_module(_gen_mod)
+                _expected_inv = _gen_mod.generate(_new_text, _first_deprecated_versions(_new_text, distinct[0]))
+                _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+                if _actual_inv != _expected_inv:
+                    problems.append("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
+                _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                if _old_inv_run.returncode != 0:
+                    problems.append(f"docs/2.0-REMOVALS.md at {_prev_tag} could not be read (F16-PM-05) - run --check from a full checkout with tags")
+                else:
+                    _old_inv_text = _old_inv_run.stdout[1:] if _old_inv_run.stdout.startswith(chr(65279)) else _old_inv_run.stdout
+                    _lifted = sorted(_inventory_names(_old_inv_text) - _inventory_names(_actual_inv) - set(_result["removed_names"]))
+                    if _lifted:
+                        _lift_body = (_subsection_body(_section, r"^###\s+Deprecated\b.*$")
+                                      + "\n" + _subsection_body(_section, r"^###\s+Changed\b.*$"))
+                        _lift_missing = [n for n in _lifted
+                                         if len(_missing_names([n, n.rsplit(".", 1)[-1]], [_lift_body])) == 2]
+                        if _lift_missing:
+                            problems.append(f"docs/2.0-REMOVALS.md entries left the 2.0 inventory vs {_prev_tag} without being removed or named (F16-PM-05): {', '.join(_lift_missing[:8])} - an un-deprecation must be named under '### Deprecated' or '### Changed' in CHANGELOG.md [{distinct[0]}]")
+                if _kind == "major" and not _breaking_diff and not (set(_result["removed_names"]) & _inventory_names(_actual_inv)):
+                    problems.append(f"MAJOR release {distinct[0]} carries no breaking diff vs {_prev_tag} (F16-PM-04): a 2.0.0 must remove inventoried [Obsolete] entries (docs/2.0-REMOVALS.md) or carry a breaking API diff")
+                if _kind == "major":
+                    _dep_first = _first_deprecated_versions(_new_text, distinct[0])
+                    _trains = sorted({(t[0], t[1]) for t in _merged_tag_versions()} | {_cur_t[:2]})
+                    _inv_now = _inventory_names(_actual_inv)
+                    _removed_set = set(_result["removed_names"])
+                    _floor_bad = []
+                    for _inv_name in sorted(_inv_now):
+                        _base = _inv_name.split("(")[0]
+                        if _inv_name not in _removed_set and _base not in _removed_set and _base.rsplit(".", 1)[-1] not in _removed_set:
+                            continue
+                        _dep_s = _dep_first.get(_base)
+                        if not _dep_s:
+                            continue
+                        _dep_t = tuple(int(p) for p in _dep_s.split("."))[:2]
+                        _elapsed = sum(1 for _t in _trains if _dep_t < _t < _cur_t[:2])
+                        if _elapsed < 2:
+                            _floor_bad.append(_inv_name)
+                    if _floor_bad:
+                        problems.append(f"MAJOR release {distinct[0]} removes inventoried entries deprecated for fewer than two MINOR trains (F17-PM-06): {', '.join(_floor_bad[:8])} - the deprecation floor in docs/SEMVER.md requires at least two MINOR releases between first deprecation and removal")
+        elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
+            print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
+        else:
+            problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
+    return problems
+
 def check() -> int:
     found = versions()
     distinct = sorted(set(found.values()))
@@ -1925,195 +2102,10 @@ def check() -> int:
             print(f"CHANGELOG.md section for [{distinct[0]}] is a PATCH carrying set-time rejection or throw wording without naming the documented behavior it restores (round-22 F22-PM-03): add the documented-behavior citation or bump MINOR")
             ok = False
 
-    # Breaking-change classification (round-13 F13-PM-01/F13-PM-03, blocking round-14
-    # F14-PM-01/F14-PM-02, classifier extended round-15 F15-PM-01..03): in 1.x a MINOR/PATCH
-    # whose public snapshot diff is breaking per classify_snapshot_diff (removals, header
-    # token changes, interface/abstract member additions; multiset per owning type after
-    # [Obsolete]-segment normalization), or which removes a shipped theme x:Key, FAILS - a
-    # plain "Breaking" word no longer labels it through. The only deliberate exception is
-    # a "### Breaking (errata)" heading (recorded errata); a >=2.0 MAJOR must carry a
-    # "### Breaking" heading for the same diff. When no previous tag/snapshot is reachable
-    # the check FAILS instead of skipping, unless CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1
-    # waives it explicitly (shallow/tagless clones); full-history checkouts (CI fetch-depth: 0) need no waiver.
-    if distinct:
-        _cur_t = tuple(int(p) for p in distinct[0].split("."))
-        _section_m = re.search(rf"^## \[{re.escape(distinct[0])}\].*?(?=^## \[|\Z)", changelog, re.M | re.S)
-        _section = _section_m.group(0) if _section_m else ""
-        _has_breaking = bool(re.search(r"^###\s+Breaking\b", _section, re.M))
-        _has_errata = bool(re.search(r"^###\s+Breaking\s*\(errata\)", _section, re.M))
-        if "### Removed" in _section and not _has_breaking:
-            print(f"CHANGELOG.md [{distinct[0]}] uses ### Removed without a ### Breaking heading (F14-PM-02): removals must be labelled with the heading, and in 1.x only a deliberate ### Breaking (errata) heading may carry them")
-            ok = False
-
-        def _subsection_bullets(heading_re):
-            return [l for l in _subsection_body(_section, heading_re).splitlines()
-                    if re.match(r"\s*[-*]\s+\S", l)]
-
-        _prev_tag = None
-        _tags_run = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-        if _tags_run.returncode == 0:
-            _cands = []
-            for _tag in _tags_run.stdout.splitlines():
-                _vm = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", _tag.strip())
-                if _vm:
-                    _vt = tuple(int(x) for x in _vm.groups())
-                    if _vt < _cur_t and (_cur_t[0] > 1 or _vt[0] == _cur_t[0]):
-                        _cands.append((_vt, _tag.strip()))
-            if _cands:
-                _prev_tag = max(_cands)[1]
-        _snap_path = "tests/Crystal.UI.Tests/PublicApi.snapshot.txt"
-        _show = subprocess.run(["git", "show", f"{_prev_tag}:{_snap_path}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig") if _prev_tag else None
-        if _prev_tag and _show is not None and _show.returncode == 0:
-            _old_text = _show.stdout[1:] if _show.stdout.startswith(chr(65279)) else _show.stdout
-            _new_text = (ROOT / _snap_path).read_text(encoding="utf-8-sig")
-            _result = classify_snapshot_diff(_old_text, _new_text)
-            _key_diff = _theme_key_diff(_prev_tag)
-            if _key_diff is None:
-                print(f"theme-key diff vs {_prev_tag} could not run: git ls-tree failed (F15-PM-07) - run --check from a full checkout with tags")
-                ok = False
-                _removed_keys, _added_keys, _changed_keys = [], [], []
-            else:
-                _removed_keys, _added_keys, _changed_keys = _key_diff
-            _breaking_diff = _result["breaking"] or bool(_removed_keys)
-            _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
-            _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
-            _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
-            _step_problem = _breaking_step_problem(
-                _breaking_diff,
-                _step_kind(_prev_ver, _cur_t) if _prev_ver else None,
-                _cur_t[0], _result["reasons"][:3], _removed_keys[:5],
-                _prev_tag, distinct[0])
-            if _step_problem:
-                print(_step_problem)
-                ok = False
-            elif not _errata_may_carry(_result["breaking"], _cur_t[0]):
-                print(f"public API diff vs {_prev_tag}: the snapshot diff breaks the public API, which a '### Breaking (errata)' heading may not carry in 1.x (round-17 F17-PM-01) - errata may label only removed theme keys (the dead-XAML-token exception in docs/SEMVER.md); a public-API break requires a MAJOR step")
-                ok = False
-            elif _breaking_diff and not _heading_ok:
-                if _cur_t[0] == 1:
-                    print(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - 1.x MINOR/PATCH releases must not break the public API (F14-PM-01/F15-PM-01/F15-PM-07); only a deliberate '### Breaking (errata)' heading may label such a diff, and a plain Breaking marker no longer suffices")
-                else:
-                    print(f"public API diff vs {_prev_tag}: reasons={_result['reasons'][:3] or None}, removed theme keys={_removed_keys[:5] or None} - a MAJOR with this diff must carry a '### Breaking' heading in its CHANGELOG section (F14-PM-02)")
-                ok = False
-            elif _breaking_diff:
-                if not _subsection_bullets(_heading_re):
-                    print(f"CHANGELOG.md [{distinct[0]}]: the breaking heading carries no bullet (F15-PM-03) - name what was sealed/removed and what replaces it")
-                    ok = False
-                _missing = _missing_names(_result["removed_names"] + _result["removed_lines"],
-                                          [_subsection_body(_section, _heading_re), _migration_current_bullet])
-                if _missing:
-                    print(f"CHANGELOG.md [{distinct[0]}] / MIGRATION bullet do not name removed API members (F15-PM-03): {', '.join(_missing[:8])} - name every removed member/type in the section or the migration bullet")
-                    ok = False
-                _missing_keys = _missing_names(_removed_keys, [_migration_current_bullet])
-                if _missing_keys:
-                    print(f"docs/MIGRATION.md bullet for {distinct[0]} does not name removed theme keys (F15-PM-07): {', '.join(_missing_keys[:8])} - the migration bullet must name every removed key so consumers learn of the fail-fast break before upgrading")
-                    ok = False
-                if _cur_t[0] == 1 and _removed_keys:
-                    _errata_body = _subsection_body(_section, _heading_re)
-                    _removed_body = _subsection_body(_section, r"^###\s+Removed\b.*$")
-                    _notes_path = ROOT / "docs" / "releases" / f"{distinct[0]}.md"
-                    _notes_text = _notes_path.read_text(encoding="utf-8-sig") if _notes_path.exists() else None
-                    for _code in _errata_document_problems(_removed_keys, _errata_body, _removed_body, _notes_text):
-                        if _code == "keys-not-named":
-                            print(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not named in the Breaking (errata) or Removed bullets (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_errata_body, _removed_body])[:8])} - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
-                        elif _code == "removed-section-missing":
-                            print(f"CHANGELOG.md [{distinct[0]}]: removed theme keys are not listed under a '### Removed' subsection (F21-CON-07) - condition (b) of the dead-XAML-token exception (docs/SEMVER.md)")
-                        elif _code == "notes-missing":
-                            print(f"docs/releases/{distinct[0]}.md is missing (F21-CON-07): the dead-XAML-token errata release notes must name the removed keys or state the fail-fast consequence (condition d, docs/SEMVER.md)")
-                        else:
-                            print(f"docs/releases/{distinct[0]}.md: removed theme keys are neither named nor covered by fail-fast wording (F21-CON-07): {', '.join(_missing_names(_removed_keys, [_notes_text or ''])[:8])} - condition (d) of the dead-XAML-token exception (docs/SEMVER.md)")
-                        ok = False
-                    _referenced_keys = []
-                    _unverifiable = False
-                    for _k in _removed_keys:
-                        _ref = _theme_key_referenced(_prev_tag, _k)
-                        if _ref is None:
-                            _unverifiable = True
-                        elif _ref:
-                            _referenced_keys.append(_k)
-                    if _referenced_keys:
-                        print(f"removed theme keys are still referenced by shipped src at {_prev_tag} (F21-CON-07): {', '.join(_referenced_keys[:8])} - condition (a) of the dead-XAML-token exception (docs/SEMVER.md): only an unreferenced dead token may ride errata")
-                        ok = False
-                    if _unverifiable:
-                        print(f"prev-tag src scan for removed theme keys could not run vs {_prev_tag} (F21-CON-07) - run --check from a full checkout with tags so errata condition (a) is verifiable")
-                        ok = False
-            if _result["deprecated_transitions"]:
-                _dep_missing = _missing_names(_result["deprecated_names"],
-                                              [_subsection_body(_section, r"^###\s+Deprecated\b.*$")])
-                if _dep_missing:
-                    print(f"public API snapshot vs {_prev_tag}: {_result['deprecated_transitions']} existing member/type(s) newly marked [Obsolete] but not named under '### Deprecated' (F16-PM-05): {', '.join(_dep_missing[:8])} - name every newly deprecated member/type in the Deprecated subsection of CHANGELOG.md [{distinct[0]}]")
-                    ok = False
-                _dep_body = _subsection_body(_section, r"^###\s+Deprecated\b.*$")
-                _dep_noremoval = [n for n in _result["deprecated_names"] if not _bullet_states_removal(_dep_body, n)]
-                if _dep_noremoval:
-                    print(f"public API snapshot vs {_prev_tag}: newly deprecated member(s)/type(s) whose '### Deprecated' bullet states no removal version (F17-PM-06): {', '.join(_dep_noremoval[:8])} - state the removal version in the bullet (for example 'removal version 2.0.0') so the two-MINOR deprecation floor in docs/SEMVER.md is checkable")
-                    ok = False
-            _prev_t = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
-            _kind = _step_kind(_prev_t, _cur_t) if _prev_t else None
-            if _kind == "patch":
-                _patch_additions = (list(_result["additions"])
-                                    + [f"theme key {k}" for k in _added_keys]
-                                    + [f"theme key value {k}" for k in _changed_keys])
-                if _patch_additions:
-                    print(f"PATCH release {distinct[0]} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
-                    ok = False
-            _inv_path = ROOT / "docs" / "2.0-REMOVALS.md"
-            if not _inv_path.exists():
-                print("docs/2.0-REMOVALS.md is missing (F15-PM-06): generate it with python3 tools/gen_2_0_removals.py")
-                ok = False
-            else:
-                import importlib.util as _ilu
-                _spec = _ilu.spec_from_file_location("gen_2_0_removals", ROOT / "tools" / "gen_2_0_removals.py")
-                _gen_mod = _ilu.module_from_spec(_spec)
-                _spec.loader.exec_module(_gen_mod)
-                _expected_inv = _gen_mod.generate(_new_text, _first_deprecated_versions(_new_text, distinct[0]))
-                _actual_inv = _inv_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-                if _actual_inv != _expected_inv:
-                    print("docs/2.0-REMOVALS.md has drifted from the snapshot [Obsolete] markers (F15-PM-06): regenerate with python3 tools/gen_2_0_removals.py")
-                    ok = False
-                _old_inv_run = subprocess.run(["git", "show", f"{_prev_tag}:docs/2.0-REMOVALS.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
-                if _old_inv_run.returncode != 0:
-                    print(f"docs/2.0-REMOVALS.md at {_prev_tag} could not be read (F16-PM-05) - run --check from a full checkout with tags")
-                    ok = False
-                else:
-                    _old_inv_text = _old_inv_run.stdout[1:] if _old_inv_run.stdout.startswith(chr(65279)) else _old_inv_run.stdout
-                    _lifted = sorted(_inventory_names(_old_inv_text) - _inventory_names(_actual_inv) - set(_result["removed_names"]))
-                    if _lifted:
-                        _lift_body = (_subsection_body(_section, r"^###\s+Deprecated\b.*$")
-                                      + "\n" + _subsection_body(_section, r"^###\s+Changed\b.*$"))
-                        _lift_missing = [n for n in _lifted
-                                         if len(_missing_names([n, n.rsplit(".", 1)[-1]], [_lift_body])) == 2]
-                        if _lift_missing:
-                            print(f"docs/2.0-REMOVALS.md entries left the 2.0 inventory vs {_prev_tag} without being removed or named (F16-PM-05): {', '.join(_lift_missing[:8])} - an un-deprecation must be named under '### Deprecated' or '### Changed' in CHANGELOG.md [{distinct[0]}]")
-                            ok = False
-                if _kind == "major" and not _breaking_diff and not (set(_result["removed_names"]) & _inventory_names(_actual_inv)):
-                    print(f"MAJOR release {distinct[0]} carries no breaking diff vs {_prev_tag} (F16-PM-04): a 2.0.0 must remove inventoried [Obsolete] entries (docs/2.0-REMOVALS.md) or carry a breaking API diff")
-                    ok = False
-                if _kind == "major":
-                    _dep_first = _first_deprecated_versions(_new_text, distinct[0])
-                    _trains = sorted({(t[0], t[1]) for t in _merged_tag_versions()} | {_cur_t[:2]})
-                    _inv_now = _inventory_names(_actual_inv)
-                    _removed_set = set(_result["removed_names"])
-                    _floor_bad = []
-                    for _inv_name in sorted(_inv_now):
-                        _base = _inv_name.split("(")[0]
-                        if _inv_name not in _removed_set and _base not in _removed_set and _base.rsplit(".", 1)[-1] not in _removed_set:
-                            continue
-                        _dep_s = _dep_first.get(_base)
-                        if not _dep_s:
-                            continue
-                        _dep_t = tuple(int(p) for p in _dep_s.split("."))[:2]
-                        _elapsed = sum(1 for _t in _trains if _dep_t < _t < _cur_t[:2])
-                        if _elapsed < 2:
-                            _floor_bad.append(_inv_name)
-                    if _floor_bad:
-                        print(f"MAJOR release {distinct[0]} removes inventoried entries deprecated for fewer than two MINOR trains (F17-PM-06): {', '.join(_floor_bad[:8])} - the deprecation floor in docs/SEMVER.md requires at least two MINOR releases between first deprecation and removal")
-                        ok = False
-        elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
-            print("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
-        else:
-            print(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
-            ok = False
+    # Snapshot classification (round-24 F24-ARCH-01 extraction): _snapshot_problems.
+    for _problem in _snapshot_problems(distinct, changelog, _migration_current_bullet):
+        print(_problem)
+        ok = False
 
     # PERF verification (round-23 F23-ARCH-01 extraction): _perf_problems.
     for _problem in _perf_problems():

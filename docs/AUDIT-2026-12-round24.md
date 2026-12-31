@@ -325,7 +325,7 @@ Human-owned items (not slices):
 
 ## 5. Ship log
 
-- **24-A Demo shell start selection** — pending
+- **24-A Demo shell start selection** — shipped 2026-12-31 as PATCH 2.2.13: slice `f614d34`, PERF re-record `277785c` (run 52933543339, coverage 67.18 raw / 67.2 quoted, counts 830/96), Release `477d98a`, tag `v2.2.13` at `477d98a` (tag run 52935260710 FULL, exactly 4 assets, SBOM 13 components / 4 Nice3point purls spot-checked); production shell assigns the restored page item directly in the constructor and in `HomeCommand` instead of the no-op `SelectedIndex = 0`, the Browse fallback surfaces its message as a tooltip when no `CrystalWindow` shell hosts it, and the drawer fact pins the construction-time selection and the ListView wiring (filtered collection, `SelectedItem` only) at the source; slice CI 52933543339 (Test green, Build red on PERF currency), PERF CI 52934252756 and release CI 52934834491 FULL green.
 - **24-B Docs tails** — pending
 - **24-C Verifier total shape + gen-locks SDK** — pending
 - **24-D Library guards batch 2** — pending

@@ -262,6 +262,8 @@ the variable at each release and remove it as soon as the secret lands.
 
 **Pause resumption from 2.3.0 (round-23 F23-PM-01, recorded 2026-12-30):** the supersession above is scoped to completing audit round 22, and round 22 is complete, so the PATCH-only pause stands again from train 2.3.0: no MINOR train at or past 2.3.0 ships re-forgiven until the first real publish or a fresh dated owner decision for that train, recorded as `- **Pause decision for X.Y.0** — decided YYYY-MM-DD: publish|github-only <reason>` (a `pause` outcome records that the train does not ship). `--check` enforces the dated artefact from 2.3.0 onward (a `published` stamp exempts its train); this paragraph records the mechanism, not the decision — the decision itself is the `BIMSoftwareDev` account owner's, recorded at train time. PATCH releases on the 2.2.x line continue under the #29 stamp.
 
+- **Pause decision for 2.3.0** — decided 2026-12-31: github-only for now; the owner keeps distribution on GitHub releases and defers nuget.org publication until a NUGET_API_KEY is provisioned (owner decision recorded at round-24 close, 2026-12-31)
+
 **Publish floor (F9-OPS-01):** the manual Publish workflow supports releases **>= v1.3.7** (its
 exact-set verifier asserts the SBOM + attestation asset set; `>= v1.2.0` carries snupkg attestations).
 Older releases fail its exact-set assert by design.

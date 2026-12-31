@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.13] — 2026-12-31
+
+### Changed
+
+- The demo shell now reliably starts on the restored page: a fresh install and a returning start left on Home show the Home page instead of an empty content host, because construction assigns the selected item directly instead of relying on a no-op index assignment (round-24 F24-UXW-01).
+- The demo landing-page Browse action now surfaces its unavailable-drawer message on the triggering element when the host window is not a CrystalWindow shell, instead of staying silent outside the shipped shell (round-24 F24-UXW-02).
+- The demo drawer filter guard now also pins the ListView wiring at the XAML source (filtered collection plus SelectedItem only), so a SelectedIndex binding cannot creep back onto the filtered view behind the view-model fact (round-24 F24-UXW-03).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 17, harvest tool tests 12, coverage floor 64.0% against the 67.2% recording (PERF re-recorded from run 52933543339; PERF CI 52934252756 FULL green).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.12] — 2026-12-30
 
 ### Changed

@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.12" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.13" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.13** — Demo-only train (round-24 slice 24-A): no library API, XAML theme or package-shape change in shipped code, so upgrading is a plain PackageReference version bump; projects copying demo code get a shell that starts on the restored page (fresh and returning-at-Home starts included), a Browse fallback that surfaces its message without a CrystalWindow host, and a drawer-filter guard pinned at the XAML wiring level (see CHANGELOG).
 - **2.2.12** — Architecture consolidation train (round-23 slice 23-I): no public API, theme-token or package-shape changes, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the extracted release-check stamp and PERF phases, the lambda-pin SDK-bump revisit trigger, the shared RevitApiVersion pin with parameterized ref layout and recorded test-project shape decision, and per-kind indirect-coverage pointers for the behavioral snapshot-only types (see CHANGELOG).
 - **2.2.11** — Test-, tooling- and CI-only train (round-23 slice 23-H): no public API, theme-token or package-shape changes, so upgrading is a plain PackageReference version bump; maintainers porting the harness get the exact Highlight/HighlightText pins, the derived-pacing census kinds, the hardened publish verifier (satellite assemblies, full SBOM dependency edges, honest >=2.0.0 floor), the global.json-pinned tested legs and the plain-net10.0/windows-2025 comment sweep (see CHANGELOG).
 - **2.2.10** — Library small guards (round-23 slice 23-G): no public API, theme-token or package-shape changes, so upgrading is a plain PackageReference version bump; review any code that sets radio indicator/dot sizes or scroll bar thumb thicknesses to negative or infinite values, which now reject at set time (NaN remains auto for the radio sizes), and note that `ScrollBarAssist.ThumbMinLength` is now honored by the thumb templates (24 by default, 18 compact) instead of being ignored (see CHANGELOG).

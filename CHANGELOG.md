@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.26] — 2026-12-31
+
+### Changed
+
+- The version checker internals are decomposed with no behavior change: the MIGRATION walkthrough and dated CHANGELOG section phases are extracted from `check()` behind the same one-mechanism output, `_perf_problems` is split into currency/budget/floor/headroom sub-phases sharing one ordered problem list (waiver notes now return through the phase contract), and `_snapshot_problems` is split into errata-key, deprecated-transition and inventory-lift helpers with its waiver note on the same contract; problem strings, order and exit codes are characterisation-pinned by the unchanged classifier suite (round-25 F25-ARCH-01, F25-ARCH-02, F25-ARCH-03).
+- The snapshot-only triage breakdown (14 event-args shapes, 100 other shape-only types, 36 behavioural candidates) is now machine-pinned beside the inventory list itself, including the six pure dialog/window shapes staying outside the behavioural list, so a reclassification cannot drift silently (round-25 F25-ARCH-04).
+- The phantom LogicCore link project is documented in CONTRIBUTING: a plain net10.0 library with no sources of its own that links four pure template helpers plus `FiniteDoubleParsing.cs` for Linux coverlet measurement (round-25 F25-ARCH-05).
+- The SideNavigation subclass-call wiring is documented at the definition, at the base `InitItems` end, and at the `NavigationRail` call site: an override that skips base must repeat the synthesized-name pass itself, and forgetting it silently leaves label-less items unnamed (round-25 F25-ARCH-06).
+- Gates: net10 tests 842, LogicTests 98, classifier suite 100, verifier suite 19, harvest tool tests 16, workflow bindings 12 (5 skipped), coverage floor 64.0% against the 67.3% recording from run 52993695101 at `697091c` (slice CI chain 52993695101 -> 52994334343 FULL, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.25] — 2026-12-31
 
 ### Changed

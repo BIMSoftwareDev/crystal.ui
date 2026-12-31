@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.18] — 2026-12-31
+
+### Changed
+
+- The release checker's pause-decision gate now matches its documented contract: the outcome enum is `publish|github-only` only (a `published` claim belongs to a probed published stamp), trigger-review boilerplate no longer counts as decision content, and a decision dated before the 2026-12-29 resumption instruction does not satisfy the train (round-24 F24-PM-01).
+- The PATCH citation duty now also gates the synonym paraphrases raises/refused/validates, with the step-2 prose stating explicitly that the stem list approximates the semantic duty and paraphrases outside the stems still rely on release-thread review (round-24 F24-PM-05).
+- The flaky-renewal procedure now names where the observing run id lives: per renewed row group in that train's CHANGELOG bullet, with the allowlist row format staying exactly three fields (round-24 F24-PM-02, incl. F24-QA-01).
+- Gates: net10 tests 832, LogicTests 96, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.2% recording (no re-record needed for this tools/docs train, the Build currency guard stayed green in slice CI 52950568531).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.17] — 2026-12-31
 
 ### Changed

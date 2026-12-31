@@ -45,7 +45,8 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   drop_third_party_licence=False, drop_third_party_copyright=False,
                   drop_first_party_licence=False, drop_nice3point_component=False,
                   drop_satellite=False, drop_library_depends_edge=False,
-                  drop_templates_depends_head=False) -> None:
+                  drop_templates_depends_head=False, extra_library_component=False,
+                  extra_dependency_entry=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     _lib_entries = [f'lib/{tfm}/Crystal.UI.dll' for tfm in lib_tfms]
@@ -107,11 +108,12 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     nice_refs = [f'pkg:nuget/{i}@{v}' for i in _nice_ids for v in ('2025.4.60', '2027.4.0')]
     if drop_nice3point_component:
         nice_refs = nice_refs[:-1]
+    _extra = [{'type': 'library', 'bom-ref': 'pkg:nuget/evil@1.0.0'}] if extra_library_component else []
     nice_nodes = [{'type': 'library', 'bom-ref': r} for r in nice_refs]
     sbom = {'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
-            'components': file_components + third + [library_node, templates_node] + nice_nodes, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}]}
+            'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
     (artifacts / SBOM).write_text(json.dumps(sbom), encoding='utf-8')
     digests[SBOM] = hashlib.sha256((artifacts / SBOM).read_bytes()).hexdigest()
     if corrupt_lib_digest:
@@ -186,6 +188,18 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(drop_templates_depends_head=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('F22-OPS-09', result.stdout + result.stderr)
+
+    def test_extra_library_component_fails(self):
+        # Round-24 F24-CON-02: an inserted SBOM component must fail the total-shape pin.
+        result = self.run_case(extra_library_component=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F24-CON-02', result.stdout + result.stderr)
+
+    def test_extra_dependency_entry_fails(self):
+        # Round-24 F24-CON-02: an inserted SBOM dependency entry must fail the total-shape pin.
+        result = self.run_case(extra_dependency_entry=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('F24-CON-02', result.stdout + result.stderr)
 
     def test_third_party_set_drift_fails(self):
         result = self.run_case(third_party=THIRD_PARTY - {'third-party/inter-font'})

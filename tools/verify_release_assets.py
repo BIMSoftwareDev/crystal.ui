@@ -109,6 +109,10 @@ def main() -> int:
     assert set(_deps.get(_library_ref, [])) == expected_third_party, f"SBOM library dependsOn {_deps.get(_library_ref)} != embedded third-party set (F22-OPS-09)"
     _tpl_deps = _deps.get(_templates_ref, [])
     assert len(_tpl_deps) == 5 and _tpl_deps[0] == _library_ref and set(_tpl_deps[1:]) == set(_nice), f"SBOM Templates dependsOn {_tpl_deps} != [library] + Nice3point set (F22-OPS-09)"
+    # Total shape (round-24 F24-CON-02): the subsets above are pinned exactly, and so is
+    # their sum - an inserted component or dependency entry cannot ride through.
+    assert len(sbom.get('components', [])) == 13, f"SBOM components {len(sbom.get('components', []))} != 13 (3 files + 4 third-party + library + Templates + 4 Nice3point) (F24-CON-02)"
+    assert len(sbom.get('dependencies', [])) == 2 and set(_deps) == {_library_ref, _templates_ref}, f"SBOM dependency entries {sorted(str(r) for r in _deps)} != library + Templates (F24-CON-02)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             continue

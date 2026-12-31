@@ -158,6 +158,44 @@ class MainTests(unittest.TestCase):
 
 
 class GoldenCopyTests(unittest.TestCase):
+    def test_find_trx_warns_when_multiple_candidates(self):
+        # Round-24 F24-QA-03: more than one TRX in the leg dir warns on stderr, first wins.
+        with tempfile.TemporaryDirectory() as tmp:
+            leg = pathlib.Path(tmp) / "test-results-net10"
+            leg.mkdir()
+            (leg / "b.trx").write_text("<x/>", encoding="utf-8")
+            (leg / "a.trx").write_text("<x/>", encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                found = harvest.find_trx(tmp, "net10")
+            self.assertEqual("a.trx", found.name)
+            self.assertIn("warning", err.getvalue())
+
+    def test_copy_goldens_missing_parity_golden_raises(self):
+        # Round-24 F24-QA-03: a parity pair whose golden the artifact did not refresh fails closed.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            golden = artifacts / "actual-goldens" / "views" / "other.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity.parent.mkdir(parents=True)
+            parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            with self.assertRaises(ValueError):
+                harvest.copy_goldens(artifacts, out_root, root)
+
+    def test_pinned_golden_total_sums_pinned_counts(self):
+        # Round-24 F24-QA-03: the pinned topology total is read from BaselineInventoryTests.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            path = root / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+            path.parent.mkdir(parents=True)
+            path.write_text('private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)\n'
+                            '    {\n        [""] = 25, ["views"] = 30, ["shell"] = 2,\n    };\n', encoding="utf-8")
+            self.assertEqual(57, harvest.pinned_golden_total(root))
+
     def test_copy_goldens_copies_baselines_and_docs_parity(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

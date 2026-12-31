@@ -60,7 +60,12 @@ def find_trx(artifacts_dir, leg):
     if not leg_dir.is_dir():
         return None
     candidates = sorted(leg_dir.rglob("*.trx"))
-    return candidates[0] if candidates else None
+    if candidates:
+        # Round-24 F24-QA-03: never pick silently when the artifact carries several TRX files.
+        if len(candidates) > 1:
+            print(f"warning: {len(candidates)} TRX candidates under {leg_dir} - using the first ({candidates[0].name}) (round-24 F24-QA-03)", file=sys.stderr)
+        return candidates[0]
+    return None
 
 
 def read_pinned(path):
@@ -154,15 +159,36 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
         dest.write_bytes(source.read_bytes())
         copied.append(dest)
     prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
+    copied_set = set(copied)
+    missing_parity = []
     for doc_rel, golden_rel in read_parity_pairs(repo_root):
         rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
         source = dest_root / rel
-        if source.is_file():
-            dest = Path(repo_root) / doc_rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(source.read_bytes())
-            copied.append(dest)
+        if source not in copied_set:
+            # Round-24 F24-QA-03: fail closed - a parity golden the artifact did not
+            # refresh must not leave a stale README screenshot behind a success report.
+            missing_parity.append(golden_rel)
+            continue
+        dest = Path(repo_root) / doc_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(source.read_bytes())
+        copied.append(dest)
+    if missing_parity:
+        raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
     return copied
+
+
+def pinned_golden_total(repo_root):
+    """Sum of BaselineInventoryTests.PinnedCounts, or None when the file/shape is absent."""
+    path = Path(repo_root) / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8-sig")
+    m = re.search(r"PinnedCounts\s*=\s*new\(StringComparer\.Ordinal\)\s*\{(.*?)\};", text, re.S)
+    if not m:
+        return None
+    values = [int(v) for v in re.findall(r'\[\s*"[^"]*"\s*\]\s*=\s*(\d+)', m.group(1))]
+    return sum(values) if values else None
 
 
 def main(argv=None):
@@ -240,10 +266,15 @@ def main(argv=None):
             out.write(f"error: no actual-goldens under {artifacts} - --copy-goldens needs the downloaded net10 artifact\n")
             return 2
         dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
-        copied = copy_goldens(artifacts, dest_root, root)
+        try:
+            copied = copy_goldens(artifacts, dest_root, root)
+        except ValueError as exc:
+            out.write(f"error: {exc}\n")
+            return 2
         for dest in copied:
             out.write(f"  golden copied to {dest}\n")
-        out.write(f"goldens: copied={len(copied)}\n")
+        on_disk = len([p for p in dest_root.rglob("*.png") if not p.name.endswith(".actual.png")])
+        out.write(f"goldens: copied={len(copied)} baselines-on-disk={on_disk} pinned={pinned_golden_total(root)} (round-24 F24-QA-03)\n")
 
     if args.run:
         out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {args.run} "

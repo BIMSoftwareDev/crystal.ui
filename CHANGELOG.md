@@ -4,6 +4,19 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.23] — 2026-12-31
+
+### Changed
+
+- Tree indent, tab spacing, divider gaps and popup placement offsets now fail fast on assignment of NaN or infinite values (sizes also on negatives), so a bad number can no longer flow into measure, render and placement geometry as NaN; documented sentinels stay: `Snackbar.SlideOffset` keeps NaN for the full-edge slide and the popup offsets still accept negative values (round-25 F25-CMP-01).
+- Revealing a password no longer steals focus back after the box was unloaded or hidden in the meantime: the queued focus restore now rechecks loaded and visible state at dispatch time (round-25 F25-CMP-02).
+- Copy-to-clipboard from the dialog host now retries without blocking the UI thread and tolerates the busy-clipboard `InvalidOperationException` case, matching the dialog copy path; failures are traced instead of surfacing from the click handler (round-25 F25-CMP-03).
+- The documented dependency-property validation inventory pinned in tests grew from 84 to 96 sites and now also fails on orphan validation tokens and on lambda expressions in the validation slot, so swapping a method-group check for a lambda can no longer ship invisibly; the Snackbar message-queue validation was renamed into the same IsValid shape (round-25 F25-CMP-04).
+- Corner-radius and elevation converters now collapse non-finite parameters to their neutral defaults (offset 2, multiplier 1) instead of propagating NaN into radii and blur (round-25 F25-CMP-05).
+- ScrollBar track repeat buttons are pinned non-tabbable in both orientations, twinning the Slider fact (round-25 F25-A11Y-02).
+- Gates: net10 tests 841, LogicTests 97, classifier suite 100, verifier suite 19, harvest tool tests 15, snapshot-only types 150 (four types gained name-referenced facts), coverage floor 64.0% against the 67.3% recording from run 52979473001 at `9977216` (slice CI chain 52978866061 -> 52979473001 -> 52980153725 -> 52980817284 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.22] — 2026-12-31
 
 ### Changed

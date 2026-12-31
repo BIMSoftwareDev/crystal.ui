@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.22] — 2026-12-31
+
+### Changed
+
+- Flaky exemptions can no longer be renewed silently at a MINOR train: rows renewed to the next MINOR must cite their observing run id in that train's CHANGELOG section (`run <id>` naming the renewed until-version), the CI gates parser now checks the until format as X.Y.Z and warns when an exempt class has recovered coverage, and an e2e fixture copy without the citation fails the release check on exactly that gate (round-25 F25-PM-01 canonical, incl. F25-QA-01).
+- The pause-decision gate gained a freshness horizon: a dated github-only/publish decision older than 366 days at bump time is stale and needs a fresh line (the recorded 2026-12-31 github-only decision for 2.3.0 is inside the window) (round-25 F25-PM-02).
+- Two phrase gates now bind values instead of sentences: the PATCH citation duty requires the word documented in the same bullet as the trigger wording, and the analyzer-pin record must state the actual `Directory.Build.props` pin when it states a version (classifier suite 98 to 100 cases) (round-25 F25-PM-03 canonical, incl. F25-CON-04).
+- The final-1.x support window is now mechanized: after 2027-03-29 the release check fails stale security-fix promises in the living docs, and the support texts state that fixes in the window ride the newest 2.x train only with no separate 1.44.x backport train (round-25 F25-PM-04 docs and date-gate half).
+- Gates: net10 tests 832, LogicTests 97, classifier suite 100, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.3% recording (no re-record needed for this tools/docs/CI train; slice CI 52975417426 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.21] — 2026-12-31
 
 ### Changed

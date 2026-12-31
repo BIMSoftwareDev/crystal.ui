@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.21" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.2.22" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.2.22** — Checker-hardening train (round-25 slice 25-A): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the flaky-renewal evidence gate ahead of the 2.3.0 train, the pause-decision freshness horizon, same-bullet PATCH citations, the pin-bound analyzer record and the support-window date gate (see CHANGELOG).
 - **2.2.21** — Architecture-remainder train (round-24 slice 24-I, closing round 24): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the extracted snapshot-classification phase in the release checker and the corrected snapshot-only triage in EXECUTED-COVERAGE (see CHANGELOG).
 - **2.2.20** — Pins-completion train (round-24 slice 24-H): no library API, XAML resource, theme-token or package-shape changes (two source comments and one XAML discipline comment only), so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the completed motion census, the completed Metrics enumeration, corrected SideNavigation comments and a complete god-project acceptance list (see CHANGELOG).
 - **2.2.19** — Performance-measurement train (round-24 slice 24-G): no library API, XAML, theme or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers get the FreshProbe median-of-3 calibration with loose smoke budgets, the SetTheme/pumped watch warnings with a recorded revisit trigger, asserted perf methodology pins, and the RunVisual plus theme-restore test inventories (see CHANGELOG).

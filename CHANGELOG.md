@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.15] — 2026-12-31
+
+### Changed
+
+- The publish gate now also asserts the total SBOM shape (13 components: 3 files + 4 third-party + library + Templates + 4 Nice3point; exactly the library and Templates dependency entries), so an inserted component or dependency entry fails verification instead of riding through behind the exact subset pins (round-24 F24-CON-02).
+- The manual lock-regeneration workflow now installs the global.json-pinned SDK like every other workflow leg, instead of floating the newest 10.0.x band (round-24 F24-OPS-02).
+- The golden harvest now fails closed when a README-parity golden was not refreshed by the artifact, prints copied vs baselines-on-disk vs the pinned topology total, and warns when an artifact carries more than one TRX instead of silently taking the first (round-24 F24-QA-03).
+- Gates: net10 tests 830, LogicTests 96, classifier suite 98, verifier suite 19, harvest tool tests 15, coverage floor 64.0% against the 67.2% recording (no re-record needed for this tools/CI train, the Build currency guard stayed green in slice CI 52940601090).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` 18.13.4 remains the latest published version; no pin change in this train.
+
 ## [2.2.14] — 2026-12-31
 
 ### Changed

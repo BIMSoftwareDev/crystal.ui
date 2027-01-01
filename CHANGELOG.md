@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.2] — 2027-01-01
+
+### Changed
+
+- Living documentation now passes one derived en-US gate set: British spellings, the licence noun and retired plural-leg phrasing are scanned across the whole living doc set instead of hand-picked files, and the final-1.x support promise scan derives from the same set (round-26 F26-DOCS-02, F26-DOCS-04, F26-DOCS-05, F26-I18N-02).
+- Every README headline now pins its target tokens in the headline segment itself (the generated nuget README included), so a satellite cannot move its Revit 2025.5 mention into body text and still pass (round-26 F26-I18N-01).
+- The localization guide now names the error dialog's localized inner-exception separator lines and draws the boundary against the unlocalized exception detail inside them (round-26 F26-I18N-03).
+- The roadmap known-issues list no longer claims cold process starts are unmeasured; it now matches the fresh-process smoke budgets recorded in PERF (round-26 F26-DOCS-01).
+- The upstream policy recount is refreshed at the current tree, and the revival procedure now pins the fetch refspec in config, names the Get-literal bijection guard, and recounts against the new baseline when the tag moves (round-26 F26-UP-01, F26-UP-02, F26-UP-03, F26-UP-04, F26-DOCS-03).
+- Gates: net10 tests 846, LogicTests 102, classifier suite 106, verifier suite 33, harvest tool tests 21, workflow bindings 12 (5 skipped), recorder tests 11, coverage floor 64.0% against the 67.3% recording from run 53121405235 at `ec0a355` (slice 26-G CI chain 53121405235 -> 53121854139 -> 53122408213 FULL, PERF re-recorded at this train, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.1] — 2027-01-01
 
 ### Changed

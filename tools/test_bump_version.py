@@ -974,13 +974,23 @@ class CheckEndToEndTests(unittest.TestCase):
             mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
-        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to 2.4.0 after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n', 1)
+        _fixture_entry = '- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to 2.4.0 after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n'
+        if _tree_version == '2.3.0':
+            # On the real 2.3.0 train the dated section already exists and the bump
+            # below is skipped, so the fixture entry lands in that section directly
+            # instead of starting life under [Unreleased] for the bump to move.
+            _m = re.search(r'^## \[2\.3\.0\].*$', ctext, re.M)
+            assert _m, 'fixture 2.3.0 section'
+            ctext = ctext[:_m.end() + 1] + chr(10) + _fixture_entry + ctext[_m.end() + 1:]
+        else:
+            ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n' + _fixture_entry, 1)
         changelog.write_text(ctext, encoding='utf-8')
         # The fixture release renews flaky expirations at its own train, exactly as a
         # real train reaching an until-version must (round-22 F22-QA-01).
         _allow = dest / '.github/coverage-allowlist.txt'
         _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace('flaky\t2.3.0\t', 'flaky\t2.4.0\t'), encoding='utf-8')
-        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.3.0'], cwd=dest, check=True, capture_output=True, text=True)
+        if _tree_version != '2.3.0':
+            subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.3.0'], cwd=dest, check=True, capture_output=True, text=True)
         (dest / 'docs/releases/2.3.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', 'fixture 2.3.0')
@@ -1019,7 +1029,9 @@ class CheckEndToEndTests(unittest.TestCase):
         # fixture train's CHANGELOG section reddens --check on exactly that gate.
         root = self._case_copy('flakynorun')
         changelog = root / 'CHANGELOG.md'
-        kept = [l for l in changelog.read_text(encoding='utf-8-sig').splitlines() if 'observing run 12345678901' not in l]
+        # Round-26 slice 26-E: on the real 2.3.0 train the section carries its own
+        # observing-run citations, so the mutation strips every run-id citation line.
+        kept = [l for l in changelog.read_text(encoding='utf-8-sig').splitlines() if not re.search(r"\brun\s+`?\d{5,}`?", l)]
         changelog.write_text('\n'.join(kept) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)

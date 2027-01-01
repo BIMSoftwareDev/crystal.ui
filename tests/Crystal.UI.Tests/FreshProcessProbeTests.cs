@@ -18,7 +18,7 @@ namespace Crystal.UI.Tests;
 /// summary line, round-24 F24-PERF-02); the fact asserts each spawn produced finite
 /// segments and that the medians sit inside loose smoke budgets calibrated in
 /// round-24 F24-QA-07 and tightened in round-25 F25-QA-06 (about 3x the recorded
-/// maxima: icons 236.4, theme 554.0, show 604.0, total 1334.5 ms; the budgets are
+/// maxima: icons 236.4, theme 554.0, show 704.5, total 1455.8 ms; the budgets are
 /// the Fresh*BudgetMs constants below, also read by the PERF recorder). The recorded
 /// medians ride the startup-perf artifact into docs/PERF.md and are transcribed
 /// report-only values: the smoke budgets above are the asserted guard, the
@@ -28,7 +28,7 @@ public sealed class FreshProcessProbeTests
     private readonly ITestOutputHelper _output;
 
     // Fresh-process smoke budgets (round-25 F25-QA-06): about 3x the recorded maxima
-    // (icons 236.4, theme 554.0, show 604.0, total 1334.5 ms); the PERF recorder
+    // (icons 236.4, theme 554.0, show 704.5, total 1455.8 ms); the PERF recorder
     // reads these constants for its sanity backstop instead of detached literals.
     private const int FreshIconsBudgetMs = 600;
     private const int FreshThemeBudgetMs = 1500;

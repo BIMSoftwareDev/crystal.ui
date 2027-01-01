@@ -441,15 +441,15 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
         print('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
     t, label, date_str = apply_segments(t, data, _label_arg, _date_arg, full, _run_id, _set_budget,
                                         pumped_watch=_pumped_watch, watch_state=_watch_state)
-    # Coverage sentence: the recording triple is the LAST match (the paragraph
-    # also quotes a historical triple first).
-    cov_matches = list(re.finditer(r'[\d.]+ % \(net10\.0-windows\)', t))
-    assert cov_matches, 'coverage sentence'
-    mm = cov_matches[-1]
-    t = t[:mm.start()] + f"{cov[0]:.1f} % (net10.0-windows)" + t[mm.end():]
-    _bm = re.search(r"branch coverage [\d.]+ %", t)
-    assert _bm, 'branch coverage sentence'
-    t = t[:_bm.start()] + f"branch coverage {branch_cov[0]:.1f} %" + t[_bm.end():]
+    # Coverage sentence (round-27 F27-PERF-01): the recording sentence carries
+    # both rates in one anchored shape and must match exactly once; the
+    # paragraph's historical 1.10.0 quote has a different shape and is never
+    # rewritten. Keep this pattern byte-identical to the gate's in
+    # tools/bump_version.py (_perf_floor_problems).
+    _cov_matches = list(re.finditer(r'([\d.]+) % \(net10\.0-windows; branch coverage ([\d.]+) %\)', t))
+    assert len(_cov_matches) == 1, ('coverage recording sentence', len(_cov_matches))
+    mm = _cov_matches[0]
+    t = t[:mm.start()] + f"{cov[0]:.1f} % (net10.0-windows; branch coverage {branch_cov[0]:.1f} %)" + t[mm.end():]
 
     # Test-count sentence: counts read from the pinned test-name lists.
     def count_names(rel):
@@ -459,10 +459,12 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
     counts = [count_names(f'.github/test-names/test-results-{l}.txt') for l in LEGS]
     logic_count = count_names('.github/test-names/test-results-logic.txt')
     short_label = re.sub(r' harvest CI run$', '', label)
+    # Round-27 F27-PERF-01: exactly-one anchored counts sentence, same pattern
+    # shape as the gate's in tools/bump_version.py (_perf_rep_problems).
     cnt_matches = list(re.finditer(r'\(\d+ net10\.0-windows at (?:the )?[^,]+ recording, '
                                    r'plus the plain-net10\.0 LogicTests suite of \d+ cases', t))
-    assert cnt_matches, 'test-count sentence'
-    mm = cnt_matches[-1]
+    assert len(cnt_matches) == 1, ('test-count sentence', len(cnt_matches))
+    mm = cnt_matches[0]
     t = t[:mm.start()] + (f"({counts[0]} net10.0-windows "
                           f"at {short_label} recording, plus the plain-net10.0 LogicTests suite of {logic_count} cases") + t[mm.end():]
     return t, bom, p, label, date_str, counts, logic_count

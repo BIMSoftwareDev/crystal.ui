@@ -929,7 +929,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -1167,6 +1167,63 @@ class CheckEndToEndTests(unittest.TestCase):
         out = result.stdout + result.stderr
         self.assertIn('docs/3.png', out)
         self.assertIn('F26-UXW-01', out)
+
+    def _perf_case(self, name, mutate):
+        # Round-27 F27-PERF-03: one clone-fixture PERF.md mutation per 26-C
+        # hardening check, asserting the specific gate problem fires.
+        root = self._case_copy(name)
+        perf = root / 'docs/PERF.md'
+        text = perf.read_text(encoding='utf-8-sig')
+        text2 = mutate(text)
+        self.assertNotEqual(text, text2)
+        perf.write_text(text2, encoding='utf-8')
+        return self._run_check(root)
+
+    def test_perf_fresh_quote_removed_from_budgets_fails(self):
+        def mutate(text):
+            quote = 'icons 600 ms, theme 1500 ms, show 2000 ms, total 4000 ms'
+            at = text.rfind(quote)
+            assert at >= 0
+            return text[:at] + text[at + len(quote):]
+        result = self._perf_case('perffreshquote', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('fresh-budget quotes drift', result.stdout + result.stderr)
+
+    def test_perf_fresh_median_over_budget_fails(self):
+        def mutate(text):
+            new, n = re.subn(r'first window in a fresh process \(report only\): icons [\d.]+ ms',
+                             'first window in a fresh process (report only): icons 9999.0 ms', text, count=1)
+            assert n == 1
+            return new
+        result = self._perf_case('perffreshmedian', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('fresh medians/ranges vs Fresh*BudgetMs', result.stdout + result.stderr)
+
+    def test_perf_watch_token_flipped_fails(self):
+        def mutate(text):
+            assert text.count('watch: clear') >= 1
+            return text.replace('watch: clear', 'watch: raised', 1)
+        result = self._perf_case('perfwatchflip', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('watch token drift', result.stdout + result.stderr)
+
+    def test_perf_pumped_table_pair_edited_fails(self):
+        def mutate(text):
+            new, n = re.subn(r'(\| Theme switch Light[^|]*\|) [\d.]+ ms / [\d.]+ ms', r'\1 1.1 ms / 1.1 ms', text, count=1)
+            assert n == 1
+            return new
+        result = self._perf_case('perfpumpedtable', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('pumped table minima drift', result.stdout + result.stderr)
+
+    def test_perf_dark_recording_over_budget_fails(self):
+        def mutate(text):
+            new, n = re.subn(r'Dark theme builds recorded [\d.]+ ms', 'Dark theme builds recorded 999.9 ms', text, count=1)
+            assert n == 1
+            return new
+        result = self._perf_case('perfdarkbudget', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('not under ThemeBudgetMs', result.stdout + result.stderr)
 
     def test_wrong_gate_total_literal_fails(self):
         # Round-20 F20-OPS-02: a per-TFM literal drifting from its pinned list

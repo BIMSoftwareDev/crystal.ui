@@ -10,7 +10,11 @@ fixtures, mirroring the classifier suite's fixture-clone style.
 
 import importlib.util
 import pathlib
+import shutil
+import subprocess
+import tempfile
 import unittest
+import unittest.mock
 
 _spec = importlib.util.spec_from_file_location(
     "perf_rerecord", pathlib.Path(__file__).with_name("perf_rerecord.py"))
@@ -114,6 +118,93 @@ class ValidateMeasurementsTests(unittest.TestCase):
             synthetic_data(set_reps=hot), self.tests_src)
         self.assertTrue(raised)
         self.assertTrue(any('F24-PERF-01 watch' in w for w in warnings), warnings)
+
+
+class CollectCoverageTests(unittest.TestCase):
+    def _write_cov(self, artifacts, name, line, branch):
+        d = artifacts / 'test-results-net10'
+        d.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(f'<coverage line-rate="{line}" branch-rate="{branch}"/>', encoding='utf-8')
+
+    def test_collect_coverage_takes_min_across_duplicates(self):
+        # Round-27 F27-PERF-02: duplicate coverage reports must agree within
+        # 0.1 and the minimum is transcribed.
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = pathlib.Path(tmp)
+            self._write_cov(artifacts, 'coverage-net10.xml', 0.674, 0.465)
+            self._write_cov(artifacts, 'coverage-net10-2.xml', 0.673, 0.464)
+            cov, branch = rr._collect_coverage(artifacts)
+            self.assertAlmostEqual(67.3, cov[0], places=6)
+            self.assertAlmostEqual(46.4, branch[0], places=6)
+
+    def test_collect_coverage_disagreement_asserts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = pathlib.Path(tmp)
+            self._write_cov(artifacts, 'coverage-net10.xml', 0.674, 0.465)
+            self._write_cov(artifacts, 'coverage-net10-2.xml', 0.600, 0.464)
+            with self.assertRaises(AssertionError):
+                rr._collect_coverage(artifacts)
+
+
+class ScenarioTextTests(unittest.TestCase):
+    def test_scenario_text_excludes_longer_suffixes(self):
+        # Round-27 F27-PERF-02: a file whose suffix merely extends the wanted
+        # scenario suffix must not be picked (or make the pick ambiguous).
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = pathlib.Path(tmp)
+            d = artifacts / 'test-results-net10'
+            d.mkdir(parents=True)
+            suffix = rr.SUFFIXES['icons'] if hasattr(rr, 'SUFFIXES') else rr.SUFFIX['icons']
+            (d / f'startup-perf-plain-{suffix}.md').write_text('WANT', encoding='utf-8')
+            (d / f'startup-perf-plain-{suffix}-extra.md').write_text('NOPE', encoding='utf-8')
+            self.assertEqual('WANT', rr.scenario_text(artifacts, 'net10', 'icons'))
+
+
+class RenderPerfTests(unittest.TestCase):
+    def _fixture_root(self, root, perf_text=None):
+        (root / 'docs').mkdir(parents=True)
+        src_perf = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig') if perf_text is None else perf_text
+        (root / 'docs' / 'PERF.md').write_text(src_perf, encoding='utf-8')
+        names = root / '.github' / 'test-names'
+        names.mkdir(parents=True)
+        for leg in ('net10', 'logic'):
+            shutil.copyfile(ROOT / '.github' / 'test-names' / f'test-results-{leg}.txt', names / f'test-results-{leg}.txt')
+        subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+        subprocess.run(['git', 'add', '-A'], cwd=root, check=True)
+        subprocess.run(['git', '-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'fixture'], cwd=root, check=True)
+        return root
+
+    def _render(self, root):
+        tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests'
+                     / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
+        H, set_budget, pumped_watch, _raised, _w = rr._validate_measurements(synthetic_data(), tests_src)
+        with unittest.mock.patch.object(rr, 'ROOT', root):
+            return rr._render_perf(synthetic_data(), H, tests_src, [70.0], [50.0],
+                                   set_budget, pumped_watch, False,
+                                   'the test recording', '2027-01-01', '12345678901')
+
+    def test_render_updates_only_the_anchored_recording_sentence(self):
+        # Round-27 F27-PERF-01/02: _render_perf rewrites the anchored
+        # coverage+branch recording sentence and the counts sentence, and
+        # never the historical 1.10.0 quote.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._fixture_root(pathlib.Path(tmp))
+            text, _bom, _p, _label, _date, counts, logic_count = self._render(root)
+            self.assertIn('58.0 % (net10.0-windows); the floor was raised', text)
+            self.assertIn('70.0 % (net10.0-windows; branch coverage 50.0 %)', text)
+            self.assertEqual([846], counts)
+            self.assertEqual(103, logic_count)
+            self.assertIn('(846 net10.0-windows at the test recording recording, plus the plain-net10.0 LogicTests suite of 103 cases', text)
+
+    def test_render_refuses_duplicate_recording_sentence(self):
+        # Round-27 F27-PERF-01: two anchored recording sentences refuse.
+        with tempfile.TemporaryDirectory() as tmp:
+            perf = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
+            dup = perf.replace('67.3 % (net10.0-windows; branch coverage 46.4 %)',
+                               '67.3 % (net10.0-windows; branch coverage 46.4 %) 67.3 % (net10.0-windows; branch coverage 46.4 %)', 1)
+            root = self._fixture_root(pathlib.Path(tmp), perf_text=dup)
+            with self.assertRaises(AssertionError):
+                self._render(root)
 
 
 if __name__ == '__main__':

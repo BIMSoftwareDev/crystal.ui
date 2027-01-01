@@ -910,6 +910,7 @@ jobs:
           Invoke-Checked { python tools/test_verify_release_assets.py }
           Invoke-Checked { python tools/test_workflow_bindings.py }
           Invoke-Checked { python tools/test_harvest_ci.py }
+          Invoke-Checked { python tools/test_perf_rerecord.py }
 
   build-test:
     name: Build and test (Windows)

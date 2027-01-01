@@ -1686,7 +1686,11 @@ def _perf_rep_problems(perf, problems, notes, recorded, changed) -> None:
             problems.append(f"docs/PERF.md worst-of-reps drift vs the pumped rep lists (round-25 F25-PERF-04): quoted {_worsts}, lists give {_calc_w}")
     if not re.search(r"first window in a fresh process \(report only\): icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms \(3-spawn ranges: icons [\d.]+ ms, theme [\d.]+ ms, show [\d.]+ ms, total [\d.]+ ms,", perf):
         problems.append("docs/PERF.md fresh-process segment lacks the medians+ranges shape (round-25 F25-PERF-04)")
-    _cnt_m = re.search(r"\((\d+) net10\.0-windows at [^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf)
+    # Round-27 F27-PERF-01: exactly-one anchored counts sentence (same shape as
+    # the recorder's in tools/perf_rerecord.py); _cnt_m stays None on 0 or 2+
+    # matches so the drift problem below fires either way.
+    _cnt_all = list(re.finditer(r"\((\d+) net10\.0-windows at (?:the )?[^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf))
+    _cnt_m = _cnt_all[0] if len(_cnt_all) == 1 else None
     _exp_counts = (_pinned_name_count(".github/test-names/test-results-net10.txt"),
                    _pinned_name_count(".github/test-names/test-results-logic.txt"))
     if not _cnt_m or _exp_counts[0] is None or _exp_counts[1] is None or (int(_cnt_m.group(1)), int(_cnt_m.group(2))) != _exp_counts:
@@ -1905,8 +1909,13 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         problems.append(f"docs/PERF.md fresh-budget drift: FreshProcessProbeTests constants unparseable ({_fresh_budgets}) - keep them in sync (round-26 F26-PERF-01)")
     else:
         _fquote = f"icons {_fresh_budgets[0]} ms, theme {_fresh_budgets[1]} ms, show {_fresh_budgets[2]} ms, total {_fresh_budgets[3]} ms"
-        if perf.count(_fquote) < 2:
-            problems.append(f"docs/PERF.md fresh-budget quotes drift: expected both PERF quotes to carry '{_fquote}', found {perf.count(_fquote)} (round-26 F26-PERF-01)")
+        # Round-27 F27-PERF-04: anchored - exactly one quote in the opening
+        # caveat (before the Budgets heading) and one in the Budgets section,
+        # so a duplicated quote elsewhere cannot mask a missing canonical one.
+        _head, _, _tail = perf.partition("## Budgets")
+        _budgets_tail = _tail.split("\n## ", 1)[0] if _tail else ""
+        if _head.count(_fquote) != 1 or _budgets_tail.count(_fquote) != 1:
+            problems.append(f"docs/PERF.md fresh-budget quotes drift: expected one anchored quote in the opening caveat and one in the Budgets bullet carrying '{_fquote}', found opening={_head.count(_fquote)}, budgets={_budgets_tail.count(_fquote)} (round-27 F27-PERF-04)")
         _fresh_m = re.search(r"first window in a fresh process \(report only\): icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms \(3-spawn ranges: icons ([\d.]+) ms, theme ([\d.]+) ms, show ([\d.]+) ms, total ([\d.]+) ms,", perf)
         if _fresh_m:
             _meds = [float(_fresh_m.group(i)) for i in range(1, 5)]
@@ -1922,11 +1931,27 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
     _sw2 = _budget_const("ThemeSwitchBudgetMs")
     if _set2 and _pumped2 and _sub2 and _sw2:
         _raised = any(sum(1 for _v in _d if _v >= _sub2) >= 2 for _d in _set2) or any(min(_d) > 0.9 * _sw2 for _d in _pumped2)
-        _watch_m = re.search(r"durable state round-25 F25-PERF-01: (watch: (?:clear|raised))", perf)
+        # Round-27 F27-PERF-05: parse the full token incl. the escalation suffix
+        # and require the suffix iff this and the previous recording both raised.
+        _watch_m = re.search(r"durable state round-25 F25-PERF-01: (watch: raised(?: \(second consecutive raised recording - open a budget review\))?|watch: clear)", perf)
+        _watch_token = _watch_m.group(1) if _watch_m else None
+        _watch_base = "watch: raised" if (_watch_token or "").startswith("watch: raised") else "watch: clear"
         if not _watch_m:
             problems.append("docs/PERF.md watch token missing from the durable-state segment (round-26 F26-PERF-02)")
-        elif _watch_m.group(1) != ("watch: raised" if _raised else "watch: clear"):
-            problems.append(f"docs/PERF.md watch token drift: segment carries {_watch_m.group(1)!r}, rep lists recompute {'raised' if _raised else 'clear'} (round-26 F26-PERF-02)")
+        elif _watch_base != ("watch: raised" if _raised else "watch: clear"):
+            problems.append(f"docs/PERF.md watch token drift: segment carries {_watch_token!r}, rep lists recompute {'raised' if _raised else 'clear'} (round-26 F26-PERF-02)")
+        elif _raised:
+            _prev_token = None
+            _rec_m = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
+            if _rec_m:
+                _prev = subprocess.run(["git", "show", f"{_rec_m.group(1)}:docs/PERF.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+                if _prev.returncode == 0:
+                    _pm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", _prev.stdout)
+                    _prev_token = _pm.group(1) if _pm else None
+            if _prev_token is None:
+                problems.append("docs/PERF.md watch escalation suffix unverifiable: previous recording segment unreadable via git show (round-27 F27-PERF-05)")
+            elif (_watch_token != "watch: raised") != (_prev_token == "watch: raised"):
+                problems.append(f"docs/PERF.md watch escalation suffix drift: segment carries {_watch_token!r}, previous recording {_prev_token!r} (round-27 F27-PERF-05)")
         _trow = [line for line in perf.splitlines() if line.strip().startswith("|") and "Theme switch Light" in line]
         _tcells = _trow[0].split("|") if len(_trow) == 1 else []
         _tvals = [float(x) for x in re.findall(r"[\d.]+", _tcells[2])] if len(_tcells) > 2 else []
@@ -1954,28 +1979,29 @@ def _perf_floor_problems(perf, problems) -> None:
 
     # Margin honesty (round-18 F18-PERF-02): floors must sit within five points under the
     # recorded coverage quoted in the same paragraph, or the gate tolerates a silent
-    # multi-point coverage regression. The recording sentence is the LAST match (the
-    # paragraph also quotes the 1.10.0 historical triple first).
-    _recorded_quoted = re.findall(r"([\d.]+) % \(net10\.0-windows\)", perf)
-    if not _recorded_quoted or not _floors_m:
-        problems.append("docs/PERF.md recorded coverage not found next to the floors paragraph - keep the recording sentence parseable (round-18 F18-PERF-02)")
+    # multi-point coverage regression. Round-27 F27-PERF-01: the recording sentence is
+    # the single anchored coverage+branch shape below (byte-identical to the
+    # recorder's pattern in tools/perf_rerecord.py); the paragraph's historical
+    # 1.10.0 quote has a different shape and is never margin-checked or rewritten.
+    _cov_rec = list(re.finditer(r"([\d.]+) % \(net10\.0-windows; branch coverage ([\d.]+) %\)", perf))
+    if len(_cov_rec) != 1 or not _floors_m:
+        problems.append(f"docs/PERF.md recorded coverage sentence must match exactly once (round-27 F27-PERF-01): found {len(_cov_rec)} - keep the recording sentence in the anchored coverage+branch shape next to the floors paragraph")
     else:
         _margin_error = _coverage_floor_margin_error(
             [float(_floors_m.group(1)) * 100],
-            [float(_recorded_quoted[-1])])
+            [float(_cov_rec[0].group(1))])
         if _margin_error is not None:
             problems.append(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
 
     # Round-26 F26-QA-05: the branch floor is margin-checked against the transcribed
-    # branch recording exactly like the line floor above.
+    # branch recording exactly like the line floor above (same anchored sentence).
     _branch_m = re.search(r"\$branchFloors = @\{ net10 = ([\d.]+) \}", _ci_text)
-    _branch_rec = list(re.finditer(r"branch coverage ([\d.]+) %", perf))
-    if not _branch_m or not _branch_rec:
+    if not _branch_m or len(_cov_rec) != 1:
         problems.append("docs/PERF.md branch-coverage recording missing or ci.yml branch floor unparseable (round-26 F26-QA-05): transcribe the recording branch rate next to the line recording")
     else:
         _berr = _coverage_floor_margin_error(
             [float(_branch_m.group(1)) * 100],
-            [float(_branch_rec[-1].group(1))])
+            [float(_cov_rec[0].group(2))])
         if _berr is not None:
             problems.append(f"docs/PERF.md branch-coverage floor margin drift: {_berr}")
     _vb_root = ROOT / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
@@ -1983,6 +2009,26 @@ def _perf_floor_problems(perf, problems) -> None:
     _non_scene_count = (sum(len(list(_d.glob("*.png"))) for _d in _vb_root.iterdir() if _d.is_dir() and _d.name != "net10") if _vb_root.is_dir() else -1)
     for _code in _golden_topology_problems(perf, _scene_count, _non_scene_count):
         problems.append(f"docs/PERF.md golden-topology drift (F21-DOCS-01): {_code} - the intro sentence must quote the enumerated counts ({_scene_count} scene, {_non_scene_count} non-scene per set) from tests/Crystal.UI.Tests/VisualBaselines")
+
+    # Round-27 F27-PERF-06: source-derivable Assembly-size literals are gate-bound
+    # (Icons.json bytes/keys and font bytes from the files themselves, the snapshot
+    # cache cap from its constant); the dll total and satellite size stay labeled
+    # hand-maintained approximations in the section text.
+    _icons_path = ROOT / "src" / "Crystal.UI" / "Themes" / "Resources" / "Icons.json"
+    _asm_m = re.search(r"`Icons\.json` ([\d.]+) MB \((\d+) icons\) and the fonts \(Inter, Comfortaa,\s+Geist Mono\) ([\d.]+) MB", perf)
+    if not _asm_m or not _icons_path.is_file():
+        problems.append("docs/PERF.md Assembly-size Icons/fonts figures missing or Icons.json unavailable (round-27 F27-PERF-06)")
+    else:
+        _icons_mb = f"{_icons_path.stat().st_size / 1e6:.2f}"
+        _icons_keys = len(json.loads(_icons_path.read_text(encoding="utf-8-sig")))
+        _fonts_mb = f"{sum(_f.stat().st_size for _f in _icons_path.parent.glob(chr(42) + ".ttf")) / 1e6:.2f}"
+        if (_asm_m.group(1), int(_asm_m.group(2)), _asm_m.group(3)) != (_icons_mb, _icons_keys, _fonts_mb):
+            problems.append(f"docs/PERF.md Assembly-size drift (round-27 F27-PERF-06): quoted Icons {_asm_m.group(1)} MB ({_asm_m.group(2)} icons), fonts {_asm_m.group(3)} MB; sources give Icons {_icons_mb} MB ({_icons_keys} icons), fonts {_fonts_mb} MB")
+    _cache_q = re.search(r"\(hit-refresh, (\d+) entries\)", perf)
+    _cache_src = (ROOT / "src" / "Crystal.UI" / "Theming" / "SharedResourceDictionary.cs").read_text(encoding="utf-8-sig") if (ROOT / "src" / "Crystal.UI" / "Theming" / "SharedResourceDictionary.cs").is_file() else ""
+    _cache_c = re.search(r"MaxCachedSnapshots = (\d+)", _cache_src)
+    if not _cache_q or not _cache_c or _cache_q.group(1) != _cache_c.group(1):
+        problems.append(f"docs/PERF.md snapshot-cache entry count drift (round-27 F27-PERF-06): quoted {_cache_q.group(1) if _cache_q else None}, MaxCachedSnapshots constant {_cache_c.group(1) if _cache_c else None}")
 
 
 def _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share) -> None:

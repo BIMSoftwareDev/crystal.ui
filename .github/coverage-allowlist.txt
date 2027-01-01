@@ -10,7 +10,6 @@ net10	Crystal.UI.Controls.ShadowAssist/ShadowLocalInfo
 net10	Crystal.UI.Controls.SnackbarMessageQueue/EmptyDisposable
 net10	Crystal.UI.Controls.TabItemExAutomationPeer
 net10	Crystal.UI.Controls.VisualPresentationExtensions
-net10	Crystal.UI.Converters.FiniteDoubleParsing
 net10	Crystal.UI.Converters.SnackbarMessageTypeConverter
 net10	Crystal.UI.Converters.VerticalAlignmentConverter
 net10	Crystal.UI.Internal.ClipboardCopy

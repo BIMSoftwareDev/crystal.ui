@@ -4,6 +4,17 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.3] — 2027-01-01
+
+### Changed
+
+- Demo pages now label the framework as WPF (.NET 10) in the default-selected Input combo item and on the Tag page, matching the single target framework, with a logic pin keeping stale ".NET 8" and net8.0 labels out of the demo views (round-27 F27-UXW-02).
+- Golden drifts that a harvest deliberately leaves uncopied are now recorded in a drift ledger in the coverage inventory with disposition and expiry version, and the harvest tooling fails closed on an unparseable parity set, duplicate or counter-inconsistent TRX rows, and projected per-folder golden counts that drift from the pinned inventory before any byte is written; a selective mode copies named pockets and reports differing skipped actuals (round-27 F27-QA-01, F27-QA-06).
+- Dispatcher settle pumps now run under a wall-clock budget, the visual-test inventories pin their file and RunVisual censuses exactly with a ratchet ceiling on unbounded STA calls, and the startup-performance probes run under the timed visual entry point (round-27 F27-QA-07).
+- The release checker end-to-end fixture now derives its simulated next-MINOR train from the tree version and always runs the real bump, so the simulation stays valid at a real 2.4.0 tree, and negative end-to-end cases prove the card-golden gate reddens on stale card goldens or a stale docs/3.png (round-27 F27-QA-02).
+- Gates: net10 tests 846, LogicTests 103, classifier suite 108, verifier suite 33, harvest tool tests 27, workflow bindings 12 (5 skipped), recorder tests 11, coverage floor 64.0% against the 67.3% recording from run 53144307408 at `aede551` (slice 27-A CI chain 53142374310 -> 53142843400 -> 53143427333 -> 53143883222 -> 53144307408 -> 53144726922 FULL, PERF re-recorded at this train, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.2] — 2027-01-01
 
 ### Changed

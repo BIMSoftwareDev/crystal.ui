@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.2" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.3" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.3.3** — QA golden and tooling train (round-27 slice 27-A): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; demo framework labels now say WPF (.NET 10), golden drifts carry a ledger with dispositions, the harvest refuses inconsistent inputs before writing, and the classifier fixture derives its simulated train (see CHANGELOG).
 - **2.3.2** — I18N/DOCS/UP polish train (round-26 slice 26-G): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; living-doc spelling, license and plural-leg gates now derive from one living set, README headlines pin their tokens in the headline segment, the localization guide names the separator boundary, and the upstream recount and revival steps are refreshed (see CHANGELOG).
 - **2.3.1** — Demo truthfulness train (round-26 slice 26-F): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the demo Card screenshot and goldens show the current release and the net10.0 badge with a release-check gate on the refresh, the eleven localized READMEs describe demo theme switching truthfully, and the sample detail preview matches the live window subtitle (see CHANGELOG).
 - **2.3.0** — CMP/DSGN/A11Y residuals train (round-26 slice 26-E): the consumer-visible changes are assistive and robustness fixes — string helper text on text inputs reaches screen readers as the focused field HelpText, non-finite popup shadow offsets collapse to zero, DividerPanel.Inset rejects non-finite components at set time (negatives remain allowed), and dialogs copy through the single traced clipboard policy; the three input styles gain HelpText setters, which is why this train is a MINOR (theme-key values changed), while upgrading remains a plain PackageReference version bump in this repository and in downstream forks (see CHANGELOG).

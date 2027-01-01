@@ -35,7 +35,10 @@ public class NameReferencedCoverageInventoryTests
     // list and the full count coincide.
     private const int ExpectedExportedTypeCount = 251;
     private const int ExpectedNestedTypeCount = 21;
-    private const int ExpectedSnapshotOnlyTypeCount = 149;
+    // Round-27 27-C: 149 -> 148; the whitespace visibility fact now name-references
+    // ObjectNotNullOrEmptyToVisibilityConverter, which leaves the snapshot-only set
+    // (CI run 53150581503 computed 148 against the stale pin 149).
+    private const int ExpectedSnapshotOnlyTypeCount = 148;
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {

@@ -4,6 +4,23 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.8] — 2027-01-01
+
+### Changed
+
+- The living-document gate set is complete and pinned: CODE_OF_CONDUCT.md, the pull-request template and the sample README join the spelling and licence scans, the set is read once for all three scans, a missing living file now fails the check instead of dropping out silently, and the exact membership is pinned by test (round-27 F27-ARCH-06, F27-I18N-02, F27-QA-04).
+- One plural-leg phrase tuple now scans the whole living set, PERF.md, EXECUTED-COVERAGE.md and RELEASE.md included; their narrower dedicated bans are retired into the unified scan, with RELEASE keeping its legacy tokens as additions (round-27 F27-DOCS-02, F27-QA-04).
+- The British-spelling stems widen to the full word families (colouring/coloured, licenced/licencing now gate beside organising/localising), while the en-US color/license forms stay clean (round-27 F27-I18N-01).
+- The English README headline is now an absolute anchor: a zero headline token count in README.md fails the check instead of moving every satellite to zero, and the generated nuget README headline segment is mutant-pinned beside the German one (round-27 F27-QA-05).
+- Governance records require uniqueness and substance: exactly one pause-decision and one trigger-review line per train (the duplicate 2.3.0 pause line is removed), the shipped 2.3.0 trigger line now carries train-specific evidence, and the retargetable trigger sentence skeleton no longer satisfies any later train (round-27 F27-PM-01, F27-PM-02).
+- The PATCH justification citation must be restorative in form in the same bullet; a bare documented-behavior mention about anything else no longer satisfies the duty (round-27 F27-PM-03).
+- Flaky-renewal citations are per-group and due whenever an until-version changes against the previous tag, on any train kind: one citing line per (until, group) must carry the until string, a run id, renewal wording and the group name or its row count (round-27 F27-PM-07, F27-CON-06, F27-QA-03).
+- The release checklist now has a support-window expiry step ahead of the 2027-03-29 close, naming the gate-flagged files and requiring the post-window statement as a dated owner-decision line; the replacement wording itself stays the account owner decision (round-27 F27-PM-04).
+- Harvest and PERF re-record run probing is fail-closed on the residual paths: a download without a resolvable HEAD SHA refuses, a missing gh binary prints guidance instead of a traceback, the PERF hint prints only for a probe-verified run, and the recorder probes that its run is a CI run at HEAD before writing anything (round-27 F27-OPS-01).
+- The workflow-bindings suite now says so when its pwsh replay legs did not run locally, and CRYSTAL_REQUIRE_PWSH=1 turns that skip into a failure for operators who want the local run to mean verified (round-27 F27-OPS-02).
+- Gates: net10 tests 850, LogicTests 103, classifier suite 121, verifier suite 40, harvest tool tests 31, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.4% recording from run 53151673708 at `a35484b` (tools/docs-only slice, no PERF inputs moved; slice 27-F CI run 53162912107 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.7] — 2027-01-01
 
 ### Changed

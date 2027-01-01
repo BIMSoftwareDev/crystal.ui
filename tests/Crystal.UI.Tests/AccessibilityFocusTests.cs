@@ -8,6 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows;
 using Crystal.UI.Controls;
+using Crystal.UI.Converters;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -85,6 +86,45 @@ public class AccessibilityFocusTests
             ComboBoxAssist.SetHelperText(comboBox, new Border());
             Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(comboBox)),
                 $"element helper content must not leak a type name into ComboBox HelpText, got '{AutomationProperties.GetHelpText(comboBox)}'");
+
+            // Round-28 F28-A11Y-02: the check/radio setters route through the same
+            // converter, so whitespace-only helper text carries no description there
+            // either (the doc parity claim now holds on the value, not only visibility).
+            var checkBox = new CheckBox();
+            checkBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.CheckBox");
+            CheckBoxAssist.SetHelperText(checkBox, "Agree to continue");
+            var checkHost = new Border { Width = 400, Height = 200, Child = checkBox };
+            checkHost.Measure(new Size(400, 200));
+            checkHost.Arrange(new Rect(0, 0, 400, 200));
+            checkBox.ApplyTemplate();
+            Assert.Equal("Agree to continue", AutomationProperties.GetHelpText(checkBox));
+            CheckBoxAssist.SetHelperText(checkBox, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(checkBox)),
+                $"whitespace-only helper text must not become a CheckBox HelpText description, got '{AutomationProperties.GetHelpText(checkBox)}'");
+
+            var radioButton = new RadioButton();
+            radioButton.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.RadioButton");
+            RadioButtonAssist.SetHelperText(radioButton, "Pick this one");
+            var radioHost = new Border { Width = 400, Height = 200, Child = radioButton };
+            radioHost.Measure(new Size(400, 200));
+            radioHost.Arrange(new Rect(0, 0, 400, 200));
+            radioButton.ApplyTemplate();
+            Assert.Equal("Pick this one", AutomationProperties.GetHelpText(radioButton));
+            RadioButtonAssist.SetHelperText(radioButton, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(radioButton)),
+                $"whitespace-only helper text must not become a RadioButton HelpText description, got '{AutomationProperties.GetHelpText(radioButton)}'");
+
+            var cardRadioButton = new RadioButton();
+            cardRadioButton.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.CardRadioButton");
+            RadioButtonAssist.SetHelperText(cardRadioButton, "Pick the card");
+            var cardRadioHost = new Border { Width = 400, Height = 200, Child = cardRadioButton };
+            cardRadioHost.Measure(new Size(400, 200));
+            cardRadioHost.Arrange(new Rect(0, 0, 400, 200));
+            cardRadioButton.ApplyTemplate();
+            Assert.Equal("Pick the card", AutomationProperties.GetHelpText(cardRadioButton));
+            RadioButtonAssist.SetHelperText(cardRadioButton, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(cardRadioButton)),
+                $"whitespace-only helper text must not become a CardRadioButton HelpText description, got '{AutomationProperties.GetHelpText(cardRadioButton)}'");
         });
     }
 
@@ -100,6 +140,44 @@ public class AccessibilityFocusTests
         Assert.Equal(Visibility.Collapsed, converter.Convert(null, typeof(Visibility), null, culture));
         Assert.Equal(Visibility.Visible, converter.Convert(" x ", typeof(Visibility), null, culture));
         Assert.Equal(Visibility.Visible, converter.Convert(new object(), typeof(Visibility), null, culture));
+        // Round-28 F28-CMP-01: the shipped text-visibility converter collapses
+        // whitespace-only text too, so the visibility family agrees on one input class.
+        var textVisibility = new TextVisibilityConverter();
+        Assert.Equal(Visibility.Collapsed, textVisibility.Convert(" ", typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Collapsed, textVisibility.Convert("", typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Collapsed, textVisibility.Convert(null, typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Visible, textVisibility.Convert(" x ", typeof(Visibility), null, culture));
+    }
+
+    [Fact]
+    public void Whitespace_only_description_and_counter_disable_their_presenters()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-28 F28-CMP-03: whitespace-only Description/Counter strings count
+            // as absent on all four Has* derivations, like the empty string.
+            var groupBox = new GroupBox();
+            GroupBoxAssist.SetDescription(groupBox, " ");
+            Assert.False(GroupBoxAssist.GetHasDescription(groupBox));
+            GroupBoxAssist.SetDescription(groupBox, "Details");
+            Assert.True(GroupBoxAssist.GetHasDescription(groupBox));
+
+            var expander = new Expander();
+            ExpanderAssist.SetDescription(expander, " ");
+            Assert.False(ExpanderAssist.GetHasDescription(expander));
+
+            var tabItem = new TabItem();
+            TabItemAssist.SetCounter(tabItem, " ");
+            Assert.False(TabItemAssist.GetHasCounter(tabItem));
+            TabItemAssist.SetCounter(tabItem, "3");
+            Assert.True(TabItemAssist.GetHasCounter(tabItem));
+
+            var treeItem = new TreeViewItem();
+            TreeViewItemAssist.SetCounter(treeItem, " ");
+            Assert.False(TreeViewItemAssist.GetHasCounter(treeItem));
+            TreeViewItemAssist.SetCounter(treeItem, "3");
+            Assert.True(TreeViewItemAssist.GetHasCounter(treeItem));
+        });
     }
 
     [Fact]

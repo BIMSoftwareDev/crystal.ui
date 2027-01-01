@@ -65,7 +65,7 @@ namespace Crystal.UI.Controls
             var hasValue = e.NewValue switch
             {
                 null => false,
-                string s => !string.IsNullOrEmpty(s),
+                string s => !string.IsNullOrWhiteSpace(s),
                 _ => true
             };
             d.SetValue(_hasDescriptionPropertyKey, BooleanBoxes.Box(hasValue));

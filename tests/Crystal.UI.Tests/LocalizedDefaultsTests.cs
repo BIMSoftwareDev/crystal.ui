@@ -51,6 +51,21 @@ public class LocalizedDefaultsTests
                     Assert.Equal(CrystalStrings.DialogCancel, dialog.CancelButtonLabel);
 
                     Assert.Equal(CrystalStrings.DialogErrorTitle, errorDialog.Title);
+
+                    // Round-28 F28-CMP-02: a whitespace-only title takes the localized
+                    // default on every entry point (constructor and assignment), like ""/null.
+                    var whitespaceDialog = new CrystalErrorDialog(" ", "message");
+                    try
+                    {
+                        Assert.Equal(CrystalStrings.DialogErrorTitle, whitespaceDialog.Title);
+                    }
+                    finally
+                    {
+                        whitespaceDialog.Close();
+                    }
+
+                    errorDialog.Title = " ";
+                    Assert.Equal(CrystalStrings.DialogErrorTitle, errorDialog.Title);
                     Assert.Equal(CrystalStrings.DialogClose, errorDialog.AcceptButtonLabel);
                     Assert.Equal(CrystalStrings.DialogReject, errorDialog.RejectButtonLabel);
 

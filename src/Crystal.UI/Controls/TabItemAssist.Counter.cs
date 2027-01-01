@@ -78,7 +78,7 @@ namespace Crystal.UI.Controls
         {
             if (d.ReadLocalValue(HasCounterProperty) == DependencyProperty.UnsetValue)
             {
-                var hasValue = e.NewValue is string s && !string.IsNullOrEmpty(s);
+                var hasValue = e.NewValue is string s && !string.IsNullOrWhiteSpace(s);
                 d.SetCurrentValue(HasCounterProperty, TabAssist.BooleanBoxes.Box(hasValue));
             }
         }

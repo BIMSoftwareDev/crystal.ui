@@ -30,7 +30,7 @@ namespace Crystal.UI.Controls
         }
 
         private static object? CoerceTitle(DependencyObject d, object? baseValue)
-            => string.IsNullOrEmpty(baseValue as string) ? CrystalStrings.DialogErrorTitle : baseValue;
+            => string.IsNullOrWhiteSpace(baseValue as string) ? CrystalStrings.DialogErrorTitle : baseValue;
 
         private static object? CoerceAcceptButtonLabel(DependencyObject d, object? baseValue)
             => baseValue ?? CrystalStrings.DialogClose;
@@ -62,7 +62,7 @@ namespace Crystal.UI.Controls
         /// <param name="message">The error message shown as the text of the dialog.</param>
         public CrystalErrorDialog(string title, string message) : this()
         {
-            if (!string.IsNullOrEmpty(title))
+            if (!string.IsNullOrWhiteSpace(title))
                 Title = title;
 
             Message = message;
@@ -76,7 +76,7 @@ namespace Crystal.UI.Controls
         /// <param name="additionalMessage">The additional details shown below the message, or null for none.</param>
         public CrystalErrorDialog(string title, string message, string? additionalMessage) : this()
         {
-            if (!string.IsNullOrEmpty(title))
+            if (!string.IsNullOrWhiteSpace(title))
                 Title = title;
 
             Message = message;
@@ -103,7 +103,7 @@ namespace Crystal.UI.Controls
         /// <param name="exception">The exception whose message and details are shown.</param>
         public CrystalErrorDialog(string title, Exception exception) : this(exception)
         {
-            if (!string.IsNullOrEmpty(title))
+            if (!string.IsNullOrWhiteSpace(title))
                 Title = title;
         }
 

@@ -53,7 +53,53 @@ public class AccessibilityFocusTests
             TextBoxAssist.SetHelperText(textBox, new Border());
             Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(textBox)),
                 $"element helper content must not leak a type name into HelpText, got '{AutomationProperties.GetHelpText(textBox)}'");
+            // Round-27 F27-CMP-03: a whitespace-only helper carries no description,
+            // exactly like the string-family assists (CheckBox/RadioButton).
+            TextBoxAssist.SetHelperText(textBox, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(textBox)),
+                $"whitespace-only helper text must not become a HelpText description, got '{AutomationProperties.GetHelpText(textBox)}'");
+
+            // Round-27 F27-A11Y-02: the same realized pin for the other two new setters.
+            // PasswordBox borrows TextBoxAssist.HelperText but is a different control and
+            // style; ComboBox uses its own ComboBoxAssist.HelperText DP.
+            var passwordBox = new PasswordBox();
+            passwordBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.PasswordBox.Outline");
+            TextBoxAssist.SetHelperText(passwordBox, "Eight or more characters");
+            var passwordHost = new Border { Width = 400, Height = 200, Child = passwordBox };
+            passwordHost.Measure(new Size(400, 200));
+            passwordHost.Arrange(new Rect(0, 0, 400, 200));
+            passwordBox.ApplyTemplate();
+            Assert.Equal("Eight or more characters", AutomationProperties.GetHelpText(passwordBox));
+            TextBoxAssist.SetHelperText(passwordBox, new Border());
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(passwordBox)),
+                $"element helper content must not leak a type name into PasswordBox HelpText, got '{AutomationProperties.GetHelpText(passwordBox)}'");
+
+            var comboBox = new ComboBox();
+            comboBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.ComboBox.Outline");
+            ComboBoxAssist.SetHelperText(comboBox, "Pick a project");
+            var comboHost = new Border { Width = 400, Height = 200, Child = comboBox };
+            comboHost.Measure(new Size(400, 200));
+            comboHost.Arrange(new Rect(0, 0, 400, 200));
+            comboBox.ApplyTemplate();
+            Assert.Equal("Pick a project", AutomationProperties.GetHelpText(comboBox));
+            ComboBoxAssist.SetHelperText(comboBox, new Border());
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(comboBox)),
+                $"element helper content must not leak a type name into ComboBox HelpText, got '{AutomationProperties.GetHelpText(comboBox)}'");
         });
+    }
+
+    [Fact]
+    public void Whitespace_only_text_collapses_in_object_visibility_converter()
+    {
+        var converter = ObjectNotNullOrEmptyToVisibilityConverter.Instance;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        // Round-27 F27-CMP-03: whitespace-only slots collapse like the empty string on
+        // the visual side too, matching the string-family helper visibility.
+        Assert.Equal(Visibility.Collapsed, converter.Convert(" ", typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Collapsed, converter.Convert("", typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Collapsed, converter.Convert(null, typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Visible, converter.Convert(" x ", typeof(Visibility), null, culture));
+        Assert.Equal(Visibility.Visible, converter.Convert(new object(), typeof(Visibility), null, culture));
     }
 
     [Fact]

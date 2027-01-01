@@ -11,7 +11,9 @@ namespace Crystal.UI.Converters
     /// AutomationProperties.HelpText is a string - only text helper content becomes
     /// the assistive description; element content yields
     /// <see cref="DependencyProperty.UnsetValue"/> (no description) instead of a
-    /// ToString() type name leaking to screen readers.
+    /// ToString() type name leaking to screen readers. Whitespace-only strings
+    /// yield <see cref="DependencyProperty.UnsetValue"/> too: they carry no
+    /// description text, matching the string assists (round-27 F27-CMP-03).
     /// </summary>
     internal sealed class HelperTextToHelpTextConverter : IValueConverter
     {
@@ -24,7 +26,7 @@ namespace Crystal.UI.Converters
         /// <param name="parameter">The converter parameter to use.</param>
         /// <param name="culture">The culture to use in the conversion.</param>
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-            => value is string text ? text : DependencyProperty.UnsetValue;
+            => value is string text && !string.IsNullOrWhiteSpace(text) ? text : DependencyProperty.UnsetValue;
 
         /// <summary>Not supported; returns <c>Binding.DoNothing</c>.</summary>
         /// <param name="value">The value that the binding target produces.</param>

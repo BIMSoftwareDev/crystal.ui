@@ -284,6 +284,24 @@ public class FiniteValidationTests
     }
 
     [Fact]
+    public void Divider_inset_wrapper_rejects_non_finite_components_but_allows_negative()
+    {
+        StaRunner.RunWithTimeout(() =>
+        {
+            var divider = new Divider();
+            // Round-27 F27-CMP-02: the public Divider.Inset wrapper validates like the panel
+            // twin (round-26 F26-CMP-03), so a non-finite set rejects at set time instead of
+            // surfacing later as a template-binding error with a disagreeing getter.
+            Assert.Throws<ArgumentException>(() => divider.Inset = new Thickness(double.NaN, 0, 0, 0));
+            Assert.Throws<ArgumentException>(() => divider.Inset = new Thickness(0, double.PositiveInfinity, 0, 0));
+            Assert.Throws<ArgumentException>(() => divider.Inset = new Thickness(0, 0, double.NegativeInfinity, 0));
+            Assert.Throws<ArgumentException>(() => divider.Inset = new Thickness(0, 0, 0, double.NaN));
+            divider.Inset = new Thickness(-1, 0, 0, 0);
+            Assert.Equal(new Thickness(-1, 0, 0, 0), divider.Inset);
+        }, TimeSpan.FromSeconds(30));
+    }
+
+    [Fact]
     public void PopupBox_offsets_reject_non_finite_but_allow_negative()
     {
         StaRunner.Run(() =>
@@ -389,6 +407,22 @@ public class FiniteValidationTests
         Assert.Equal(4.0, (double)vertical.Convert(new Thickness(0, double.PositiveInfinity, 0, 0), typeof(double), 4.0, CultureInfo.InvariantCulture));
         // No margin value: a non-finite parameter still collapses instead of propagating.
         Assert.Equal(0.0, (double)horizontal.Convert(null, typeof(double), double.NaN, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void HalfToCornerRadiusConverter_collapses_non_finite_offset_to_zero()
+    {
+        var converter = HalfToCornerRadiusConverter.Instance;
+        // Round-27 F27-CMP-01: non-finite offsets (double or parsed string) collapse to the
+        // neutral 0, so a size of 8 yields 4 (half) with no offset contribution.
+        Assert.Equal(new CornerRadius(4), converter.Convert(8d, typeof(CornerRadius), double.NaN, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(4), converter.Convert(8d, typeof(CornerRadius), double.PositiveInfinity, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(4), converter.Convert(8d, typeof(CornerRadius), "Infinity", CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(4), converter.Convert(8d, typeof(CornerRadius), "NaN", CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(6), converter.Convert(8d, typeof(CornerRadius), 2d, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(6), converter.Convert(8d, typeof(CornerRadius), "2", CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(3), converter.Convert(null, typeof(CornerRadius), 3d, CultureInfo.InvariantCulture));
+        Assert.Equal(new CornerRadius(0), converter.Convert(null, typeof(CornerRadius), double.NaN, CultureInfo.InvariantCulture));
     }
 
     [Fact]

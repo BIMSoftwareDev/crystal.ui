@@ -38,7 +38,8 @@ localized host renames those controls in their own application. (Round-19 F19-A1
 | `Banner` close button | inherits `Crystal.Button` → `Crystal.FocusVisual` (`IconXs` ⇒ `.Compact`) — was hidden, fixed |
 | `CheckBox`, `SwitchCheckBox`, `SwitchCheckBox.GH` | `PART_FocusRing` in the template (`BorderBrush` = `Crystal.Brush.FocusRing`, `Destructive` on error) |
 | `ComboBox` | `PART_FocusRing` in `ComboBox.Template`, triggered by `IsKeyboardFocusWithin` + `ComboBoxAssist.ShowFocusRing` (the DataGrid variant has the ring switched off) |
-| `ComboBoxItem`, `MenuItem` | `IsHighlighted` highlight (keyboard navigation in menus/lists) |
+| `ComboBoxItem` | `IsHighlighted` highlight + `Crystal.ComboBoxItem.FocusVisualStyle` adorner (keyboard navigation in lists) |
+| `MenuItem` | `IsHighlighted` highlight (keyboard navigation in menus) |
 | `RadioButton`, `CardRadioButton` | `PART_FocusRing` in the template |
 | `TreeViewItem` | `PART_FocusRing` in the template |
 | `Slider` | `PART_FocusRing` in the template, triggered by `IsKeyboardFocused` |
@@ -117,6 +118,19 @@ The test `AccessibilityFocusTests.Icon_only_buttons_have_automation_name` checks
 listed `PART_*` buttons has a name in the markup, and
 `Screen_reader_names_come_from_CrystalStrings_not_literals` fails on any name typed as a literal in a
 theme file: names in markup are `{x:Static loc:CrystalStrings.*}` (built from `AutomationProperties.Name`, not only `ToolTip`), `{TemplateBinding CloseButtonToolTip}` on the Actionbar close button, or the consumer-bound `{Binding Label}` on navigation items; outside markup, the PopupBox toggle name is set in code (`CrystalStrings.PopupBoxMoreActions`, test-pinned) and the Actionbar name is localized by its default coercion, not by a template literal.
+
+### Helper text as the assistive description (`AutomationProperties.HelpText`)
+
+String helper text on the input assists becomes the focused element's
+`AutomationProperties.HelpText` description: `TextBoxAssist.HelperText` on `TextBox` and
+`PasswordBox` and `ComboBoxAssist.HelperText` on `ComboBox` pass through
+`HelperTextToHelpTextConverter`, which forwards only non-whitespace strings. Element
+helper content (an icon or a link) shows visually but yields no description, and a
+whitespace-only string counts as no helper text on both paths: the `CheckBox` and
+`RadioButton` string assists already treated whitespace as absent, and the input
+templates collapse a whitespace-only helper row the same way (round-27 F27-CMP-03,
+F27-A11Y-03). The three check/radio setters bind their string assists directly and
+follow the same whitespace rule through their template visibility.
 
 ## Windows High Contrast
 
@@ -276,6 +290,11 @@ Record per item: pass/fail + what Narrator actually said.
 7. Dialog: title, message, accept/reject/cancel, close read in order with initial
    focus on accept; Tag close and TabItem close read their localized names; no
    decorative `PackIcon` is read anywhere; nothing is read twice.
+
+7. Helper text description: focus a demo field with string helper text (TextBox,
+   PasswordBox, ComboBox) and record that the helper reads as the field's
+   description; a field whose helper is element content records no description;
+   a whitespace-only helper records neither a description nor a visible row.
 
 **Step 2 — Keyboard only**
 

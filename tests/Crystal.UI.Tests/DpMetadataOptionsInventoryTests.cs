@@ -591,6 +591,7 @@ public class DpMetadataOptionsInventoryTests
             "Divider.Properties.cs:EdgeLineLength=IsValidNonNegativeDouble",
             "Divider.Properties.cs:HeaderGap=IsValidNonNegativeDouble",
             "Divider.Properties.cs:IconSize=IsValidNonNegativeDouble",
+            "Divider.Properties.cs:Inset=IsValidThickness",
             "Divider.Properties.cs:LineThickness=IsValidNonNegativeDouble",
             "DividerPanel.cs:EdgeLineLength=IsValidNonNegativeDouble",
             "DividerPanel.cs:HeaderGap=IsValidNonNegativeDouble",
@@ -662,5 +663,154 @@ public class DpMetadataOptionsInventoryTests
             "Register-block IsValid tokens the inventory did not capture: " + string.Join(", ", orphanValidators));
         Assert.True(lambdaValidators.Count == 0,
             "Register calls with a lambda in the validator (fifth) argument: " + string.Join(", ", lambdaValidators));
+    }
+
+    [Fact]
+    public void CoerceValueCallback_sites_match_the_pinned_inventory()
+    {
+        // Round-27 F27-CMP-04: coerce callbacks carry policy (the Snackbar min/max toast
+        // width reconciliation, the localized dialog button labels, the DataGrid empty
+        // text) but sat outside the validate inventory above, so deleting or retargeting
+        // one passed every metadata pin silently. This sibling scan pins every Coerce*
+        // method group passed as the coerce argument of a registration (Register blocks
+        // plus the PopupBox ToolTipService IsEnabled override), keyed like the validate
+        // list, and rejects any Coerce token the capture did not account for.
+        var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
+        var found = new List<string>();
+        var orphanCoerce = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            var text = StripComments(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, @"Register(?:Attached|ReadOnly)?\s*\("))
+            {
+                var depth = 0;
+                var end = -1;
+                for (var i = match.Index; i < text.Length; i++)
+                {
+                    if (text[i] == '(')
+                    {
+                        depth++;
+                    }
+                    else if (text[i] == ')' && --depth == 0)
+                    {
+                        end = i;
+                        break;
+                    }
+                }
+
+                if (end < 0)
+                {
+                    continue;
+                }
+
+                var block = text.Substring(match.Index, end - match.Index).TrimEnd();
+                var nameMatch = Regex.Match(block, @"\(\s*""([^""]+)""");
+                string? propertyName = nameMatch.Success ? nameMatch.Groups[1].Value : null;
+                if (propertyName is null)
+                {
+                    var windowStart = Math.Max(0, match.Index - 400);
+                    var fieldMatches = Regex.Matches(text.Substring(windowStart, match.Index - windowStart), @"DependencyProperty\s+([A-Za-z0-9_]+)\s*=");
+                    if (fieldMatches.Count > 0)
+                    {
+                        var field = fieldMatches[fieldMatches.Count - 1].Groups[1].Value;
+                        propertyName = field.EndsWith("Property", StringComparison.Ordinal)
+                            ? field.Substring(0, field.Length - "Property".Length)
+                            : field;
+                    }
+                }
+
+                var coerce = Regex.Match(block, @",\s*(?:[A-Za-z0-9_]+\.)?(Coerce[A-Za-z0-9]+)\s*\)");
+                if (propertyName is not null && coerce.Success)
+                {
+                    found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + coerce.Groups[1].Value);
+                }
+
+                foreach (Match token in Regex.Matches(block, @"Coerce[A-Z][A-Za-z0-9]*"))
+                {
+                    if (propertyName is null || !coerce.Success || coerce.Groups[1].Value != token.Value)
+                    {
+                        orphanCoerce.Add(Path.GetFileName(file) + ":" + token.Value + " @" + match.Index);
+                    }
+                }
+            }
+
+            foreach (Match match in Regex.Matches(text, @"([A-Za-z0-9_.]+)\.OverrideMetadata\s*\("))
+            {
+                var open = text.IndexOf('(', match.Index + match.Length - 1);
+                var depth = 0;
+                var end = -1;
+                for (var i = open; i < text.Length; i++)
+                {
+                    if (text[i] == '(')
+                    {
+                        depth++;
+                    }
+                    else if (text[i] == ')' && --depth == 0)
+                    {
+                        end = i;
+                        break;
+                    }
+                }
+
+                if (end < 0)
+                {
+                    continue;
+                }
+
+                var block = text.Substring(open, end - open + 1);
+                var coerce = Regex.Match(block, @",\s*(?:[A-Za-z0-9_]+\.)?(Coerce[A-Za-z0-9]+)\s*\)");
+                if (!coerce.Success)
+                {
+                    continue;
+                }
+
+                var owner = match.Groups[1].Value;
+                var lastSegment = owner.Substring(owner.LastIndexOf('.') + 1);
+                var propertyName = lastSegment.EndsWith("Property", StringComparison.Ordinal)
+                    ? lastSegment.Substring(0, lastSegment.Length - "Property".Length)
+                    : lastSegment;
+                found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + coerce.Groups[1].Value);
+                foreach (Match token in Regex.Matches(block, @"Coerce[A-Z][A-Za-z0-9]*"))
+                {
+                    if (coerce.Groups[1].Value != token.Value)
+                    {
+                        orphanCoerce.Add(Path.GetFileName(file) + ":" + token.Value + " @" + match.Index);
+                    }
+                }
+            }
+        }
+
+        found.Sort(StringComparer.Ordinal);
+        var expected = new[]
+        {
+            "Actionbar.Properties.cs:CloseButtonToolTip=CoerceCloseButtonToolTip",
+            "Actionbar.Properties.cs:SelectionStringFormat=CoerceSelectionStringFormat",
+            "Badge.Appearance.cs:CornerRadius=CoerceCornerRadius",
+            "ComboBoxAssist.States.cs:NotFoundText=CoerceNotFoundText",
+            "ComboBoxAssist.States.cs:SearchHint=CoerceSearchHint",
+            "CrystalDialogBase.Properties.cs:AcceptButtonLabel=CoerceAcceptButtonLabel",
+            "CrystalDialogBase.Properties.cs:CancelButtonLabel=CoerceCancelButtonLabel",
+            "CrystalDialogBase.Properties.cs:RejectButtonLabel=CoerceRejectButtonLabel",
+            "CrystalErrorDialog.cs:AcceptButtonLabel=CoerceAcceptButtonLabel",
+            "CrystalErrorDialog.cs:Title=CoerceTitle",
+            "DataGridAssist.Chrome.cs:EmptyText=CoerceEmptyText",
+            "DialogHostControlBase.Commands.cs:AcceptButtonLabel=CoerceAcceptButtonLabel",
+            "DialogHostControlBase.Commands.cs:CancelButtonLabel=CoerceCancelButtonLabel",
+            "DialogHostControlBase.Commands.cs:RejectButtonLabel=CoerceRejectButtonLabel",
+            "PackIcon.Spin.cs:SpinDuration=CoerceSpinDuration",
+            "PackIconContainer.Properties.cs:SpinDuration=CoerceSpinDuration",
+            "PopupBox.cs:IsEnabled=CoerceToolTipIsEnabled",
+            "Snackbar.Appearance.cs:MaxToastWidth=CoerceMaxToastWidth",
+            "Snackbar.Appearance.cs:MinToastWidth=CoerceMinToastWidth",
+        };
+        Assert.Equal(expected, found);
+        Assert.True(orphanCoerce.Count == 0,
+            "Register-block Coerce tokens the inventory did not capture: " + string.Join(", ", orphanCoerce));
     }
 }

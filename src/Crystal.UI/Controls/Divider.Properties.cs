@@ -77,12 +77,16 @@ namespace Crystal.UI.Controls
         /// <summary>
         /// Inner padding of the divider line itself (for example, <c>48,0,0,0</c> for lists with icons/avatars).
         /// </summary>
+        // Round-27 F27-CMP-02: the wrapper carries the panel twin's validator (finite
+        // components, negatives allowed) so a non-finite set rejects at set time here
+        // instead of surfacing as a template-binding error against the panel.
         public static readonly DependencyProperty InsetProperty =
             DependencyProperty.Register(
                 nameof(Inset),
                 typeof(Thickness),
                 typeof(Divider),
-                new FrameworkPropertyMetadata(default(Thickness)));
+                new FrameworkPropertyMetadata(default(Thickness)),
+                IsValidThickness);
 
         /// <summary>
         /// Gets or sets the inner padding of the divider line itself, for example <c>48,0,0,0</c> for lists with icons or avatars.

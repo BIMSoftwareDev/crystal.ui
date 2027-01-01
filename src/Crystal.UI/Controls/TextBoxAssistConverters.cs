@@ -12,7 +12,9 @@ namespace Crystal.UI.Controls
     #region Lightweight Singleton Converters
 
     /// <summary>
-    /// Converter that collapses its target when the value is <c>null</c> or an empty string and shows it otherwise.
+    /// Converter that collapses its target when the value is <c>null</c> or an empty or
+    /// whitespace-only string (round-27 F27-CMP-03: a whitespace-only slot shows no
+    /// glyphs, so it collapses like the empty string instead of keeping its spacing) and shows it otherwise.
     /// </summary>
     public sealed class ObjectNotNullOrEmptyToVisibilityConverter : IValueConverter
     {
@@ -22,7 +24,7 @@ namespace Crystal.UI.Controls
         public static readonly ObjectNotNullOrEmptyToVisibilityConverter Instance = new();
 
         /// <summary>
-        /// Returns <c>Collapsed</c> for <c>null</c> and for an empty string, <c>Visible</c> for any other value.
+        /// Returns <c>Collapsed</c> for <c>null</c> and for an empty or whitespace-only string, <c>Visible</c> for any other value.
         /// </summary>
         /// <param name="value">The value produced by the binding source.</param>
         /// <param name="targetType">The type of the binding target property.</param>
@@ -33,7 +35,7 @@ namespace Crystal.UI.Controls
             if (value is null)
                 return Visibility.Collapsed;
 
-            if (value is string text && string.IsNullOrEmpty(text))
+            if (value is string text && string.IsNullOrWhiteSpace(text))
                 return Visibility.Collapsed;
 
             return Visibility.Visible;

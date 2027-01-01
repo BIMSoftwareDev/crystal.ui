@@ -33,6 +33,14 @@ namespace Crystal.UI.Converters
                 offset = parsed;
             }
 
+            // Round-27 F27-CMP-01: a non-finite offset (double.NaN/Infinity or a
+            // parsed "NaN"/"Infinity" string) collapses to the neutral 0, the value
+            // the converter carries when no parameter is given at all.
+            if (!double.IsFinite(offset))
+            {
+                offset = 0.0;
+            }
+
             if (value is double size && !double.IsNaN(size) && !double.IsInfinity(size) && size > 0.0)
             {
                 return new CornerRadius(Math.Max(0.0, size * 0.5 + offset));

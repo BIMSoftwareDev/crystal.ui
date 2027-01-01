@@ -197,6 +197,17 @@ namespace Crystal.UI.Controls
         #endregion Header & Templates
 
 
+        // Round-27 F27-CMP-02: Inset components must stay finite at the public
+        // wrapper too; the panel validator alone rejected them only after the
+        // template binding carried the value, leaving the getter disagreeing
+        // with the rendered inset. Negatives stay allowed: consumers clamp.
+        private static bool IsValidThickness(object value)
+        {
+            var t = (Thickness)value;
+            return double.IsFinite(t.Left) && double.IsFinite(t.Top)
+                   && double.IsFinite(t.Right) && double.IsFinite(t.Bottom);
+        }
+
         private static bool IsValidNonNegativeDouble(object value)
         {
             var d = (double)value;

@@ -35,7 +35,7 @@ namespace Crystal.UI.Controls
                 "HelperText",
                 typeof(string),
                 typeof(CheckBoxAssist),
-                new PropertyMetadata(null, OnHelperTextChanged));
+                new PropertyMetadata(null, OnHelperTextChanged, CoerceHelperText));
 
         /// <summary>Gets the value of the <c>HelperText</c> attached property for the specified element.</summary>
         /// <param name="element">The element whose attached property value is being read.</param>
@@ -59,6 +59,13 @@ namespace Crystal.UI.Controls
             var hasText = !string.IsNullOrWhiteSpace(e.NewValue as string);
             d.SetValue(HasHelperTextPropertyKey, BooleanBoxes.Box(hasText));
         }
+
+        // Round-28 F28-A11Y-02: a whitespace-only helper string coerces to no helper
+        // text, so the direct AutomationProperties.HelpText setters in the templates
+        // forward null exactly like the input path forwards UnsetValue - without
+        // changing any template setter value (theme-key stability on PATCH trains).
+        private static object? CoerceHelperText(DependencyObject d, object? baseValue)
+            => baseValue is string text && string.IsNullOrWhiteSpace(text) ? null : baseValue;
 
         /// <summary>Identifies the <c>HelperTextForeground</c> attached property.</summary>
         public static readonly DependencyProperty HelperTextForegroundProperty =

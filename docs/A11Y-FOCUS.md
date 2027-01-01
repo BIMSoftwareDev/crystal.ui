@@ -129,9 +129,9 @@ helper content (an icon or a link) shows visually but yields no description, and
 whitespace-only string counts as no helper text on both paths: the `CheckBox` and
 `RadioButton` string assists already treated whitespace as absent, and the input
 templates collapse a whitespace-only helper row the same way (round-27 F27-CMP-03,
-F27-A11Y-03). The three check/radio setters pass their string assists through
-the same converter (round-28 F28-A11Y-02), so a whitespace-only helper carries
-no description on either path.
+F27-A11Y-03). The three check/radio setters bind string assists whose DPs coerce a
+whitespace-only string to no helper text (round-28 F28-A11Y-02), so a
+whitespace-only helper carries no description on either path.
 
 ## Windows High Contrast
 

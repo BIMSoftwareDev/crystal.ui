@@ -129,33 +129,33 @@ public class NameReferencedCoverageInventoryTests
         Assert.True(pinned.SequenceEqual(computed, StringComparer.Ordinal),
             $"Snapshot-only inventory drift (docs/EXECUTED-COVERAGE.md). Only in doc: [{string.Join(", ", pinned.Except(computed).Take(20))}]. Only computed: [{string.Join(", ", computed.Except(pinned).Take(20))}]. Counts: doc={pinned.Count}, computed={computed.Length}. Execute the name-reference scan and update the doc deliberately");
         // Round-25 F25-ARCH-04: the triage breakdown in the doc header is machine-pinned -
-        // event-args shapes + other shape-only types + behavioural candidates must sum to
-        // the pinned list, every behavioural candidate must be in the pinned set, and the
-        // six pure dialog/window shapes must stay out of the behavioural list.
+        // event-args shapes + other shape-only types + behavioral candidates must sum to
+        // the pinned list, every behavioral candidate must be in the pinned set, and the
+        // six pure dialog/window shapes must stay out of the behavioral list.
         var docText = string.Join("\n", docLines);
-        var triage = Regex.Match(docText, @"(\d+) event-args shapes and (\d+) other shape-only types.*?against (\d+) behavioural candidates", RegexOptions.Singleline);
+        var triage = Regex.Match(docText, @"(\d+) event-args shapes and (\d+) other shape-only types.*?against (\d+) behavioral candidates", RegexOptions.Singleline);
         Assert.True(triage.Success, "docs/EXECUTED-COVERAGE.md lacks the snapshot-only triage sentence (round-25 F25-ARCH-04)");
-        var behStart = Array.FindIndex(docLines, l => l.StartsWith("Behavioural candidates:", StringComparison.Ordinal));
-        Assert.True(behStart >= 0, "docs/EXECUTED-COVERAGE.md lacks the behavioural-candidates list");
+        var behStart = Array.FindIndex(docLines, l => l.StartsWith("Behavioral candidates:", StringComparison.Ordinal));
+        Assert.True(behStart >= 0, "docs/EXECUTED-COVERAGE.md lacks the behavioral-candidates list");
         var behLines = new List<string>();
         for (var i = behStart; i < docLines.Length && docLines[i].Length > 0; i++)
             behLines.Add(docLines[i]);
-        var behavioural = Regex.Matches(string.Join("\n", behLines), "`([^`]+)`").Select(m => m.Groups[1].Value).ToArray();
+        var behavioral = Regex.Matches(string.Join("\n", behLines), "`([^`]+)`").Select(m => m.Groups[1].Value).ToArray();
         // Round-26 F26-CON-06: the triage list itself is duplicate-free, so a
         // duplicate/omission swap cannot hide behind the quoted-count arithmetic.
-        Assert.True(behavioural.Length == behavioural.Distinct(StringComparer.Ordinal).Count(),
-            "Triage drift: behavioural candidate list carries duplicate entries");
+        Assert.True(behavioral.Length == behavioral.Distinct(StringComparer.Ordinal).Count(),
+            "Triage drift: behavioral candidate list carries duplicate entries");
         var eventArgsCount = computed.Count(n => n.EndsWith("EventArgs", StringComparison.Ordinal));
         Assert.True(int.Parse(triage.Groups[1].Value) == eventArgsCount,
             $"Triage drift: doc quotes {triage.Groups[1].Value} event-args shapes, pinned list has {eventArgsCount}");
-        Assert.True(int.Parse(triage.Groups[3].Value) == behavioural.Length,
-            $"Triage drift: doc quotes {triage.Groups[3].Value} behavioural candidates, list carries {behavioural.Length}");
+        Assert.True(int.Parse(triage.Groups[3].Value) == behavioral.Length,
+            $"Triage drift: doc quotes {triage.Groups[3].Value} behavioral candidates, list carries {behavioral.Length}");
         Assert.True(int.Parse(triage.Groups[1].Value) + int.Parse(triage.Groups[2].Value) + int.Parse(triage.Groups[3].Value) == computed.Length,
             $"Triage drift: {triage.Groups[1].Value}+{triage.Groups[2].Value}+{triage.Groups[3].Value} does not sum to the pinned {computed.Length} snapshot-only types");
-        foreach (var name in behavioural)
+        foreach (var name in behavioral)
             Assert.Contains(name, computed);
         foreach (var pure in new[] { "DialogClosedEventHandler", "DialogClosingEventHandler", "DialogOpenedEventHandler", "DialogLevelType", "DialogHostControlOptions", "CrystalWindowBannerOptions" })
-            Assert.DoesNotContain(pure, behavioural);
+            Assert.DoesNotContain(pure, behavioral);
         Assert.NotEmpty(computed);
     }
 

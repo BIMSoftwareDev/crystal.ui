@@ -191,12 +191,13 @@ neutral English). Regional spellings without their own satellite resolve to the 
 - Localized: dialog buttons and titles, the search box hint and the "no results" text, the empty DataGrid
   text, the Actionbar selection line and tooltips, the copy-text dialog ("Copied"), the snackbar action
   area, and the automation names of icon-only buttons (localized `CrystalStrings`, resolved in the
-  templates).
+  templates). The error dialog's inner-exception separator lines (including the indexed form)
+  are localized the same way (`Dialog.InnerExceptionSeparator` and `Dialog.InnerExceptionSeparatorIndexed`).
 - READMEs: 12 of the 21 UI languages have a localized README (en, ru, de, fr, it, es, ja, ko, pl,
   pt-BR, zh-Hans, zh-Hant); the other 9 (cs, da, fi, hu, nb, nl, pt, sv, tr) are UI-only and use the
   English README.
 - Not localized: the demo application, the sample windows and the Revit plugin template’s own pane/window text (English only: the template localization scaffold is a deferred decision — reaffirmed 2026-12-27, review at the first localized consumer or 2.0 — localize them via `CrystalStrings`/your own resources and set both cultures), developer-facing text
-  (exception messages, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer rule: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name is decorative and announces nothing in any culture (round-19 F19-A11Y-01; the pre-1.38.0 kind-identifier fallback is gone); name it explicitly to make it informative. The library templates always name their icon-only buttons explicitly from `CrystalStrings`.
+  (exception type names, messages and stack traces shown inside the error dialog details, `[Obsolete]` reasons) and the `CrystalTheme` key names. The peer rule: a standalone `PackIcon` or `PackIconContainer` without an explicit automation name is decorative and announces nothing in any culture (round-19 F19-A11Y-01; the pre-1.38.0 kind-identifier fallback is gone); name it explicitly to make it informative. The library templates always name their icon-only buttons explicitly from `CrystalStrings`.
 - Values bound through converters follow the binding culture: converters receive the culture the binding supplies (round-16 F16-I18N-05); the built-in numeric converters
   (`MathConverter`, `BrushOpacityConverter`) were removed in 2.0.0, so supply a custom converter
   for culture-aware numeric formatting. Converter parameters are XAML-authored and parse

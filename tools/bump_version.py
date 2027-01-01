@@ -151,6 +151,15 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None)
 
 
 
+def _living_doc_rels():
+    """Living documentation set (round-26 F26-DOCS-05): the English top-level
+    docs/*.md the docs index defines (audit journals excluded), plus the English
+    root docs and template READMEs. Localized README satellites are excluded:
+    the spelling and licence gates are English-only."""
+    docs = sorted(p.name for p in (ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-"))
+    return [f"docs/{name}" for name in docs] + ["README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md", ".github/SUPPORT.md", "templates/README.md", "templates/crystal-revit-plugin/README.md"]
+
+
 def _support_window_problems(today) -> list:
     """Final-1.x support-window expiry (round-25 F25-PM-04): after 2027-03-29 the
     living docs must stop promising final-1.x security fixes; a stale promise is
@@ -158,7 +167,9 @@ def _support_window_problems(today) -> list:
     if today <= datetime.date(2027, 3, 29):
         return []
     problems = []
-    for _rel in ("docs/SEMVER.md", ".github/SUPPORT.md", "SECURITY.md", "docs/ROADMAP.md", "docs/2.0-REMOVALS.md"):
+    for _rel in _living_doc_rels():
+        if _rel == "docs/MIGRATION.md":
+            continue  # targeted bullet check below (historical bullets stay exempt)
         _path = ROOT / _rel
         if _path.exists() and "2027-03-29" in _path.read_text(encoding="utf-8-sig"):
             problems.append(
@@ -1111,7 +1122,7 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
 
 
 _LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
-_UK_SPELLING_RE = re.compile(r"\b(behaviours?|colours?|organisations?|organised|organisers?|favours?|centres?|localisations?|localised|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
+_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colours?|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -1268,19 +1279,20 @@ def _living_doc_problems() -> list:
     problem strings check() prints."""
     problems = []
     _licence_texts = {}
-    for _rel in ("NOTICE.md", "docs/MIGRATION.md"):
+    for _rel in _living_doc_rels():
         _lp = ROOT / _rel
         if _lp.exists():
             _licence_texts[_rel] = _lp.read_text(encoding="utf-8-sig")
     _licence_problems = _licence_spelling_problems(_licence_texts)
     if _licence_problems:
-        problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in NOTICE.md and docs/MIGRATION.md")
+        problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in living docs")
     _readme_bad = []
     # Round-25 F25-I18N-01: headline/target token counts ride the same equality pin as the
     # WPF ReadmeLocalizationTests counterpart, so a satellite dropping 2025.5 fails locally.
     _en_readme = ROOT / "README.md"
     _en_text = _en_readme.read_text(encoding="utf-8-sig") if _en_readme.exists() else ""
     _en_tokens = {tok: _en_text.count(tok) for tok in ("net48", "Revit 2024", "net10.0-windows", "2025.5")}
+    _en_headline = {tok: _en_text.split("[![CI]", 1)[0].count(tok) for tok in ("net10.0-windows", "2025.5")}
     for _rp in sorted(ROOT.glob("README*.md")):
         _rt = _rp.read_text(encoding="utf-8-sig")
         for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows", "Framework 4.8"):
@@ -1289,8 +1301,12 @@ def _living_doc_problems() -> list:
         # Round-23 F23-DOCS-01: the ClashCheck screenshot alt must not claim the retired Revit 2024 host.
         if re.search(r'alt="[^"]*Revit 2024', _rt):
             _readme_bad.append(f"{_rp.name}:alt-Revit2024")
-        if _rp.name != "README-nuget-eng.md" and "net10.0-windows" not in _rt.split("[![CI]", 1)[0]:
-            _readme_bad.append(f"{_rp.name}:headline-target")
+        # Round-26 F26-I18N-01: headline-segment token counts (pre-[![CI]) are pinned for
+        # every README including the generated nuget file, not just net10.0-windows presence.
+        _segment = _rt.split("[![CI]", 1)[0]
+        for _tok in ("net10.0-windows", "2025.5"):
+            if _segment.count(_tok) != _en_headline[_tok]:
+                _readme_bad.append(f"{_rp.name}:headline-{_tok}")
         if _rp.name not in ("README.md", "README-nuget-eng.md"):
             for _tok, _expected in _en_tokens.items():
                 if _rt.count(_tok) != _expected:
@@ -1312,10 +1328,21 @@ def _living_doc_problems() -> list:
     _exec_topology = ROOT / "docs" / "EXECUTED-COVERAGE.md"
     if _exec_topology.exists() and "every leg" in _exec_topology.read_text(encoding="utf-8-sig"):
         problems.append("retired plural-leg topology in docs/EXECUTED-COVERAGE.md (F25-DOCS-01): every leg - the inventory scan runs on the single net10 leg")
+    # Round-26 F26-DOCS-02/F26-DOCS-05: the plural-leg ban now scans the whole derived
+    # living set (PERF/EXECUTED/RELEASE keep their dedicated bans above).
+    for _rel in _living_doc_rels():
+        if _rel in ("docs/PERF.md", "docs/EXECUTED-COVERAGE.md", "docs/RELEASE.md"):
+            continue
+        _lp2 = ROOT / _rel
+        if _lp2.exists():
+            _lt = _lp2.read_text(encoding="utf-8-sig")
+            _leg_bad = [p for p in ("per-TFM", "every leg", "each leg") if p in _lt]
+            if _leg_bad:
+                problems.append(f"retired plural-leg topology in {_rel} (F26-DOCS-02/F26-DOCS-05): {', '.join(_leg_bad)} - the living docs describe the single net10 leg")
     if ">= v1.3.7" in _rel_text or ">= v1.2.0" in _rel_text:
         problems.append("stale publish floor in docs/RELEASE.md (F25-CON-01): the manual Publish floor is >= v2.0.0 - keep the stated floor in sync with publish.yml")
     _uk_texts = {}
-    for _rel in ("NOTICE.md", "docs/MIGRATION.md", "docs/RELEASE.md", "docs/SEMVER.md", "templates/README.md", "templates/crystal-revit-plugin/README.md", "README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "docs/LOCALIZATION.md", "docs/README.md"):
+    for _rel in _living_doc_rels():
         _up = ROOT / _rel
         if _up.exists():
             _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")

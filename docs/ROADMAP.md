@@ -21,7 +21,9 @@ slice live here instead of only inside the audit rounds in this folder.
 - The demo application is a showcase, not an accessibility reference: a demo-wide automation-name
   pass is still open (round-6 F6-UXW-05 remainder).
 - Performance: budgets are warm-JIT, in-process numbers under the CI coverage collector; a cold
-  process start is not measured in the test run (see `docs/PERF.md`).
+  process start is covered only by loose median-of-three smoke budgets (icons 600 ms, theme
+  1500 ms, show 2000 ms, total 4000 ms), not distribution-calibrated regression budgets
+  (see `docs/PERF.md`).
 - No generated docs site — see the decision in this folder's [README.md](README.md).
 
 ## Done

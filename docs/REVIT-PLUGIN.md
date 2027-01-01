@@ -107,7 +107,7 @@ where `OverridesDefaultStyle` is not allowed, and the control fails during initi
 
 The fix is to put a `CrystalTheme` into the resources of the control or window itself. Create one theme
 per plugin, not one per window: constructing a `CrystalTheme` parses the tokens, the palette and the
-control styles (tens of milliseconds on the UI thread on every leg — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
+control styles (tens of milliseconds on the UI thread — see [PERF.md](PERF.md) for the recorded numbers), so the DockablePane and every window should merge the same instance:
 
 ```csharp
 internal static class UiTheme
@@ -543,7 +543,7 @@ new System.Windows.Interop.WindowInteropHelper(window).Owner = UiTheme.MainWindo
 window.Show();
 ```
 
-A modal dialog needs an owner too: Revit has no `Application.Current`, so set `CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;` in `OnStartup` (cleared in `OnShutdown`; the template keeps it in `PluginApplication`) — without it a modal `CrystalDialog` opens ownerless and can hide behind the Revit window instead of centring over it.
+A modal dialog needs an owner too: Revit has no `Application.Current`, so set `CrystalDialogs.DefaultOwnerHandle = application.MainWindowHandle;` in `OnStartup` (cleared in `OnShutdown`; the template keeps it in `PluginApplication`) — without it a modal `CrystalDialog` opens ownerless and can hide behind the Revit window instead of centering over it.
 
 **Dialogs from the pane.** The pane hosts a `DialogHost` (`Identifier="ClashSearch"` in the
 template's `ClashPaneView.xaml`), so pane code can await the async dialogs on the Revit UI thread:

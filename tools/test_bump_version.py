@@ -414,7 +414,7 @@ class HelperTests(unittest.TestCase):
         _uk = bv._uk_spelling_problems({"templates/crystal-revit-plugin/README.md": "Two behaviours and colours\nclean color behavior\n"})
         self.assertTrue(_uk and all(p.startswith("templates/crystal-revit-plugin/README.md:") for p in _uk))
         # Round-25 F25-I18N-02: widened stems flag UK forms, clean en-US forms stay clean.
-        _uk2 = bv._uk_spelling_problems({"docs/LOCALIZATION.md": "organisation customised recognised minimised programme localisation\norganization customized recognized minimized program localization\n"})
+        _uk2 = bv._uk_spelling_problems({"docs/LOCALIZATION.md": "organisation customised recognised minimised programme localisation organising localising favourable centred behavioural\norganization customized recognized minimized program localization organizing localizing favorable centered behavioral\n"})
         self.assertEqual(_uk2, ["docs/LOCALIZATION.md:1"])
 
     def test_living_doc_headline_and_topology_pins(self):
@@ -929,7 +929,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -1048,6 +1048,34 @@ class CheckEndToEndTests(unittest.TestCase):
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('observing run id', result.stdout + result.stderr)
+
+    def test_living_set_gates_cover_previously_uncovered_roadmap(self):
+        # Round-26 F26-DOCS-05/F26-I18N-02: the derived living set feeds the UK,
+        # licence and plural-leg scans, so a seeded violation in docs/ROADMAP.md
+        # (previously outside every tuple) fails --check on all three gates.
+        root = self._case_copy('livingroadmap')
+        roadmap = root / 'docs/ROADMAP.md'
+        roadmap.write_text(roadmap.read_text(encoding='utf-8-sig') + '\norganising the licence on every leg\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('docs/ROADMAP.md', out)
+        self.assertIn('every leg', out)
+        self.assertIn('licence', out)
+
+    def test_headline_2025_5_outside_headline_segment_fails(self):
+        # Round-26 F26-I18N-01: moving a 2025.5 token out of the headline segment
+        # (whole-file count preserved) fails the headline-segment pin.
+        root = self._case_copy('headlinemove')
+        de = root / 'README.de.md'
+        text = de.read_text(encoding='utf-8-sig')
+        head, tail = text.split('[![CI]', 1)
+        de.write_text(head.replace('2025.5', '', 1) + '[![CI]' + tail + '2025.5\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('README.de.md:headline-2025.5', out)
+        self.assertNotIn('README.de.md:2025.5-count', out)
 
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')

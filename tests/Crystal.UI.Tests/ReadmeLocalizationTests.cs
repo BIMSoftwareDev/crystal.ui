@@ -238,6 +238,13 @@ public class ReadmeLocalizationTests
         var revit2025_5 = CountOccurrences(english, "2025.5");
         Assert.NotEqual(0, net10);
         Assert.NotEqual(0, revit2025_5);
+        // Round-26 F26-I18N-01: headline-segment counts (before the CI badge) are pinned
+        // too, for every translation and for the generated nuget README.
+        var englishHeadline = english.Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
+        var headlineNet10 = CountOccurrences(englishHeadline, "net10.0-windows");
+        var headline2025_5 = CountOccurrences(englishHeadline, "2025.5");
+        Assert.NotEqual(0, headlineNet10);
+        Assert.NotEqual(0, headline2025_5);
 
         foreach (var translation in Translations())
         {
@@ -246,7 +253,15 @@ public class ReadmeLocalizationTests
             Assert.Equal(revit2024, CountOccurrences(text, "Revit 2024"));
             Assert.Equal(net10, CountOccurrences(text, "net10.0-windows"));
             Assert.Equal(revit2025_5, CountOccurrences(text, "2025.5"));
+            var headline = text.Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
+            Assert.Equal(headlineNet10, CountOccurrences(headline, "net10.0-windows"));
+            Assert.Equal(headline2025_5, CountOccurrences(headline, "2025.5"));
         }
+
+        var nugetHeadline = File.ReadAllText(Path.Combine(RepoPaths.Root, "README-nuget-eng.md"))
+            .Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
+        Assert.Equal(headlineNet10, CountOccurrences(nugetHeadline, "net10.0-windows"));
+        Assert.Equal(headline2025_5, CountOccurrences(nugetHeadline, "2025.5"));
     }
 
     private static int KeyFeaturesBulletCount(string path)

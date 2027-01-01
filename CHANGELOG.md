@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.4] — 2027-01-01
+
+### Changed
+
+- The PERF coverage recording sentence is now anchored in one coverage-plus-branch shape shared byte-for-byte by the recorder and the release gate, and the historical 1.10.0 quote reads its true 58.0 % again instead of the current recording (round-27 F27-PERF-01, F27-DOCS-01).
+- PERF recorder characterization tests now cover the render, coverage-collection and scenario-pick paths and run in CI beside the other Python suites, and negative end-to-end mutants prove the fresh-budget quotes, fresh medians, watch token, pumped table pair and Dark/HighContrast recordings each redden the release gate when they drift (round-27 F27-PERF-02, F27-PERF-03).
+- Fresh-budget quotes are anchored to the opening caveat and the Budgets bullet, the watch escalation suffix is cross-checked against the previous recording, source-derivable assembly-size figures are gate-checked against the icon and font files and the snapshot-cache constant, and the warm-process caveat now separates report-only singles from single-shot asserted rows (round-27 F27-PERF-04, F27-PERF-05, F27-PERF-06, F27-PERF-07).
+- Gates: net10 tests 846, LogicTests 103, classifier suite 113, verifier suite 33, harvest tool tests 27, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.3% recording from run 53147242334 at `3a83ad5` (slice 27-B CI chain 53147242334 -> 53147701973 FULL, PERF re-recorded at this train, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.3] — 2027-01-01
 
 ### Changed

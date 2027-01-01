@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.13" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.14" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.3.14** — pins completion train (round-28 slice 28-E): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the test pins themselves tighten (see CHANGELOG).
 - **2.3.13** — architecture residuals train (round-28 slice 28-D): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the release tooling itself tightens (see CHANGELOG).
 - **2.3.12** — PERF recorder and budget truth train (round-28 slice 28-C): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the performance tooling itself tightens (see CHANGELOG).
 - **2.3.11** — gate integrity train (round-28 slice 28-B): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the release tooling itself tightens (see CHANGELOG).

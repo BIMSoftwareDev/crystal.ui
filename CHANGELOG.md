@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.14] — 2027-01-01
+
+### Changed
+
+- Test-side pins now cover the tooltip timing tokens against the public ApplyDefaultServiceTimings defaults (150/100/12000 ms in both sources), the five easing tokens by element type and EasingMode, and the radius caps 8/10/12 at a base where the caps actually bind, so a token retune in the library themes is a deliberate test update rather than a silent drift (round-28 F28-DSGN-01..03); the coerce-callback inventory now classifies the coerce argument slot fail-closed for registrations and metadata overrides alike (round-28 F28-CMP-04); the STA census counts whitespace-tolerant call forms recursively and the pump budgets are watchdog-owned, and the snapshot-only triage is pinned by explicit category lists (round-28 F28-QA-04, F28-QA-06).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53211688621 at `a55b370` (slice 28-E commit `a55b370`; slice PERF CI run 53212433301 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.13] — 2027-01-01
 
 ### Changed

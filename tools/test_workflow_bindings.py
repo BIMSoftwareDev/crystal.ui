@@ -17,6 +17,7 @@ import base64
 import hashlib
 import os
 import shutil
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -282,5 +283,12 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
         self.assertIn("SBOM Templates dependsOn", verifier_text)
 
 
+# Round-27 F27-OPS-02: a local run without pwsh must say its replay legs did not run.
 if __name__ == "__main__":
+    if shutil.which('pwsh') is None:
+        _legs = [m for m in dir(CiPwshBindingReplayTests) if m.startswith('test_')]
+        print(f"note: {len(_legs)} pwsh binding legs skipped locally - no pwsh on PATH; the CI pwsh-parse job is authoritative (round-27 F27-OPS-02)", file=sys.stderr)
+        if os.environ.get('CRYSTAL_REQUIRE_PWSH') == '1':
+            print('error: CRYSTAL_REQUIRE_PWSH=1 but pwsh not found on PATH', file=sys.stderr)
+            raise SystemExit(2)
     unittest.main()

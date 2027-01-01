@@ -22,6 +22,7 @@ a missing or ambiguous anchor aborts before anything is written.
 import argparse
 import pathlib
 import re
+import json
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -470,6 +471,28 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
     return t, bom, p, label, date_str, counts, logic_count
 
 
+def _probe_run(run_id):
+    """Round-27 F27-OPS-01: refuse to cite a run that is not a CI run at HEAD."""
+    import subprocess as _sp
+    try:
+        _probe = _sp.run(['gh', 'run', 'view', str(run_id), '--repo', 'BIMSoftwareDev/crystal.ui',
+                          '--json', 'workflowName,headSha'], capture_output=True, text=True)
+    except OSError:
+        raise SystemExit('error: gh not found on PATH - the PERF re-record run id is probed with gh before anything is written (round-27 F27-OPS-01)')
+    _wf = _sha = ''
+    if _probe.returncode == 0:
+        try:
+            _data = json.loads(_probe.stdout)
+            _wf, _sha = str(_data.get('workflowName', '')), str(_data.get('headSha', ''))
+        except ValueError:
+            pass
+    if 'CI' not in _wf:
+        raise SystemExit(f'error: run {run_id} is not a CI run (workflowName={_wf!r}); re-record from the CI run at HEAD (round-27 F27-OPS-01)')
+    _head = _sp.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if not _head or _sha.lower() != _head.lower():
+        raise SystemExit(f'error: run {run_id} headSha {_sha} != HEAD {_head} - re-record from the CI run at HEAD (round-27 F27-OPS-01)')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--run', required=True, help='CI run id the artifacts came from')
@@ -479,6 +502,7 @@ def main():
                     help='recording label, e.g. "the slice 20-G harvest CI run" (default: the label PERF.md already carries)')
     ap.add_argument('--date', default=None, help='recording date YYYY-MM-DD (default: the one PERF.md carries)')
     args = ap.parse_args()
+    _probe_run(args.run)
 
     tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
     data = collect(args.artifacts)

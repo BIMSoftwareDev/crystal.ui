@@ -161,9 +161,16 @@ def download_leg(run, artifacts_dir, repo, expected_sha=None):
     # supplied) before downloading, so a same-SHA CodeQL run fails with guidance
     # instead of a raw artifact-missing traceback.
     import json as _json
+    # Round-27 F27-OPS-01: a download without an expected SHA verifies only the
+    # workflow name - refuse instead of failing open when HEAD cannot be resolved.
+    if not expected_sha:
+        raise SystemExit(f"error: refusing to download run {run} without an expected HEAD SHA (round-27 F27-OPS-01) - run from a git checkout so HEAD resolves")
     repo_name = repo or "BIMSoftwareDev/crystal.ui"
-    _probe = subprocess.run(["gh", "run", "view", str(run), "--repo", repo_name,
-                             "--json", "workflowName,headSha"], capture_output=True, text=True)
+    try:
+        _probe = subprocess.run(["gh", "run", "view", str(run), "--repo", repo_name,
+                                 "--json", "workflowName,headSha"], capture_output=True, text=True)
+    except OSError:
+        raise SystemExit("error: gh not found on PATH - install GitHub CLI or download the test-results-net10 artifact manually (round-27 F27-OPS-01)")
     _wf, _sha = "", ""
     if _probe.returncode == 0:
         try:
@@ -173,13 +180,14 @@ def download_leg(run, artifacts_dir, repo, expected_sha=None):
             pass
     if "CI" not in _wf:
         raise SystemExit(f"error: run {run} is not a CI run (workflowName={_wf!r}); pick the CI run at the target SHA, not a same-SHA CodeQL run (round-26 F26-OPS-01)")
-    if expected_sha and _sha.lower() != str(expected_sha).lower():
+    if _sha.lower() != str(expected_sha).lower():
         raise SystemExit(f"error: run {run} headSha {_sha} != expected {expected_sha} (round-26 F26-OPS-01)")
     leg_dir = Path(artifacts_dir) / "test-results-net10"
     leg_dir.mkdir(parents=True, exist_ok=True)
     command = ["gh", "run", "download", str(run), "--repo", repo_name,
                "-n", "test-results-net10", "-D", str(leg_dir)]
     subprocess.run(command, check=True)
+    return str(run)  # Round-27 F27-OPS-01: the probe-verified run id for the PERF hint
 
 
 def read_parity_pairs(repo_root):
@@ -319,6 +327,7 @@ def main(argv=None):
     parser.add_argument("--golden-substr", action="append",
                         help="selective goldens mode: copy only actuals whose relative path contains any given substring (repeatable); differing skipped actuals are reported (round-27 F27-QA-06)")
     args = parser.parse_args(argv)
+    _verified_run = None
     out = sys.stdout
     artifacts = Path(args.artifacts)
     root = Path(args.repo_root)
@@ -333,7 +342,10 @@ def main(argv=None):
                                            capture_output=True, text=True, check=True).stdout.strip() or None
         except Exception:
             _expected_sha = None
-        download_leg(args.run, artifacts, args.repo, _expected_sha)
+        if not _expected_sha:
+            out.write(f"error: cannot resolve HEAD under {root} - --download refused (round-27 F27-OPS-01)\n")
+            return 2
+        _verified_run = download_leg(args.run, artifacts, args.repo, _expected_sha)
 
     trx = find_trx(artifacts, "net10")
     if trx is None:
@@ -409,8 +421,9 @@ def main(argv=None):
             out.write(f"error: golden total mismatch (round-25 F25-QA-02): baselines-on-disk={on_disk} baselines-copied={len(baselines_copied)} pinned={pinned} - the baseline tree drifted from BaselineInventoryTests.PinnedCounts\n")
             return 2
 
-    if args.run:
-        out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {args.run} "
+    # Round-27 F27-OPS-01: hint only for a probe-verified run id, never the raw CLI value.
+    if _verified_run:
+        out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {_verified_run} "
                   f"--artifacts {artifacts}\n")
     if diffs and not args.write_names:
         out.write("error: pinned name lists differ from the TRX sets - rerun with --write-names to rewrite them deliberately (round-23 F23-QA-04)\n")

@@ -96,7 +96,7 @@ def _coverage_floor_margin_error(floors, recorded):
     return None
 
 
-def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None):
+def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None, prev_allowlist_text=None):
     """Flaky zero-hit exemptions expire (round-22 F22-QA-01): every flaky row in
     .github/coverage-allowlist.txt carries an until-version
     (flaky<TAB><until-version><TAB><class>); HEAD reaching that version without a
@@ -124,40 +124,60 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None)
                 f"coverage-allowlist flaky exemption for {parts[2]} expired at {parts[1]} "
                 f"(HEAD {head_version}): renew the until-version deliberately or remove the row "
                 f"(round-22 F22-QA-01)")
-    if changelog_section is not None and len(head) == 3 and head[2] == 0:
-        # Round-25 F25-PM-01, widened round-26 F26-PM-01: at a .0 train every
-        # future flaky cohort (until > head, not only the next MINOR) must carry
-        # its observing run id evidence in the train CHANGELOG section - one
-        # citation line per renewed cohort (until-version).
-        _renewed_to = set()
+    if changelog_section is not None:
+        # Round-25 F25-PM-01, widened round-26 F26-PM-01, per-group round-27
+        # F27-PM-07 (incl. F27-CON-06/F27-QA-03): a citation is due at a .0 train
+        # for every future cohort AND on any train kind whose allowlist renews an
+        # until-version vs the previous tag - one citing line per (until, group),
+        # where a group is the class prefix before the first dot; the line must
+        # carry the until string, a run id, renewal wording (flaky/renew) and the
+        # group name or its exact row count.
+        _rows = []
+        _groups = {}
         for _line in allowlist_text.splitlines():
             if not _line.startswith("flaky\t"):
                 continue
             _parts = _line.split("\t")
             if len(_parts) != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", _parts[1] or ""):
                 continue
+            _rows.append((_parts[1], _parts[2]))
             if tuple(int(_part) for _part in _parts[1].split(".")) > head:
-                _renewed_to.add(_parts[1])
-        for _until_str in sorted(_renewed_to):
-            _cited = any(_until_str in _l and re.search(r"\brun\s+`?\d{5,}`?", _l)
-                         for _l in changelog_section.splitlines())
-            if not _cited:
-                problems.append(
-                    f"coverage-allowlist flaky rows renewed to {_until_str} at the {head_version} train "
-                    f"carry no observing run id citation in the CHANGELOG section (round-25 F25-PM-01, round-26 F26-PM-01): "
-                    f"record 'run <id>' with the {_until_str} renewal evidence, or remove the rows")
+                _group = _parts[2].split(".")[0]
+                _groups[(_parts[1], _group)] = _groups.get((_parts[1], _group), 0) + 1
+        _until_changed = False
+        if prev_allowlist_text is not None:
+            _prev_map = {}
+            for _line in prev_allowlist_text.splitlines():
+                if _line.startswith("flaky\t"):
+                    _pp = _line.split("\t")
+                    if len(_pp) == 3:
+                        _prev_map[_pp[2]] = _pp[1]
+            _until_changed = any(_cls in _prev_map and _prev_map[_cls] != _until for _until, _cls in _rows)
+        if (len(head) == 3 and head[2] == 0) or _until_changed:
+            for (_until_str, _group), _count in sorted(_groups.items()):
+                _cited = any(_until_str in _l and re.search(r"\brun\s+`?\d{5,}`?", _l)
+                             and re.search(r"flaky|renew", _l, re.I)
+                             and (_group in _l or re.search(rf"\b{_count}\b", _l))
+                             for _l in changelog_section.splitlines())
+                if not _cited:
+                    problems.append(
+                        f"coverage-allowlist flaky rows renewed to {_until_str} ({_group} group, {_count} rows) at the {head_version} train "
+                        f"carry no per-group observing run id citation in the CHANGELOG section (round-25 F25-PM-01, round-26 F26-PM-01, round-27 F27-PM-07): "
+                        f"record one 'flaky renewed ... run <id>' line per group naming the group or its row count, or remove the rows")
     return problems
 
 
 
 
 def _living_doc_rels():
-    """Living documentation set (round-26 F26-DOCS-05): the English top-level
-    docs/*.md the docs index defines (audit journals excluded), plus the English
-    root docs and template READMEs. Localized README satellites are excluded:
-    the spelling and licence gates are English-only."""
+    """Living documentation set (round-26 F26-DOCS-05, completed round-27
+    F27-ARCH-06/F27-I18N-02): the English top-level docs/*.md by glob (audit
+    journals excluded), plus the pinned English root docs and template READMEs
+    below. Localized README satellites are excluded: the spelling and licence
+    gates are English-only. The tail is membership-pinned by test, and a missing
+    rel fails the living-doc gate instead of unenrolling silently."""
     docs = sorted(p.name for p in (ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-"))
-    return [f"docs/{name}" for name in docs] + ["README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md", ".github/SUPPORT.md", "templates/README.md", "templates/crystal-revit-plugin/README.md"]
+    return [f"docs/{name}" for name in docs] + ["README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md", "CODE_OF_CONDUCT.md", ".github/SUPPORT.md", ".github/pull_request_template.md", "templates/README.md", "templates/crystal-revit-plugin/README.md", "samples/CrystalClashRevitDemo/README.md"]
 
 
 def _support_window_problems(today) -> list:
@@ -774,6 +794,10 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     '- **Trigger review for X.Y.0** <em-dash> reviewed YYYY-MM-DD: <reason> until
     <next MINOR or a date within 366 days>', real non-future date, expiry not
     lapsed. An unlabelled or other-train line never satisfies the current train."""
+    # Round-27 F27-PM-01: exactly one trigger line per train - order must never
+    # decide validity between duplicates.
+    if len(re.findall(r"^- \*\*Trigger review for " + re.escape(cur_name) + r"\*\*", release_md, re.M)) != 1:
+        return False
     _m = re.search(r"^- \*\*Trigger review for " + re.escape(cur_name) + r"\*\* " + chr(8212) + r" reviewed (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
     if not _m:
         return False
@@ -789,7 +813,9 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     # Round-26 F26-PM-02: the reason needs substance (40+ chars) and must not be
     # the postponement boilerplate the RELEASE paragraph disowns.
     _reason = _m.group(2)[:_exp.start()].strip().lower()
-    if len(_reason) < 40 or any(_stem in _reason for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
+    # Round-27 F27-PM-02: the shipped #30 sentence skeleton (retargetable by a
+    # date/number swap alone) never satisfies a later train either.
+    if len(_reason) < 40 or any(_stem in _reason for _stem in ("re-reviewed before the next minor", "gate is re-reviewed", "mandate is re-decided", "re-decided for this train on the recorded count evidence")):
         return False
     if re.fullmatch(r"\d+\.\d+\.0", _exp.group(1)):
         _parts = [int(x) for x in cur_name.split(".")]
@@ -808,6 +834,9 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
     PATCH-only pause stands, so no MINOR ships) or a boilerplate trigger line
     never satisfies it. The decision itself is the account owner's; the gate
     only forces the dated artefact to exist before the train."""
+    # Round-27 F27-PM-01: exactly one pause-decision line per train.
+    if len(re.findall(r"^- \*\*Pause decision for " + re.escape(cur_name) + r"\*\*", release_md, re.M)) != 1:
+        return False
     _m = re.search(r"^- \*\*Pause decision for " + re.escape(cur_name) + r"\*\* " + chr(8212) + r" decided (\d{4}-\d{2}-\d{2}): (.*)$", release_md, re.M)
     if not _m:
         return False
@@ -861,7 +890,7 @@ def _patch_justification_ok(section: str) -> bool:
             _bullets[-1] += "\n" + _line
     for _bullet in _bullets:
         _bl = _bullet.lower()
-        if any(_t in _bl for _t in _trig) and not re.search(r"restor\w*\s+the\s+documented|documented\s+(behavior|behaviour|contract|fallback|default)", _bl):
+        if any(_t in _bl for _t in _trig) and not re.search(r"restor\w*\s+the\s+documented", _bl):  # Round-27 F27-PM-03: the bare "documented <noun>" alternative is gone
             return False
     return True
 
@@ -1125,8 +1154,8 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
     return problems
 
 
-_LICENCE_SPELLING_RE = re.compile(r"\blicences?\b", re.I)
-_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colours?|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
+_LICENCE_SPELLING_RE = re.compile(r"\blicenc\w+", re.I)  # Round-27 F27-I18N-01: licenced/licencing gate too
+_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colour\w*|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -1282,12 +1311,16 @@ def _living_doc_problems() -> list:
     claims and retired three-leg topology prose in RELEASE.md. Returns the exact
     problem strings check() prints."""
     problems = []
-    _licence_texts = {}
+    # Round-27 F27-ARCH-06: the living set is read once and shared by the licence,
+    # plural-leg and UK scans; a missing rel is a problem, never a silent unenrollment.
+    _texts = {}
     for _rel in _living_doc_rels():
         _lp = ROOT / _rel
         if _lp.exists():
-            _licence_texts[_rel] = _lp.read_text(encoding="utf-8-sig")
-    _licence_problems = _licence_spelling_problems(_licence_texts)
+            _texts[_rel] = _lp.read_text(encoding="utf-8-sig")
+        else:
+            problems.append(f"living doc missing: {_rel} (round-27 F27-ARCH-06) - restore the file or remove the rel from _living_doc_rels deliberately")
+    _licence_problems = _licence_spelling_problems(_texts)
     if _licence_problems:
         problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in living docs")
     _readme_bad = []
@@ -1297,6 +1330,10 @@ def _living_doc_problems() -> list:
     _en_text = _en_readme.read_text(encoding="utf-8-sig") if _en_readme.exists() else ""
     _en_tokens = {tok: _en_text.count(tok) for tok in ("net48", "Revit 2024", "net10.0-windows", "2025.5")}
     _en_headline = {tok: _en_text.split("[![CI]", 1)[0].count(tok) for tok in ("net10.0-windows", "2025.5")}
+    # Round-27 F27-QA-05: the English headline is the anchor, so it must itself be nonzero.
+    for _tok, _count in _en_headline.items():
+        if _count == 0:
+            _readme_bad.append(f"README.md:headline-{_tok}-zero")
     for _rp in sorted(ROOT.glob("README*.md")):
         _rt = _rp.read_text(encoding="utf-8-sig")
         for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows", "Framework 4.8"):
@@ -1319,38 +1356,19 @@ def _living_doc_problems() -> list:
             _readme_bad.append(f"{_rp.name}:.NET 8 (satellite)")
     if _readme_bad:
         problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target; About, headline and alts must not drift from it (F23-DOCS-01)")
-    _rel_md = ROOT / "docs" / "RELEASE.md"
-    _rel_text = _rel_md.read_text(encoding="utf-8-sig") if _rel_md.exists() else ""
-    _rel_bad = [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0", "per-TFM", "duplicates must agree", "coverage-<leg>", "each leg") if p in _rel_text]
-    if _rel_bad:
-        problems.append(f"retired three-leg topology in docs/RELEASE.md (F22-DOCS-02): {', '.join(_rel_bad)} - the checklist describes the single net10 leg")
-    # Round-25 F25-DOCS-01/F25-CON-01: the plural-leg and stale-floor bans extend beyond
-    # RELEASE.md to the PERF/EXECUTED docs a maintainer reads when totals move.
-    _perf_topology = ROOT / "docs" / "PERF.md"
-    if _perf_topology.exists() and "per-TFM" in _perf_topology.read_text(encoding="utf-8-sig"):
-        problems.append("retired plural-leg topology in docs/PERF.md (F25-DOCS-01): per-TFM - the test total describes the single net10 leg")
-    _exec_topology = ROOT / "docs" / "EXECUTED-COVERAGE.md"
-    if _exec_topology.exists() and "every leg" in _exec_topology.read_text(encoding="utf-8-sig"):
-        problems.append("retired plural-leg topology in docs/EXECUTED-COVERAGE.md (F25-DOCS-01): every leg - the inventory scan runs on the single net10 leg")
-    # Round-26 F26-DOCS-02/F26-DOCS-05: the plural-leg ban now scans the whole derived
-    # living set (PERF/EXECUTED/RELEASE keep their dedicated bans above).
-    for _rel in _living_doc_rels():
-        if _rel in ("docs/PERF.md", "docs/EXECUTED-COVERAGE.md", "docs/RELEASE.md"):
-            continue
-        _lp2 = ROOT / _rel
-        if _lp2.exists():
-            _lt = _lp2.read_text(encoding="utf-8-sig")
-            _leg_bad = [p for p in ("per-TFM", "every leg", "each leg") if p in _lt]
-            if _leg_bad:
-                problems.append(f"retired plural-leg topology in {_rel} (F26-DOCS-02/F26-DOCS-05): {', '.join(_leg_bad)} - the living docs describe the single net10 leg")
+    _rel_text = _texts.get("docs/RELEASE.md", "")
+    # Round-27 F27-DOCS-02/F27-QA-04: one plural-leg phrase tuple over the whole
+    # living set - the PERF/EXECUTED/RELEASE dedicated bans are retired into it;
+    # RELEASE keeps its extra legacy tokens as additions, not replacements.
+    for _rel, _lt in _texts.items():
+        _leg_bad = [p for p in ("per-TFM", "every leg", "each leg") if p in _lt]
+        if _rel == "docs/RELEASE.md":
+            _leg_bad += [p for p in ("test-results-net48", "all three per-TFM", "net8.0-windows7.0", "duplicates must agree", "coverage-<leg>") if p in _lt]
+        if _leg_bad:
+            problems.append(f"retired plural-leg topology in {_rel} (F25-DOCS-01): {', '.join(_leg_bad)} - the living docs describe the single net10 leg")
     if ">= v1.3.7" in _rel_text or ">= v1.2.0" in _rel_text:
         problems.append("stale publish floor in docs/RELEASE.md (F25-CON-01): the manual Publish floor is >= v2.0.0 - keep the stated floor in sync with publish.yml")
-    _uk_texts = {}
-    for _rel in _living_doc_rels():
-        _up = ROOT / _rel
-        if _up.exists():
-            _uk_texts[_rel] = _up.read_text(encoding="utf-8-sig")
-    _uk_problems = _uk_spelling_problems(_uk_texts)
+    _uk_problems = _uk_spelling_problems(_texts)
     if _uk_problems:
         problems.append(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
     return problems
@@ -2610,9 +2628,27 @@ def check() -> int:
     # an expired row would keep silently exempting a class forever.
     _allowlist_path = ROOT / ".github" / "coverage-allowlist.txt"
     if distinct and _allowlist_path.exists():
+        _prev_allow = None
+        # Previous tag recomputed here (the snapshot phase keeps its own local):
+        # the highest released tag below HEAD versions the until-change diff.
+        _tags_r = subprocess.run(["git", "tag", "--merged", "HEAD", "--list", "v*.*.*"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        _cands = []
+        _cur_t2 = tuple(int(_p) for _p in distinct[0].split("."))
+        if _tags_r.returncode == 0:
+            for _tag in _tags_r.stdout.split():
+                _v = _tag[1:] if _tag.startswith("v") else _tag
+                try:
+                    _vt = tuple(int(_p) for _p in _v.split("."))
+                except ValueError:
+                    continue
+                if len(_vt) == 3 and _vt < _cur_t2:
+                    _cands.append((_vt, _tag))
+        if _cands:
+            _show = subprocess.run(["git", "show", f"{max(_cands)[1]}:.github/coverage-allowlist.txt"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+            _prev_allow = _show.stdout if _show.returncode == 0 else None
         for _problem in _flaky_expiry_problems(
                 _allowlist_path.read_text(encoding="utf-8-sig"), distinct[0],
-                section(changelog, f"## [{distinct[0]}]")):
+                section(changelog, f"## [{distinct[0]}]"), _prev_allow):
             print(_problem)
             ok = False
 

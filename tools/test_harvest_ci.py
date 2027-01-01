@@ -4,9 +4,11 @@
 import contextlib
 import importlib.util
 import io
+import os
 import json
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
 import unittest.mock
@@ -134,7 +136,8 @@ class MainTests(unittest.TestCase):
             self.assertIn("net10: actual=2 pinned=1 added=1 removed=0", text)
             self.assertIn("+ Zeta.Test", text)
             self.assertIn("'test-results-net10' literal: 1 -> 2", text)
-            self.assertIn("perf_rerecord.py --run 42", text)
+            # Round-27 F27-OPS-01: an unverified --run prints no PERF hint.
+            self.assertNotIn("perf_rerecord.py --run 42", text)
             self.assertEqual("Alpha.Test\n",
                              (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
 
@@ -411,6 +414,33 @@ class DownloadLegTests(unittest.TestCase):
                 harvest.download_leg("999", tmp, "BIMSoftwareDev/crystal.ui", "abc123")
             self.assertEqual(2, len(calls))
             self.assertEqual(["run", "download"], calls[1][1:3])
+
+class HarvestRunIdentityTests(unittest.TestCase):
+    # Round-27 F27-OPS-01: run-identity probing on the residual paths.
+    def test_download_leg_refuses_without_expected_sha(self):
+        with self.assertRaises(SystemExit) as ctx:
+            harvest.download_leg(123, 'artifacts', None, None)
+        self.assertIn('expected HEAD SHA', str(ctx.exception))
+
+    def test_download_leg_missing_gh_guidance(self):
+        with unittest.mock.patch.dict(os.environ, {'PATH': ''}):
+            with self.assertRaises(SystemExit) as ctx:
+                harvest.download_leg(123, 'artifacts', None, 'abc123')
+        self.assertIn('gh not found', str(ctx.exception))
+
+    def test_main_download_refuses_unresolvable_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, harvest.__file__, '--download', '--run', '123', '--repo-root', tmp],
+                                    cwd=tmp, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn('cannot resolve HEAD', result.stdout + result.stderr)
+
+    def test_unverified_run_prints_no_perf_hint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, harvest.__file__, '--run', '999', '--artifacts', tmp, '--repo-root', tmp],
+                                    cwd=tmp, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertNotIn('PERF re-record', result.stdout + result.stderr)
 
 if __name__ == "__main__":
     unittest.main()

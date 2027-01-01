@@ -58,6 +58,10 @@ The version is the single source of truth in the csprojs; the tag must match it.
    version from 1.3.0 upward) has no bullet; versions before 1.3.0 predate the walkthrough
    and are grandfathered by a floor pinned in the tool (1.3.0), not derived from this file. Draft the bullet from the release's CHANGELOG `### Breaking` / `### Changed` / `### Removed` headings explicitly, so consumer-visible items are not undercounted (F13-PM-07).
    Draft absolutes ("no XAML/behavior change") only after checking the slice's `src/` diff for theme-XAML or trace/output touches (round-20 F20-PM-06).
+   Support-window expiry step for the 2027-03-29 close (round-27 F27-PM-04): before that date, update deliberately the six files
+   the gate flags once the window lapses - `docs/2.0-REMOVALS.md`, `docs/ROADMAP.md`, `docs/SEMVER.md`, `SECURITY.md`,
+   `.github/SUPPORT.md` and the support-end bullet in `docs/MIGRATION.md` - and record the post-window support statement as a
+   dated owner-decision line in this file; the replacement wording is the account owner's decision, not a checklist edit.
 6. Commit on `develop`, push, and watch the `Build and test (Windows)` aggregator. Green
    means: the `Build` job (contrast/icons/tokens/components/NuGet-readme checks,
    `bump_version.py --check`, locked restore, the plain-net10.0 LogicTests with their
@@ -245,7 +249,7 @@ package and the fork publishes as `BIMSoftwareDev.Crystal.UI`.
 - **Waiver for 2.2.0** — granted 2026-12-30: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.2.0 train continues under this waiver until 2.3.0.
 - **Waiver for 2.3.0** — granted 2027-01-01: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.3.0 train continues under this waiver until 2.4.0.
 - **Trigger review for 2.2.0** — reviewed 2026-12-30: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.3.0.
-- **Trigger review for 2.3.0** — reviewed 2027-01-01: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.4.0.
+- **Trigger review for 2.3.0** — reviewed 2027-01-01: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train (#30); this train re-decides github-only under the 2026-12-29 owner instruction while NUGET_API_KEY remains unprovisioned, ahead of the 2.4.0 decision point, until 2.4.0.
 - **Pause decision for 2.3.0** — decided 2027-01-01: github-only the 2026-12-29 owner decision stands while NUGET_API_KEY remains unprovisioned, so GitHub Release assets stay the only distribution channel for this train.
 - **Trigger review for 2.1.0** — reviewed 2026-12-29: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.2.0.
 - **Trigger review for 2.0.0** — reviewed 2026-12-29: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the gate is re-reviewed before the next MINOR until 2.1.0.
@@ -265,8 +269,6 @@ the variable at each release and remove it as soon as the secret lands.
 **Pause superseded (2026-12-29, round-22 F22-CMP-04):** the PATCH-only pause recorded above is superseded by the owner's instruction of 2026-12-29 to complete audit round 22. The CMP-04 Snackbar coerce callbacks surface as [dp:] segment additions in the snapshot, and the labeling gate (F16-PM-04/F17-PM-02) requires a MINOR train for additions, so 2.1.0 ships as re-forgiven train #28. The pause otherwise stands: no further MINOR train ships until the first publish or a fresh dated owner decision. The same instruction covers the remaining round-22 slices; where the labeling gate requires a MINOR train there (22-F: the Slider repeat-button theme-key change), that train ships re-forgiven under its own waiver (2.2.0, train #29).
 
 **Pause resumption from 2.3.0 (round-23 F23-PM-01, recorded 2026-12-30):** the supersession above is scoped to completing audit round 22, and round 22 is complete, so the PATCH-only pause stands again from train 2.3.0: no MINOR train at or past 2.3.0 ships re-forgiven until the first real publish or a fresh dated owner decision for that train, recorded as `- **Pause decision for X.Y.0** — decided YYYY-MM-DD: publish|github-only <reason>` (a `pause` outcome records that the train does not ship). `--check` enforces the dated artefact from 2.3.0 onward (a `published` stamp exempts its train; a decision older than 366 days is stale at bump time and needs a fresh dated line, round-26 F26-PM-02); this paragraph records the mechanism, not the decision — the decision itself is the `BIMSoftwareDev` account owner's, recorded at train time. PATCH releases on the 2.2.x line continue under the #29 stamp.
-
-- **Pause decision for 2.3.0** — decided 2026-12-31: github-only for now; the owner keeps distribution on GitHub releases and defers nuget.org publication until a NUGET_API_KEY is provisioned (owner decision recorded at round-24 close, 2026-12-31)
 
 **Publish floor (F9-OPS-01, synced round-25 F25-CON-01):** the manual Publish workflow supports releases **>= v2.0.0** (its
 exact-set verifier asserts the exact four-asset set the `publish.yml` header describes: SBOM,

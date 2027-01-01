@@ -417,6 +417,34 @@ class HelperTests(unittest.TestCase):
         # Round-25 F25-I18N-02: widened stems flag UK forms, clean en-US forms stay clean.
         _uk2 = bv._uk_spelling_problems({"docs/LOCALIZATION.md": "organisation customised recognised minimised programme localisation organising localising favourable centred behavioural\norganization customized recognized minimized program localization organizing localizing favorable centered behavioral\n"})
         self.assertEqual(_uk2, ["docs/LOCALIZATION.md:1"])
+        # Round-27 F27-I18N-01: colour/licenc word families gate too; US forms stay clean.
+        _uk3 = bv._uk_spelling_problems({"docs/X.md": "coloured colouring\ncolor clean\n"})
+        self.assertEqual(_uk3, ["docs/X.md:1"])
+        self.assertEqual(bv._licence_spelling_problems({"NOTICE.md": "licenced software\nlicense licensed clean\n"}), ["NOTICE.md:1"])
+
+    def test_living_doc_rels_pinned_and_present(self):
+        # Round-27 F27-ARCH-06/F27-I18N-02: the tail is membership-pinned and every
+        # rel exists (a missing rel fails _living_doc_problems instead of skipping).
+        _tail = {"README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md",
+                 "CODE_OF_CONDUCT.md", ".github/SUPPORT.md", ".github/pull_request_template.md",
+                 "templates/README.md", "templates/crystal-revit-plugin/README.md",
+                 "samples/CrystalClashRevitDemo/README.md"}
+        _docs = {f"docs/{p.name}" for p in (bv.ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-")}
+        self.assertEqual(set(bv._living_doc_rels()), _docs | _tail)
+        for _rel in bv._living_doc_rels():
+            self.assertTrue((bv.ROOT / _rel).exists(), _rel)
+
+    def test_headline_english_zero_anchor_fails(self):
+        # Round-27 F27-QA-05: the English headline is the reference, so a zero
+        # headline count there fails instead of moving every satellite to 0.
+        import unittest.mock as _mock
+        with tempfile.TemporaryDirectory() as _tmp:
+            _root = pathlib.Path(_tmp)
+            (_root / "docs").mkdir()
+            (_root / "README.md").write_text("net10.0-windows headline\n[![CI] badge\n2025.5 below the segment\n", encoding="utf-8")
+            with _mock.patch.object(bv, "ROOT", _root):
+                _problems = "\n".join(bv._living_doc_problems())
+            self.assertIn("README.md:headline-2025.5-zero", _problems)
 
     def test_living_doc_headline_and_topology_pins(self):
         # Round-25 F25-I18N-01/F25-DOCS-01/F25-CON-01: satellite headline token counts,
@@ -554,6 +582,11 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_review_ok(_short, "1.42.0", _today))
         _boiler = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: the gate is re-reviewed before the next MINOR and the mandate simply rolls forward until 1.43.0\n"
         self.assertFalse(bv._trigger_review_ok(_boiler, "1.42.0", _today))
+        # Round-27 F27-PM-02: the shipped #30 sentence skeleton, retargeted, is boilerplate.
+        _skeleton = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_skeleton, "1.42.0", _today))
+        # Round-27 F27-PM-01: duplicate trigger lines for one train never validate.
+        self.assertFalse(bv._trigger_review_ok(_line + _line, "1.42.0", _today))
 
     def test_pause_decision_helper(self):
         # Round-23 F23-PM-01: from 2.3.0 a re-forgiven MINOR needs a dated per-train
@@ -577,6 +610,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31)))
         # Round-26 F26-PM-02: filler after the outcome (+11 chars) is not a reason.
         self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only xxxxxxxxxxx"), "2.3.0", _today))
+        # Round-27 F27-PM-01: duplicate pause lines for one train never validate.
+        self.assertFalse(bv._pause_decision_ok(_good + _good, "2.3.0", _today))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -584,7 +619,10 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._patch_justification_ok('- Radius now rejects at set time, restoring the documented behavior.'))
         self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time.'))
         self.assertFalse(bv._patch_justification_ok('- The setter no longer throws; it falls back silently.'))
-        self.assertTrue(bv._patch_justification_ok('- The setter no longer throws and now uses the documented fallback.'))
+        # Round-27 F27-PM-03: the bare documented-noun alternative is gone - a
+        # restorative verb in the same bullet is required.
+        self.assertFalse(bv._patch_justification_ok('- The setter no longer throws and now uses the documented fallback.'))
+        self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time; the documented behavior of the UI guide says blue.'))
         self.assertFalse(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing.'))
         self.assertTrue(bv._patch_justification_ok('- Throws ArgumentException when a size is set below zero instead of collapsing, restoring the documented behavior.'))
         # Round-24 F24-PM-05: synonym paraphrases gate the same way.
@@ -808,7 +846,7 @@ class HelperTests(unittest.TestCase):
         _ev = bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 deliberately.\n")
         self.assertEqual(1, len(_ev))
         self.assertIn("observing run id", _ev[0])
-        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 after observing run 12345678901.\n"))
+        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 for the Crystal group after observing run 12345678901.\n"))
         self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.2.1", "- No citation needed on a PATCH train.\n"))
         # Round-26 F26-PM-01: off-canonical horizons (2.5.0, and a PATCH until 2.3.1)
         # need the same citation at the .0 train; the canonical blind roll stays caught.
@@ -816,9 +854,18 @@ class HelperTests(unittest.TestCase):
         _ev2 = bv._flaky_expiry_problems(_far, "2.3.0", "- Flaky rows renewed to 2.5.0 deliberately.\n")
         self.assertEqual(1, len(_ev2))
         self.assertIn("observing run id", _ev2[0])
-        self.assertEqual([], bv._flaky_expiry_problems(_far, "2.3.0", "- Flaky rows renewed to 2.5.0 after observing run 12345678901.\n"))
+        self.assertEqual([], bv._flaky_expiry_problems(_far, "2.3.0", "- Flaky rows renewed to 2.5.0 for the Crystal group after observing run 12345678901.\n"))
         _patch_until = "flaky\t2.3.1\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
         self.assertEqual(1, len(bv._flaky_expiry_problems(_patch_until, "2.3.0", "- Flaky rows renewed to 2.3.1 deliberately.\n")))
+        # Round-27 F27-PM-07: an until-change vs the previous tag triggers the
+        # per-group citation on any train kind; renewal wording is required on
+        # the citing line; an unchanged until needs no citation on a PATCH train.
+        _prev_rows = "flaky\t2.3.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        _cur_rows = "flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        self.assertTrue(bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- No citation yet.\n", _prev_rows))
+        self.assertEqual([], bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Flaky rows renewed to 2.5.0 for the Crystal group after observing run 12345678901.\n", _prev_rows))
+        self.assertTrue(bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Crystal rows to 2.5.0 observing run 12345678901.\n", _prev_rows))
+        self.assertEqual([], bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Nothing.\n", _cur_rows))
 
     def test_support_window_gate(self):
         # Round-25 F25-PM-04: dormant inside the window, stale promises fail after 2027-03-29.
@@ -827,7 +874,9 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(_late and all("2027-03-29" in _p for _p in _late))
         # Round-26 F26-DOCS-04: ROADMAP, the removals doc and the MIGRATION
         # support-end bullet are living promises too (6 stale sites in all).
-        self.assertEqual(6, len(_late))
+        # Round-27 F27-PM-04: the RELEASE.md expiry step names 2027-03-29 too, so
+        # the runbook flags itself for a deliberate update once the window lapses (7 sites).
+        self.assertEqual(7, len(_late))
 
 
 class ThemeValueAndErrataTests(unittest.TestCase):
@@ -934,7 +983,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -969,7 +1018,7 @@ class CheckEndToEndTests(unittest.TestCase):
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + waiver + text[line_end:]
         if f'- **Trigger review for {_sim}**' not in text:
-            trigger = f'- **Trigger review for {_sim}** ' + chr(8212) + f' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until {_next}.\n'
+            trigger = f'- **Trigger review for {_sim}** ' + chr(8212) + f' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train (#31 fixture); this train re-decides github-only while NUGET_API_KEY remains unprovisioned in the fixture, until {_next}.\n'
             anchor = f'- **Waiver for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
@@ -992,7 +1041,7 @@ class CheckEndToEndTests(unittest.TestCase):
             mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
-        _fixture_entry = f'- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to {_next} after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n'
+        _fixture_entry = f'- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to {_next} for the Crystal and CrystalRevitPlugin rows after observing run 12345678901 (fixture evidence, round-25 F25-PM-01, round-27 F27-PM-07).\n'
         # Round-27 F27-QA-02: tree != _sim by derivation (the tree is always one MINOR
         # behind the simulated train), so the entry always starts under [Unreleased]
         # and the bump subprocess below always runs to {_sim}.
@@ -1105,6 +1154,55 @@ class CheckEndToEndTests(unittest.TestCase):
         out = result.stdout + result.stderr
         self.assertIn('README.de.md:headline-2025.5', out)
         self.assertNotIn('README.de.md:2025.5-count', out)
+
+    def test_nuget_headline_segment_outside_fails(self):
+        # Round-27 F27-QA-05: the generated nuget README headline segment is pinned too.
+        root = self._case_copy('nugetheadline')
+        nuget = root / 'README-nuget-eng.md'
+        text = nuget.read_text(encoding='utf-8-sig')
+        head, tail = text.split('[![CI]', 1)
+        nuget.write_text(head.replace('2025.5', '', 1) + '[![CI]' + tail + '2025.5\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('README-nuget-eng.md:headline-2025.5', result.stdout + result.stderr)
+
+    def test_living_set_uk_only_seed_fails_on_uk_gate(self):
+        # Round-27 F27-QA-04: the UK gate is isolated - a UK-only seed fails on the
+        # British-spellings problem text alone (leg/licence seeds stay out of it).
+        root = self._case_copy('livingukonly')
+        roadmap = root / 'docs/ROADMAP.md'
+        roadmap.write_text(roadmap.read_text(encoding='utf-8-sig') + '\norganising the workshop\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('British spellings', out)
+        self.assertIn('docs/ROADMAP.md', out)
+
+    def test_living_set_new_docs_file_joins_the_set(self):
+        # Round-27 F27-QA-04: a brand-new docs/*.md joins the derived living set.
+        root = self._case_copy('livingzz')
+        (root / 'docs' / 'ZZ1919.md').write_text('planned on every leg\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('docs/ZZ1919.md', out)
+        self.assertIn('every leg', out)
+
+    def test_plural_leg_bans_cover_perf_executed_release(self):
+        # Round-27 F27-DOCS-02/F27-QA-04: one phrase tuple over the three flagship
+        # files too - every leg in PERF/RELEASE and per-TFM in EXECUTED now fail.
+        for _name, _rel, _seed in (('legperf', 'docs/PERF.md', 'every leg'),
+                                   ('legexec', 'docs/EXECUTED-COVERAGE.md', 'per-TFM'),
+                                   ('legrel', 'docs/RELEASE.md', 'every leg')):
+            with self.subTest(case=_name):
+                root = self._case_copy(_name)
+                target = root / _rel
+                target.write_text(target.read_text(encoding='utf-8-sig') + f'\n{_seed}\n', encoding='utf-8')
+                result = self._run_check(root)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                out = result.stdout + result.stderr
+                self.assertIn(_rel, out)
+                self.assertIn(_seed, out)
 
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')

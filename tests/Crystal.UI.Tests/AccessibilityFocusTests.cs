@@ -152,7 +152,7 @@ public class AccessibilityFocusTests
     [Fact]
     public void Whitespace_only_description_and_counter_disable_their_presenters()
     {
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             // Round-28 F28-CMP-03: whitespace-only Description/Counter strings count
             // as absent on all four Has* derivations, like the empty string.

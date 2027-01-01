@@ -38,7 +38,10 @@ public class NameReferencedCoverageInventoryTests
     // Round-27 27-C: 149 -> 148; the whitespace visibility fact now name-references
     // ObjectNotNullOrEmptyToVisibilityConverter, which leaves the snapshot-only set
     // (CI run 53150581503 computed 148 against the stale pin 149).
-    private const int ExpectedSnapshotOnlyTypeCount = 148;
+    // Round-28 28-A: 148 -> 146; the whitespace facts now name-reference
+    // GroupBoxAssist and TextVisibilityConverter (CI run 53180364464 computed 146
+    // against the stale pin 148).
+    private const int ExpectedSnapshotOnlyTypeCount = 146;
     private static readonly string[] ExpectedCollisionGroups = [];
     private static string RepoRoot()
     {

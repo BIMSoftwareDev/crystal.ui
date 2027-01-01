@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.1] — 2027-01-01
+
+### Changed
+
+- The demo Card page and the README Card screenshot now show the current version and the net10.0 badge, and the release check now fails a train that changes the demo announcement strings without refreshing the card goldens and docs/3.png in the same commit (round-26 F26-UXW-01, F26-UXW-04).
+- All eleven localized READMEs now describe the demo theme switching truthfully: Light and Dark switch live in the demo window, and the High Contrast scheme is rendered by the golden tests (round-26 F26-UXW-02).
+- The sample detail preview subtitle now matches the live ClashDetailWindow text for clash C-012 instead of invented intersection coordinates (round-26 F26-UXW-03).
+- Gates: net10 tests 846, LogicTests 102, classifier suite 104, verifier suite 33, harvest tool tests 21, workflow bindings 12 (5 skipped), recorder tests 11, coverage floor 64.0% against the 67.3% recording from run 53117629901 at `fe637e2` (slice 26-F CI chain 53116990126 -> 53117629901 -> 53118214604 FULL, PERF re-recorded at this train, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.0] — 2027-01-01
 
 ### Changed

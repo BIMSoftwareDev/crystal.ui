@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.0] — 2027-01-01
+
+### Changed
+
+- Input helper text is now announced by screen readers when the field gains focus: string HelperText on TextBox, PasswordBox and ComboBox propagates to AutomationProperties.HelpText, matching CheckBox and RadioButton, while element helper content stays visual-only (round-26 F26-A11Y-02).
+- Popup shadow offsets collapse non-finite converter parameters and margin components to zero instead of propagating NaN or Infinity into popup placement (round-26 F26-CMP-01).
+- Dialog copy-to-clipboard now uses the single library clipboard policy with busy-failure tracing, and DividerPanel.Inset rejects non-finite components at set time while still allowing negatives (round-26 F26-CMP-02, F26-CMP-03).
+- Flaky zero-hit coverage exemptions renewed to 2.4.0: the 23 dispatcher-timer-dependent classes still flip between zero-hit and covered across runs (CrystalWindow/ModalScope was zero-hit in run 53059761912 and covered in run 53113038450); the stale FiniteDoubleParsing zero-hit row was removed as that class is now covered (round-26 F26-PM-01).
+- Census and focus documentation brought back to one truth: the motion-literal census comments describe the single Task.Delay clipboard site and the token-driven Expander motion, and the focus-draw table lists the ListBox container and GridViewColumnHeader focus mechanisms (round-26 F26-DSGN-01, F26-DSGN-02, F26-A11Y-01).
+- Gates: net10 tests 846, LogicTests 100, classifier suite 101, verifier suite 33, harvest tool tests 21, workflow bindings 12 (5 skipped), recorder tests 11, coverage floor 64.0% against the 67.3% recording from run 53113527456 at `f9c5b9e` (slice 26-E CI chain 53063474637 -> 53113038450 -> 53113527456, PERF re-recorded at this train, watch clear). Snapshot-only types now 149.
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.31] — 2027-01-01
 
 ### Changed

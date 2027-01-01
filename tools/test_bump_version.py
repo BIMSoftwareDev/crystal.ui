@@ -935,33 +935,43 @@ class CheckEndToEndTests(unittest.TestCase):
             cls._git(dest, 'tag', f'v{_tree_version}')
         release = dest / 'docs/RELEASE.md'
         text = release.read_text(encoding='utf-8-sig')
-        stamp = '- **2.3.0** — reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 2.4.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #30 (since 1.19.0).\n'
-        anchor = '- **1.37.0** — reviewed'
-        at = text.index(anchor)
-        line_end = text.index('\n', at) + 1
-        text = text[:line_end] + stamp + text[line_end:]
-        waiver = '- **Waiver for 2.3.0** — granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.3.0 train continues under this waiver until 2.4.0.\n'
-        anchor = '- **Waiver for 1.37.0** — granted'
-        at = text.index(anchor)
-        line_end = text.index('\n', at) + 1
-        text = text[:line_end] + waiver + text[line_end:]
-        trigger = '- **Trigger review for 2.3.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.4.0.\n'
-        at = text.index(waiver)
-        line_end = text.index('\n', at) + 1
-        text = text[:line_end] + trigger + text[line_end:]
-        decision = '- **Pause decision for 2.3.0** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
-        at = text.index(trigger)
-        line_end = text.index('\n', at) + 1
-        text = text[:line_end] + decision + text[line_end:]
+        # Round-26 slice 26-E: on the real 2.3.0 train the cloned RELEASE.md already
+        # carries its own stamp/waiver/trigger/pause lines, so the fixture inserts its
+        # simulated lines only when the real train has none (duplicates trip the gates).
+        if '- **2.3.0** ' + chr(8212) + ' reviewed' not in text:
+            stamp = '- **2.3.0** ' + chr(8212) + ' reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 2.4.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #30 (since 1.19.0).\n'
+            anchor = '- **1.37.0** ' + chr(8212) + ' reviewed'
+            at = text.index(anchor)
+            line_end = text.index('\n', at) + 1
+            text = text[:line_end] + stamp + text[line_end:]
+        if '- **Waiver for 2.3.0**' not in text:
+            waiver = '- **Waiver for 2.3.0** ' + chr(8212) + ' granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.3.0 train continues under this waiver until 2.4.0.\n'
+            anchor = '- **Waiver for 1.37.0** ' + chr(8212) + ' granted'
+            at = text.index(anchor)
+            line_end = text.index('\n', at) + 1
+            text = text[:line_end] + waiver + text[line_end:]
+        if '- **Trigger review for 2.3.0**' not in text:
+            trigger = '- **Trigger review for 2.3.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.4.0.\n'
+            anchor = '- **Waiver for 2.3.0**'
+            at = text.index(anchor)
+            line_end = text.index('\n', at) + 1
+            text = text[:line_end] + trigger + text[line_end:]
+        if '- **Pause decision for 2.3.0**' not in text:
+            decision = '- **Pause decision for 2.3.0** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
+            anchor = '- **Trigger review for 2.3.0**'
+            at = text.index(anchor)
+            line_end = text.index('\n', at) + 1
+            text = text[:line_end] + decision + text[line_end:]
         _fact_count = len(re.findall(r"^- \*\*\d+\.\d+\.0\*\* " + chr(8212) + r" reviewed [^\n]*: re-forgiven", text, re.M))
         text = re.sub(r"(unpublished trains since 1\.19\.0 \(the fact\): )\d+", rf"\g<1>{_fact_count}", text)
         release.write_text(text, encoding='utf-8')
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
-        bullet = '- **2.3.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
-        head_at = mtext.lower().index('what each release changed')
-        midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
-        mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
+        if '- **2.3.0** ' + chr(8212) not in mtext:
+            bullet = '- **2.3.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
+            head_at = mtext.lower().index('what each release changed')
+            midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
+            mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
         ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to 2.4.0 after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n', 1)

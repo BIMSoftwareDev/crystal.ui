@@ -936,35 +936,42 @@ class CheckEndToEndTests(unittest.TestCase):
         # (round-17 slice 17-D: the 1.36.0 release commit itself tripped this).
         _csproj = (dest / 'src/Crystal.UI/Crystal.UI.csproj').read_text(encoding='utf-8-sig')
         _tree_version = re.search(r'<Version>([^<]+)</Version>', _csproj).group(1)
+        # Round-27 F27-QA-02: the simulated train derives from the tree version
+        # (next MINOR, then the one after) instead of a hardcoded 2.4.0/2.5.0 pair,
+        # so the fixture never goes stale at a real 2.4.0 tree.
+        _tv = tuple(int(_p) for _p in _tree_version.split('.'))
+        _sim = '.'.join(str(_p) for _p in (_tv[0], _tv[1] + 1, 0))
+        _next = '.'.join(str(_p) for _p in (_tv[0], _tv[1] + 2, 0))
         _tags = subprocess.run(['git', 'tag', '-l', f'v{_tree_version}'], cwd=dest, capture_output=True, text=True).stdout.split()
         if f'v{_tree_version}' not in _tags:
             cls._git(dest, 'tag', f'v{_tree_version}')
         release = dest / 'docs/RELEASE.md'
         text = release.read_text(encoding='utf-8-sig')
-        # Round-26 slices 26-E/26-F: the fixture simulates the next MINOR train (2.4.0)
+        _stamp_n = len(re.findall(r"^- \*\*\d+\.\d+\.0\*\* " + chr(8212) + r" reviewed [^\n]*: re-forgiven", text, re.M)) + 1
+        # Round-26 slices 26-E/26-F: the fixture simulates the next MINOR train ({_sim} derived)
         # and inserts its stamp/waiver/trigger/pause lines only when the real RELEASE.md
         # has none of its own for that train (duplicates trip the gates).
-        if '- **2.4.0** ' + chr(8212) + ' reviewed' not in text:
-            stamp = '- **2.4.0** ' + chr(8212) + ' reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until 2.5.0. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #31 (since 1.19.0).\n'
+        if f'- **{_sim}** ' + chr(8212) + ' reviewed' not in text:
+            stamp = f'- **{_sim}** ' + chr(8212) + f' reviewed 2026-12-29: re-forgiven (`NUGET_API_KEY` still not created; packages remain GitHub Release assets only) until {_next}. Consecutive re-forgiven MINOR trains: consecutive re-forgiven #{_stamp_n} (since 1.19.0).\n'
             anchor = '- **1.37.0** ' + chr(8212) + ' reviewed'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + stamp + text[line_end:]
-        if '- **Waiver for 2.4.0**' not in text:
-            waiver = '- **Waiver for 2.4.0** ' + chr(8212) + ' granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the 2.4.0 train continues under this waiver until 2.5.0.\n'
+        if f'- **Waiver for {_sim}**' not in text:
+            waiver = f'- **Waiver for {_sim}** ' + chr(8212) + f' granted 2026-12-29: NUGET_API_KEY is still not provisioned, so GitHub Release assets remain the only distribution channel and the {_sim} train continues under this waiver until {_next}.\n'
             anchor = '- **Waiver for 1.37.0** ' + chr(8212) + ' granted'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + waiver + text[line_end:]
-        if '- **Trigger review for 2.4.0**' not in text:
-            trigger = '- **Trigger review for 2.4.0** ' + chr(8212) + ' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until 2.5.0.\n'
-            anchor = '- **Waiver for 2.4.0**'
+        if f'- **Trigger review for {_sim}**' not in text:
+            trigger = f'- **Trigger review for {_sim}** ' + chr(8212) + f' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train, so the publish-or-pause mandate is re-decided for this train on the recorded count evidence until {_next}.\n'
+            anchor = f'- **Waiver for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + trigger + text[line_end:]
-        if '- **Pause decision for 2.4.0**' not in text:
-            decision = '- **Pause decision for 2.4.0** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
-            anchor = '- **Trigger review for 2.4.0**'
+        if f'- **Pause decision for {_sim}**' not in text:
+            decision = f'- **Pause decision for {_sim}** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
+            anchor = f'- **Trigger review for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + decision + text[line_end:]
@@ -973,39 +980,33 @@ class CheckEndToEndTests(unittest.TestCase):
         release.write_text(text, encoding='utf-8')
         mig = dest / 'docs/MIGRATION.md'
         mtext = mig.read_text(encoding='utf-8-sig')
-        if '- **2.4.0** ' + chr(8212) not in mtext:
-            bullet = '- **2.4.0** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
+        if f'- **{_sim}** ' + chr(8212) not in mtext:
+            bullet = f'- **{_sim}** ' + chr(8212) + ' Fixture MINOR for end-to-end checker coverage: no API change, this bullet exists so the fixture tree satisfies the migration gate exactly like a real release train would. Port guidance sentence for length. Port guidance sentence for length.\n'
             head_at = mtext.lower().index('what each release changed')
             midx = head_at + re.search(r'^- \*\*\d+\.\d+\.\d+\*\*', mtext[head_at:], re.M).start()
             mig.write_text(mtext[:midx] + bullet + mtext[midx:], encoding='utf-8')
         changelog = dest / 'CHANGELOG.md'
         ctext = changelog.read_text(encoding='utf-8-sig')
-        _fixture_entry = '- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to 2.5.0 after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n'
-        if _tree_version == '2.4.0':
-            # On a tree already at the simulated 2.4.0 train the dated section exists and
-            # below is skipped, so the fixture entry lands in that section directly
-            # instead of starting life under [Unreleased] for the bump to move.
-            _m = re.search(r'^## \[2\.4\.0\].*$', ctext, re.M)
-            assert _m, 'fixture 2.4.0 section'
-            ctext = ctext[:_m.end() + 1] + chr(10) + _fixture_entry + ctext[_m.end() + 1:]
-        else:
-            ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n' + _fixture_entry, 1)
+        _fixture_entry = f'- Fixture entry for the end-to-end checker tests. Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.\n- Flaky rows renewed to {_next} after observing run 12345678901 (fixture evidence, round-25 F25-PM-01).\n'
+        # Round-27 F27-QA-02: tree != _sim by derivation (the tree is always one MINOR
+        # behind the simulated train), so the entry always starts under [Unreleased]
+        # and the bump subprocess below always runs to {_sim}.
+        ctext = ctext.replace('## [Unreleased]\n', '## [Unreleased]\n\n### Fixed\n\n' + _fixture_entry, 1)
         changelog.write_text(ctext, encoding='utf-8')
         # The fixture release renews flaky expirations at its own train, exactly as a
         # real train reaching an until-version must (round-22 F22-QA-01).
         _allow = dest / '.github/coverage-allowlist.txt'
-        _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace('flaky\t2.4.0\t', 'flaky\t2.5.0\t'), encoding='utf-8')
-        if _tree_version != '2.4.0':
-            subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.4.0'], cwd=dest, check=True, capture_output=True, text=True)
+        _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace(f'flaky\t{_sim}\t', f'flaky\t{_next}\t'), encoding='utf-8')
+        subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), _sim], cwd=dest, check=True, capture_output=True, text=True)
         # Simulate the card golden refresh a real train lands with its announcement bump
         # (round-26 F26-UXW-01 gate): the fixture cannot render WPF, so each baseline and
         # docs/3.png gains a trailing byte (docs/3.png/views parity is preserved).
         for _rel in bv.CARD_GOLDEN_PATHS:
             _golden = dest / _rel
             _golden.write_bytes(_golden.read_bytes() + b'\n')
-        (dest / 'docs/releases/2.4.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
+        (dest / f'docs/releases/{_sim}.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
-        cls._git(dest, 'commit', '-m', 'fixture 2.4.0')
+        cls._git(dest, 'commit', '-m', f'fixture {_sim}')
         # Simulate the PERF re-record a real train lands before its release
         # commit (round-20 F20-PERF-06): the fake bump rewrites Demo/sample
         # version pins, and those projects count as measurement inputs now,
@@ -1031,6 +1032,29 @@ class CheckEndToEndTests(unittest.TestCase):
         dest = pathlib.Path(self._tmp) / name
         shutil.copytree(self.base, dest)
         return dest
+
+    @staticmethod
+    def _sim_version(root):
+        # Round-27 F27-QA-02: the fixture-built copy already sits at the simulated
+        # train, so mutations derive it from the copy csproj instead of hardcoding.
+        _cs = (root / 'src/Crystal.UI/Crystal.UI.csproj').read_text(encoding='utf-8-sig')
+        return re.search(r'<Version>([^<]+)</Version>', _cs).group(1)
+
+    @staticmethod
+    def _prev_tag(root, sim):
+        _sim_t = tuple(int(_p) for _p in sim.split('.'))
+        _out = subprocess.run(['git', 'tag', '--merged', 'HEAD', '--list', 'v*.*.*'],
+                              cwd=root, capture_output=True, text=True, check=True).stdout.split()
+        _cands = []
+        for _tag in _out:
+            _v = _tag[1:] if _tag.startswith('v') else _tag
+            try:
+                _vt = tuple(int(_p) for _p in _v.split('.'))
+            except ValueError:
+                continue
+            if len(_vt) == 3 and _vt < _sim_t:
+                _cands.append((_vt, _tag))
+        return max(_cands)[1]
 
     def test_valid_fixture_passes(self):
         result = self._run_check(self.base)
@@ -1079,12 +1103,13 @@ class CheckEndToEndTests(unittest.TestCase):
 
     def test_missing_waiver_fails(self):
         root = self._case_copy('nowaiver')
+        _sim = self._sim_version(root)
         rel = root / 'docs/RELEASE.md'
-        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith('- **Waiver for 2.4.0**')]
+        kept = [l for l in rel.read_text(encoding='utf-8-sig').splitlines() if not l.startswith(f'- **Waiver for {_sim}**')]
         rel.write_text('\n'.join(kept) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Waiver for 2.4.0', result.stdout + result.stderr)
+        self.assertIn(f'Waiver for {_sim}', result.stdout + result.stderr)
 
     def test_missing_historical_summary_fails(self):
         # Round-21 F21-PM-04: deleting an older release summary must fail --check
@@ -1098,7 +1123,8 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_short_migration_bullet_fails(self):
         root = self._case_copy('shortmig')
         mig = root / 'docs/MIGRATION.md'
-        edited = [('- **2.4.0** ' + chr(8212) + ' short.') if l.startswith('- **2.4.0**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
+        _sim = self._sim_version(root)
+        edited = [(f'- **{_sim}** ' + chr(8212) + ' short.') if l.startswith(f'- **{_sim}**') else l for l in mig.read_text(encoding='utf-8-sig').splitlines()]
         mig.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
@@ -1107,11 +1133,40 @@ class CheckEndToEndTests(unittest.TestCase):
     def test_undated_section_fails(self):
         root = self._case_copy('undated')
         changelog = root / 'CHANGELOG.md'
-        edited = [('## [2.4.0]') if l.startswith('## [2.4.0]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
+        _sim = self._sim_version(root)
+        edited = [(f'## [{_sim}]') if l.startswith(f'## [{_sim}]') else l for l in changelog.read_text(encoding='utf-8-sig').splitlines()]
         changelog.write_text('\n'.join(edited) + '\n', encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('has no date', result.stdout + result.stderr)
+
+    def test_card_golden_gate_stale_goldens_fail(self):
+        # Round-27 F27-QA-02: restoring the previous tag's card goldens after the
+        # simulated announcement bump must redden --check on the card gate itself.
+        root = self._case_copy('cardstale')
+        _sim = self._sim_version(root)
+        _prev = self._prev_tag(root, _sim)
+        subprocess.run(['git', '-C', str(root), 'checkout', _prev, '--', *bv.CARD_GOLDEN_PATHS],
+                       check=True, capture_output=True, text=True)
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('docs/3.png', out)
+        self.assertIn('F26-UXW-01', out)
+
+    def test_card_golden_gate_docs3_not_refreshed_fails(self):
+        # Round-27 F27-QA-02: docs/3.png alone restored to the previous tag must
+        # redden --check (the parity screenshot copy is part of the gate).
+        root = self._case_copy('carddocs3')
+        _sim = self._sim_version(root)
+        _prev = self._prev_tag(root, _sim)
+        subprocess.run(['git', '-C', str(root), 'checkout', _prev, '--', 'docs/3.png'],
+                       check=True, capture_output=True, text=True)
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('docs/3.png', out)
+        self.assertIn('F26-UXW-01', out)
 
     def test_wrong_gate_total_literal_fails(self):
         # Round-20 F20-OPS-02: a per-TFM literal drifting from its pinned list
@@ -1119,9 +1174,14 @@ class CheckEndToEndTests(unittest.TestCase):
         root = self._case_copy('wrongpin')
         ci = root / '.github/workflows/ci.yml'
         _text = ci.read_text(encoding='utf-8-sig')
-        _old = "'test-results-net10' = 846"
+        # Round-27 F27-QA-08: derive the mutant from the live ci.yml literal
+        # instead of pinning 846 here (the harvest moves the literal deliberately).
+        _m = re.search(r"'test-results-net10'\s*=\s*(\d+)", _text)
+        self.assertIsNotNone(_m, 'ci.yml net10 total literal not found')
+        _old = _m.group(0)
         self.assertEqual(_text.count(_old), 1)
-        ci.write_text(_text.replace(_old, "'test-results-net10' = 822", 1), encoding='utf-8')
+        _new = re.sub(r'\d+$', str(int(_m.group(1)) + 1), _old)
+        ci.write_text(_text.replace(_old, _new, 1), encoding='utf-8')
         result = self._run_check(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('test-results-net10', result.stdout + result.stderr)

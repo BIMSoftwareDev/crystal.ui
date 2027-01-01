@@ -34,6 +34,7 @@ the inputs were missing or unparseable.
 """
 
 import argparse
+from collections import Counter
 import re
 import subprocess
 import sys
@@ -53,6 +54,37 @@ def extract_test_names(trx_path):
             if name:
                 names.add(name)
     return sorted(names)
+
+
+def trx_problems(trx_path):
+    """Integrity problems in one TRX (round-27 F27-QA-06): duplicate testName values
+    collapse in the sorted-distinct pin, and a Counters total disagreeing with the
+    UnitTestResult row count means the file was truncated or merged. Failed results
+    are deliberately not a problem: golden harvests legitimately come from a leg
+    whose golden assertions failed, and its name set is still complete."""
+    names = []
+    counters_total = None
+    for element in ET.parse(trx_path).getroot().iter():
+        tag = element.tag.rsplit("}", 1)[-1]
+        if tag == "UnitTestResult":
+            name = element.get("testName")
+            if name:
+                names.append(name)
+        elif tag == "Counters":
+            raw = element.get("total")
+            if raw is not None:
+                try:
+                    counters_total = int(raw)
+                except ValueError:
+                    counters_total = None
+    problems = []
+    distinct = len(set(names))
+    if distinct != len(names):
+        dups = sorted(name for name, count in Counter(names).items() if count > 1)
+        problems.append(f"{len(names)} results collapse to {distinct} distinct names; duplicates: {', '.join(dups[:5])} (round-27 F27-QA-06)")
+    if counters_total is not None and counters_total != len(names):
+        problems.append(f"Counters total={counters_total} disagrees with {len(names)} UnitTestResult rows (round-27 F27-QA-06)")
+    return problems
 
 
 def find_trx(artifacts_dir, leg):
@@ -159,14 +191,21 @@ def read_parity_pairs(repo_root):
     return re.findall(r'\("((?:docs|tests)/[^"]+)",\s*"((?:docs|tests)/[^"]+)"\)', text)
 
 
-def copy_goldens(artifacts_dir, goldens_out, repo_root):
+def copy_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
     """Copy actual-goldens PNGs over the committed baselines, then sync the README
     screenshot copies from the refreshed baselines (round-23 F23-QA-04).
     Round-26 F26-QA-01: the parity set is preflighted before any byte is written,
-    so a failed harvest cannot leave a partially refreshed baseline tree. """
+    so a failed harvest cannot leave a partially refreshed baseline tree.
+    Round-27 F27-QA-06: an empty parity parse refuses fail-closed, the projected
+    destination set is preflighted per folder against PinnedCounts before any
+    write, and selective mode (substrs) copies only matching pockets while
+    reporting differing skipped actuals instead of silently dropping them. """
+    pairs = read_parity_pairs(repo_root)
+    if not pairs:
+        raise ValueError("cannot parse parity pairs from ReadmeScreenshotParityTests.cs - --copy-goldens refused (round-27 F27-QA-06)")
     source_root = Path(artifacts_dir) / "actual-goldens"
     dest_root = Path(goldens_out)
-    planned = []
+    planned_all = []
     for source in sorted(source_root.rglob("*.png")):
         rel = source.relative_to(source_root)
         # Round-23 harvest fix: CI actuals are named <baseline>.actual.png; copying
@@ -174,35 +213,71 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root):
         # *.actual.png files and refreshes nothing.
         if rel.name.endswith(".actual.png"):
             rel = rel.with_name(rel.name[: -len(".actual.png")] + ".png")
-        planned.append((source, dest_root / rel))
+        planned_all.append((source, dest_root / rel))
+    planned = []
+    skipped = []
+    for source, dest in planned_all:
+        rel = dest.relative_to(dest_root)
+        if substrs and not any(s in rel.as_posix() for s in substrs):
+            if dest.is_file() and dest.read_bytes() != source.read_bytes():
+                skipped.append(rel)
+            continue
+        planned.append((source, dest))
     planned_dests = {dest for _src, dest in planned}
     prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
     missing_parity = []
-    for doc_rel, golden_rel in read_parity_pairs(repo_root):
+    for doc_rel, golden_rel in pairs:
         rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
-        if dest_root / rel not in planned_dests:
+        if dest_root / rel not in planned_dests and not substrs:
             # Round-24 F24-QA-03: fail closed - a parity golden the artifact did not
             # refresh must not leave a stale README screenshot behind a success report.
+            # Selective mode syncs only the pairs it actually copied.
             missing_parity.append(golden_rel)
     if missing_parity:
         raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
+    pinned_counts = pinned_golden_counts(repo_root)
+    if pinned_counts is not None:
+        projected_paths = set()
+        if dest_root.is_dir():
+            for existing in dest_root.rglob("*.png"):
+                if existing.name.endswith(".actual.png"):
+                    continue
+                projected_paths.add(existing.relative_to(dest_root).as_posix())
+        for _src, dest in planned:
+            projected_paths.add(dest.relative_to(dest_root).as_posix())
+        projected = {}
+        for rel_posix in projected_paths:
+            folder = rel_posix.rsplit("/", 1)[0] if "/" in rel_posix else ""
+            projected[folder] = projected.get(folder, 0) + 1
+        problems = []
+        for folder, expected in pinned_counts.items():
+            got = projected.get(folder, 0)
+            if got != expected:
+                problems.append(f"'{folder or '.'}': projected={got} pinned={expected}")
+        for folder, got in sorted(projected.items()):
+            if folder not in pinned_counts:
+                problems.append(f"'{folder or '.'}': projected={got} pinned=0 (no PinnedCounts entry)")
+        if problems:
+            raise ValueError("projected golden counts differ from PinnedCounts before any write: " + "; ".join(problems) + " (round-27 F27-QA-06)")
     baselines = []
     for source, dest in planned:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
         baselines.append(dest)
     parity_copied = []
-    for doc_rel, golden_rel in read_parity_pairs(repo_root):
+    for doc_rel, golden_rel in pairs:
         rel = golden_rel[len(prefix):] if golden_rel.startswith(prefix) else golden_rel
         source = dest_root / rel
+        if source not in planned_dests:
+            continue
         dest = Path(repo_root) / doc_rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(source.read_bytes())
         parity_copied.append(dest)
-    return baselines, parity_copied
+    return baselines, parity_copied, skipped
 
-def pinned_golden_total(repo_root):
-    """Sum of BaselineInventoryTests.PinnedCounts, or None when the file/shape is absent."""
+def pinned_golden_counts(repo_root):
+    """Per-folder BaselineInventoryTests.PinnedCounts, or None when absent/unparseable."""
     path = Path(repo_root) / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
     if not path.is_file():
         return None
@@ -210,8 +285,14 @@ def pinned_golden_total(repo_root):
     m = re.search(r"PinnedCounts\s*=\s*new\(StringComparer\.Ordinal\)\s*\{(.*?)\};", text, re.S)
     if not m:
         return None
-    values = [int(v) for v in re.findall(r'\[\s*"[^"]*"\s*\]\s*=\s*(\d+)', m.group(1))]
-    return sum(values) if values else None
+    pairs = re.findall(r'\[\s*"([^"]*)"\s*\]\s*=\s*(\d+)', m.group(1))
+    return {folder: int(value) for folder, value in pairs} if pairs else None
+
+
+def pinned_golden_total(repo_root):
+    """Sum of BaselineInventoryTests.PinnedCounts, or None when the file/shape is absent."""
+    counts = pinned_golden_counts(repo_root)
+    return sum(counts.values()) if counts else None
 
 
 def main(argv=None):
@@ -235,6 +316,8 @@ def main(argv=None):
                         help="copy actual-goldens PNGs over the committed VisualBaselines and sync the README screenshot copies")
     parser.add_argument("--goldens-out",
                         help="baselines destination (default: <repo-root>/tests/Crystal.UI.Tests/VisualBaselines)")
+    parser.add_argument("--golden-substr", action="append",
+                        help="selective goldens mode: copy only actuals whose relative path contains any given substring (repeatable); differing skipped actuals are reported (round-27 F27-QA-06)")
     args = parser.parse_args(argv)
     out = sys.stdout
     artifacts = Path(args.artifacts)
@@ -261,6 +344,12 @@ def main(argv=None):
     except (ET.ParseError, OSError) as ex:
         out.write(f"error: cannot parse {trx}: {ex}\n")
         return 2
+    # Round-27 F27-QA-06: duplicate/counters integrity refuses before any pin write;
+    # failed results alone do not refuse (golden legs are legitimately red).
+    _problems = trx_problems(trx)
+    if _problems:
+        out.write(f"error: TRX integrity problems in {trx}: {'; '.join(_problems)} - refused before any pin write (round-27 F27-QA-06)\n")
+        return 2
     logic_trx = Path(args.logic_trx) if args.logic_trx else find_trx(artifacts, "logic")
     if args.write_names and logic_trx is None:
         out.write("error: --write-names needs a LogicTests TRX (--logic-trx or "
@@ -276,6 +365,10 @@ def main(argv=None):
             logic_actual = extract_test_names(logic_trx)
         except (ET.ParseError, OSError) as ex:
             out.write(f"error: cannot parse {logic_trx}: {ex}\n")
+            return 2
+        _lproblems = trx_problems(logic_trx)
+        if _lproblems:
+            out.write(f"error: TRX integrity problems in {logic_trx}: {'; '.join(_lproblems)} - refused before any pin write (round-27 F27-QA-06)\n")
             return 2
         _ladded, _lremoved = report_leg("logic", logic_actual, root / ".github" / "test-names" / "test-results-logic.txt",
                    root / ".github" / "workflows" / "ci.yml", args.write_names, out)
@@ -301,16 +394,18 @@ def main(argv=None):
             return 2
         dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
         try:
-            baselines_copied, parity_copied = copy_goldens(artifacts, dest_root, root)
+            baselines_copied, parity_copied, skipped = copy_goldens(artifacts, dest_root, root, substrs=args.golden_substr)
         except ValueError as exc:
             out.write(f"error: {exc}\n")
             return 2
         for dest in baselines_copied + parity_copied:
             out.write(f"  golden copied to {dest}\n")
+        for rel in skipped:
+            out.write(f"  golden skipped (selective): {rel.as_posix()}\n")
         on_disk = len([p for p in dest_root.rglob("*.png") if not p.name.endswith(".actual.png")])
         pinned = pinned_golden_total(root)
-        out.write(f"goldens: baselines-copied={len(baselines_copied)} parity-copied={len(parity_copied)} baselines-on-disk={on_disk} pinned={pinned} (round-25 F25-QA-02)\n")
-        if pinned is not None and (on_disk != pinned or len(baselines_copied) < pinned):
+        out.write(f"goldens: baselines-copied={len(baselines_copied)} parity-copied={len(parity_copied)} skipped={len(skipped)} baselines-on-disk={on_disk} pinned={pinned} (round-25 F25-QA-02)\n")
+        if pinned is not None and (on_disk != pinned or (not args.golden_substr and len(baselines_copied) < pinned)):
             out.write(f"error: golden total mismatch (round-25 F25-QA-02): baselines-on-disk={on_disk} baselines-copied={len(baselines_copied)} pinned={pinned} - the baseline tree drifted from BaselineInventoryTests.PinnedCounts\n")
             return 2
 

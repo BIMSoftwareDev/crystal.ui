@@ -2348,6 +2348,7 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
             problems.extend(_announcement_golden_problems(_prev_tag))
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
             notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
+            notes.append("note: card-golden refresh gate also skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (round-27 F27-QA-08)")
         else:
             problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
     _emit_notes(notes)

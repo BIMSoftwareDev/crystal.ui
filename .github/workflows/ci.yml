@@ -586,19 +586,16 @@ jobs:
             # per-class rate is unfloored; classes at >= 10 valid lines with any hits must
             # stay at >= 0.10 unless pinned in the allowlist 'low' section (stale
             # exceptions fail like stale zero-hit entries).
-            # 'low' rows are two-field (low<TAB>class) or the explicit single-leg form
-            # low<TAB>net10<TAB>class; anything else is malformed and fails the step
-            # (round-23 F23-QA-09: the leg column is net10-only in the single-leg world).
-            # Round-25 F25-QA-05: no row uses the three-field form today (every 'low'
-            # row is two-field); the branch is retained legacy form, kept fail-closed.
+            # 'low' rows are two-field (low<TAB>class) only; anything else is malformed
+            # and fails the step (round-23 F23-QA-09). Round-27 F27-QA-08: the retired
+            # three-field leg form branch is deleted - every 'low' row is two-field.
             $lowExceptions = @()
             foreach ($allowLine in (Get-Content '.github/coverage-allowlist.txt')) {
               if ($allowLine -like "low`t*") {
                 $lowParts = $allowLine.Split("`t")
                 if ($lowParts.Count -eq 2) { $lowExceptions += $lowParts[1] }
-                elseif ($lowParts.Count -eq 3 -and $lowParts[1] -eq 'net10') { $lowExceptions += $lowParts[2] }
                 else {
-                  $summary += "malformed low allowlist row (expected low<TAB><class> or low<TAB>net10<TAB><class>): $allowLine"
+                  $summary += "malformed low allowlist row (expected low<TAB><class>): $allowLine"
                   $failed = $true
                 }
               }

@@ -84,8 +84,17 @@ internal static class StaRunner
     {
         var frame = new DispatcherFrame();
         var remaining = count;
+        var timedOut = false;
+        var deadline = DateTime.UtcNow.AddSeconds(15);
         void Tick()
         {
+            if (DateTime.UtcNow > deadline)
+            {
+                timedOut = true;
+                frame.Continue = false;
+                return;
+            }
+
             if (--remaining <= 0)
             {
                 frame.Continue = false;
@@ -97,13 +106,16 @@ internal static class StaRunner
 
         Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
         Dispatcher.PushFrame(frame);
+        Assert.True(!timedOut && remaining <= 0,
+            "PumpFrames did not drain within its 15 s wall-clock budget (round-27 F27-QA-07)");
     }
 
     /// <summary>Pumps a fixed number of Background passes, optionally acting after each pass
     /// (round-19 F19-QA-03: the one shared implementation).</summary>
     public static void PumpBackgroundPasses(int passes, Action? afterPass = null)
     {
-        for (var i = 0; i < passes; i++)
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        for (var i = 0; i < passes && DateTime.UtcNow <= deadline; i++)
         {
             var frame = new DispatcherFrame();
             Dispatcher.CurrentDispatcher.BeginInvoke(
@@ -113,6 +125,9 @@ internal static class StaRunner
             frame.Continue = true;
             afterPass?.Invoke();
         }
+
+        Assert.True(DateTime.UtcNow <= deadline,
+            "PumpBackgroundPasses exceeded its 15 s wall-clock budget (round-27 F27-QA-07)");
     }
 
     private static Dispatcher Start()

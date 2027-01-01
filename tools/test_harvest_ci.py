@@ -33,6 +33,12 @@ def write_trx(path, body=TRX):
     return path
 
 
+def write_clean_trx(path):
+    # Round-27 F27-QA-06: main() refuses duplicate testName rows, so the MainTests
+    # fixtures use a TRX without the deliberate duplicate the ExtractTests keep.
+    return write_trx(path, TRX.replace('    <UnitTestResult testName="Alpha.Test" />\n', "", 1))
+
+
 class ExtractTests(unittest.TestCase):
     def test_extract_test_names_sorted_distinct(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -48,6 +54,24 @@ class ExtractTests(unittest.TestCase):
         text = "'test-results-net10' = 795\n'test-results-logic' = 9\n"
         self.assertEqual(795, harvest.ci_total(text, "net10"))
         self.assertIsNone(harvest.ci_total(text, "net48"))
+
+    def test_trx_problems_counters_mismatch(self):
+        # Round-27 F27-QA-06: a Counters total disagreeing with the row count refuses.
+        with tempfile.TemporaryDirectory() as tmp:
+            trx = write_trx(pathlib.Path(tmp) / "x.trx",
+                            '<?xml version="1.0"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                            '<Results><UnitTestResult testName="A.Test" /><UnitTestResult testName="B.Test" /></Results>'
+                            '<ResultSummary><Counters total="5" executed="2" /></ResultSummary></TestRun>')
+            problems = harvest.trx_problems(trx)
+            self.assertEqual(1, len(problems))
+            self.assertIn("Counters total=5", problems[0])
+
+    def test_trx_problems_duplicate_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trx = write_trx(pathlib.Path(tmp) / "x.trx")
+            problems = harvest.trx_problems(trx)
+            self.assertEqual(1, len(problems))
+            self.assertIn("duplicates: Alpha.Test", problems[0])
 
 
 class SnapshotTests(unittest.TestCase):
@@ -87,7 +111,7 @@ class SnapshotTests(unittest.TestCase):
 class MainTests(unittest.TestCase):
     def _fixture(self, root):
         artifacts = root / "artifacts"
-        write_trx(artifacts / "test-results-net10" / "test-results-net10.trx")
+        write_clean_trx(artifacts / "test-results-net10" / "test-results-net10.trx")
         names = root / ".github" / "test-names"
         names.mkdir(parents=True)
         (names / "test-results-net10.txt").write_text("Alpha.Test\n", encoding="utf-8")
@@ -119,7 +143,7 @@ class MainTests(unittest.TestCase):
             root = pathlib.Path(tmp)
             artifacts = self._fixture(root)
             # Round-23 F23-QA-04: --write-names requires a LogicTests TRX.
-            write_trx(artifacts / "test-results-logic" / "test-results-logic.trx")
+            write_clean_trx(artifacts / "test-results-logic" / "test-results-logic.trx")
             (root / ".github" / "test-names" / "test-results-logic.txt").write_text("Alpha.Test\nZeta.Test\n", encoding="utf-8")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -138,6 +162,21 @@ class MainTests(unittest.TestCase):
             self.assertEqual(2, code)
             self.assertIn("needs a LogicTests TRX", out.getvalue())
             # Fail-closed before any write: the net10 pin is untouched.
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+
+    def test_main_duplicate_trx_refused_before_writes(self):
+        # Round-27 F27-QA-06: the deliberate-duplicate TRX refuses in main() before
+        # any report or pin write, instead of collapsing silently into the pin.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            write_trx(artifacts / "test-results-net10" / "test-results-net10.trx")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names"])
+            self.assertEqual(2, code)
+            self.assertIn("duplicates: Alpha.Test", out.getvalue())
             self.assertEqual("Alpha.Test\n",
                              (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
 
@@ -168,9 +207,8 @@ class MainTests(unittest.TestCase):
             with contextlib.redirect_stdout(out):
                 code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--copy-goldens"])
             self.assertEqual(2, code)
-            self.assertIn("golden total mismatch", out.getvalue())
-            self.assertIn("baselines-copied=1", out.getvalue())
-            self.assertIn("parity-copied=0", out.getvalue())
+            self.assertIn("cannot parse parity pairs", out.getvalue())
+            self.assertFalse((root / "tests" / "Crystal.UI.Tests" / "VisualBaselines" / "views" / "home.png").exists())
 
     def test_main_copy_goldens_unparseable_pin_refused_before_writes(self):
         # Round-26 F26-QA-01: pinned=None refuses the harvest before any byte is copied.
@@ -247,6 +285,67 @@ class GoldenCopyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 harvest.copy_goldens(artifacts, out_root, root)
 
+    def test_copy_goldens_empty_parity_refused(self):
+        # Round-27 F27-QA-06: no parseable parity pair refuses fail-closed, no writes.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            with self.assertRaises(ValueError) as ctx:
+                harvest.copy_goldens(artifacts, out_root, root)
+            self.assertIn("cannot parse parity pairs", str(ctx.exception))
+            self.assertFalse((out_root / "views" / "home.png").exists())
+
+    def test_copy_goldens_extra_png_preflight_refused_before_writes(self):
+        # Round-27 F27-QA-06: an artifact PNG outside the pinned folder counts
+        # refuses before any byte is written (dest tree unchanged).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            for name in ("home", "extra"):
+                golden = artifacts / "actual-goldens" / "views" / f"{name}.actual.png"
+                golden.parent.mkdir(parents=True, exist_ok=True)
+                golden.write_bytes(b"PNGDATA")
+            parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity.parent.mkdir(parents=True)
+            parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
+            inv = root / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+            inv.parent.mkdir(parents=True, exist_ok=True)
+            inv.write_text('private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)\n'
+                           '    {\n        ["views"] = 1,\n    };\n', encoding="utf-8")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            with self.assertRaises(ValueError) as ctx:
+                harvest.copy_goldens(artifacts, out_root, root)
+            self.assertIn("projected golden counts differ", str(ctx.exception))
+            self.assertFalse((out_root / "views" / "home.png").exists())
+
+    def test_copy_goldens_selective_copies_subset_and_reports_skipped(self):
+        # Round-27 F27-QA-06: substrs copy only matching pockets; a differing
+        # filtered-out actual is reported skipped and its baseline untouched.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            home = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            home.parent.mkdir(parents=True)
+            home.write_bytes(b"NEW")
+            inp = artifacts / "actual-goldens" / "views" / "input.actual.png"
+            inp.write_bytes(b"NEWINPUT")
+            parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity.parent.mkdir(parents=True)
+            parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            (out_root / "views").mkdir(parents=True)
+            (out_root / "views" / "input.png").write_bytes(b"OLDINPUT")
+            baselines, parity_copied, skipped = harvest.copy_goldens(artifacts, out_root, root, substrs=["home"])
+            self.assertEqual(b"NEW", (out_root / "views" / "home.png").read_bytes())
+            self.assertEqual(b"OLDINPUT", (out_root / "views" / "input.png").read_bytes())
+            self.assertEqual([pathlib.Path("views/input.png")], skipped)
+            self.assertEqual(1, len(baselines))
+            self.assertEqual(1, len(parity_copied))
+
     def test_pinned_golden_total_sums_pinned_counts(self):
         # Round-24 F24-QA-03: the pinned topology total is read from BaselineInventoryTests.
         with tempfile.TemporaryDirectory() as tmp:
@@ -268,11 +367,12 @@ class GoldenCopyTests(unittest.TestCase):
             parity.parent.mkdir(parents=True)
             parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
             out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
-            baselines, parity = harvest.copy_goldens(artifacts, out_root, root)
+            baselines, parity, skipped = harvest.copy_goldens(artifacts, out_root, root)
             self.assertEqual(b"PNGDATA", (out_root / "views" / "home.png").read_bytes())
             self.assertEqual(b"PNGDATA", (root / "docs" / "1.png").read_bytes())
             self.assertEqual(1, len(baselines))
             self.assertEqual(1, len(parity))
+            self.assertEqual([], skipped)
 
 
 class DownloadLegTests(unittest.TestCase):

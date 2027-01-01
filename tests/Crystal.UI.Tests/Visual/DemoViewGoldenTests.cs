@@ -31,6 +31,7 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Light);
+                StaRunner.PumpBackgroundPasses(2);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -67,6 +68,7 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Dark);
+                StaRunner.PumpBackgroundPasses(2);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -102,6 +104,7 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.HighContrast);
+                StaRunner.PumpBackgroundPasses(2);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -132,6 +135,7 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, variant, 480);
+                StaRunner.PumpBackgroundPasses(2);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }

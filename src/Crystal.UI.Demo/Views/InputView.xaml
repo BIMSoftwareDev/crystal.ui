@@ -273,7 +273,7 @@
                                   controls:ComboBoxAssist.IsSearchEnabled="True"
                                   controls:ComboBoxAssist.SearchHint="Filter by name…"
                                   controls:ComboBoxAssist.HasClearButton="True">
-                            <ComboBoxItem Content="WPF (.NET 8)" />
+                            <ComboBoxItem Content="WPF (.NET 10)" />
                             <ComboBoxItem Content="Avalonia UI" />
                             <ComboBoxItem Content="WinUI 3" />
                             <ComboBoxItem Content="Blazor Hybrid" />

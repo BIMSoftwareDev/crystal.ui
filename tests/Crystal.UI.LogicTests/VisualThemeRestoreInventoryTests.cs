@@ -29,7 +29,7 @@ public sealed class VisualThemeRestoreInventoryTests
     public void Visual_files_that_apply_a_theme_restore_it_in_finally()
     {
         var root = RepoRoot();
-        var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs")
+        var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs", SearchOption.AllDirectories)
             .Concat(new[]
             {
                 Path.Combine(root, "tests", "Crystal.UI.Tests", "VisualRegressionTests.cs"),
@@ -61,6 +61,8 @@ public sealed class VisualThemeRestoreInventoryTests
                 offenders.Add(name);
         }
 
+        Assert.True(files.Length == 11,
+            $"Theme-restore scan enumerated only {files.Length} visual files - the census is pinned exactly (round-27 F27-QA-07)");
         Assert.True(themed >= 5,
             $"Theme-restore scan enumerated only {themed} themed visual files - an emptied or moved tree must fail loud, not pass vacuously (round-22 F22-QA-10)");
         Assert.True(offenders.Count == 0,
@@ -129,12 +131,12 @@ public sealed class VisualThemeRestoreInventoryTests
         Assert.True(ContainsBareStaRun("StaRunner.Run\r\n(() => { });"));
 
         var root = RepoRoot();
-        var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs")
+        var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs", SearchOption.AllDirectories)
             .Concat(new[] { Path.Combine(root, "tests", "Crystal.UI.Tests", "VisualRegressionTests.cs") })
             .Where(File.Exists)
             .ToArray();
-        Assert.True(files.Length >= 10,
-            $"RunVisual scan enumerated only {files.Length} visual files - an emptied or moved tree must fail loud, not pass vacuously (round-24 F24-QA-04)");
+        Assert.True(files.Length == 10,
+            $"RunVisual scan enumerated only {files.Length} visual files - the census is pinned exactly (round-27 F27-QA-07)");
 
         var offenders = new List<string>();
         var runVisualCount = 0;
@@ -146,10 +148,21 @@ public sealed class VisualThemeRestoreInventoryTests
             runVisualCount += CountOccurrences(StripCommentsAndStrings(text), "StaRunner.RunVisual");
         }
 
-        Assert.True(runVisualCount >= 15,
-            $"RunVisual scan found only {runVisualCount} call sites - the adoption floor must fail loud, not pass vacuously (round-24 F24-QA-04)");
+        Assert.True(runVisualCount == 16,
+            $"RunVisual scan found {runVisualCount} call sites - the adoption count is pinned exactly (round-27 F27-QA-07)");
         Assert.True(offenders.Count == 0,
             "Visual files use unbounded StaRunner.Run( instead of RunVisual at a visual choke point: " + string.Join(", ", offenders));
+
+        // Round-27 F27-QA-07: the bare StaRunner.Run( census over the root test files
+        // is a ratchet ceiling (343 after the StartupPerformanceTests conversion) -
+        // a new unbounded call site must adopt RunVisual/RunWithTimeout instead.
+        var bareRunCount = 0;
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests"), "*.cs"))
+        {
+            bareRunCount += CountOccurrences(StripCommentsAndStrings(File.ReadAllText(file)), "StaRunner.Run(");
+        }
+        Assert.True(bareRunCount <= 343,
+            $"Bare StaRunner.Run( census grew to {bareRunCount} in the root test files - convert the new call site to RunVisual/RunWithTimeout instead (round-27 F27-QA-07)");
 
         // Round-25 F25-QA-03: the wrapper body itself is pinned - RunVisual must
         // delegate to the 30 s RunWithTimeout, not degrade to the unbounded Run.

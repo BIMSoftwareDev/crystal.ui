@@ -98,6 +98,24 @@ public sealed class ReadmeScreenshotParityTests
         }
     }
 
+    // Round-27 F27-UXW-02: demo framework labels name the current target framework;
+    // a stale ".NET 8" / net8.0 label must not strand in a rendered golden.
+    [Fact]
+    public void Demo_views_do_not_label_the_framework_as_net8()
+    {
+        var root = RepoRoot();
+        var viewsDir = Path.Combine(root, "src", "Crystal.UI.Demo", "Views");
+        var files = Directory.EnumerateFiles(viewsDir, "*.xaml", SearchOption.AllDirectories).ToArray();
+        Assert.True(files.Length >= 10,
+            $"Demo view scan enumerated only {files.Length} xaml files (round-27 F27-UXW-02)");
+        foreach (var file in files)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain(".NET 8", text);
+            Assert.DoesNotContain("net8.0", text);
+        }
+    }
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

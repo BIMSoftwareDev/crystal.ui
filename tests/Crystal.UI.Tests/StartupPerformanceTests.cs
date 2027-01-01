@@ -289,7 +289,7 @@ public class StartupPerformanceTests
         var highContrastFirstMs = 0.0;
         var lightCacheHitMs = 0.0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -346,7 +346,7 @@ public class StartupPerformanceTests
         var perWindow = 0.0;
         var themeElapsed = 0.0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -406,7 +406,7 @@ public class StartupPerformanceTests
         var cardsRetainedMb = -1.0;
         var resize144Ms = 0.0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -573,7 +573,7 @@ public class StartupPerformanceTests
         var largeSwitchMs = double.MaxValue;
         var largeSwitchReps = 0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             Window? window = null;
@@ -746,7 +746,7 @@ public class StartupPerformanceTests
     {
         var bestMs = double.MaxValue;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             CrystalTreeView? tree = null;
@@ -854,7 +854,7 @@ public class StartupPerformanceTests
         var bestMs = double.MaxValue;
         var nodes = 0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             CrystalTreeView? tree = null;
@@ -988,7 +988,7 @@ public class StartupPerformanceTests
         var parsed = 0;
         var elapsed = 0.0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -1042,7 +1042,7 @@ public class StartupPerformanceTests
         // 18-count half is gated on the full set only; the timing budget applies to both.
         Assert.True((IconDataTests.IsIconSubset() || parsed == 18) && elapsed < FirstGeometryBudgetMs,
             $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample unless the trimmed icon subset is embedded, round-17 F17-PERF-04)");
-        StaRunner.Run(() => Assert.True(PackIconDataFactory.CachedGeometryCount >= parsed,
+        StaRunner.RunVisual(() => Assert.True(PackIconDataFactory.CachedGeometryCount >= parsed,
             $"Geometry cache should hold at least the {parsed} sampled kinds, holds {PackIconDataFactory.CachedGeometryCount}"));
     }
 
@@ -1092,7 +1092,7 @@ public class StartupPerformanceTests
         var elapsed = 0.0;
         var cached = 0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try
@@ -1149,7 +1149,7 @@ public class StartupPerformanceTests
         var largeShowMs = double.MaxValue;
         var largeShowReps = 0;
 
-        StaRunner.Run(() =>
+        StaRunner.RunVisual(() =>
         {
             var initial = ThemeManager.Theme;
             try

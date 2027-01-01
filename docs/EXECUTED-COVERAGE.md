@@ -29,6 +29,14 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 - Narrow width beyond the Input view (narrow rendering covers Input Light+Dark at 480 px since round-22 22-G; the 144 dpi disabled/error scenes landed with the same slice).
 - Single-leg goldens since 2.0.0: the root baseline folders hold the net10.0-windows actuals (25 scene + 85 non-scene), and a baseline refresh harvests actuals from the net10 leg only.
 
+
+### Golden drift ledger (round-27 F27-QA-01)
+
+Every harvested golden refresh records pocket drifts that were left uncopied, with disposition and expiry version below; a copied drift needs no ledger row.
+
+- `shell/mainwindow-dark`: 424 differing pixels in the theme-toggle corner in run 53121854139, left uncopied at 666bf4c. Disposition: demo-view settle waits landed in slice 27-A; re-run proof at the slice CI run. Expires at 2.4.0.
+- `views/input` and `views-dark/input`: 40 differing pixels in run 53121854139, left uncopied. Disposition: superseded by the F27-UXW-02 text change and its harvest in slice 27-A. Expires at 2.4.0.
+
 ### Snapshot-only triage (round-22 F22-ARCH-06)
 
 The 149 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 100 other shape-only types (enums, records, DTOs, options and the six pure dialog/window shapes marked snapshot-only by design below) where the snapshot is the right guard, against 35 behavioral candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 149 now (59% of the 251 exported types; round-25 slice 25-B moved TreeViewIndentPresenter, CrystalTabStripPanel, DividerPanel and ElevationRadiusConverter out of the snapshot-only set with their new name-referenced facts, and round-26 slice 26-E moved PopupShadowOffsetConverter out with its finite-guard fact); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.

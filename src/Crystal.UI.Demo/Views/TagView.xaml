@@ -312,7 +312,7 @@
                                           Variant="Outline"
                                           Color="Neutral"
                                           Margin="0,0,8,0" />
-                            <controls:Tag Content="WPF (.NET 8)"
+                            <controls:Tag Content="WPF (.NET 10)"
                                           ShowCloseButton="True"
                                           CloseButtonToolTip="Delete the tag"
                                           Variant="Subtle"

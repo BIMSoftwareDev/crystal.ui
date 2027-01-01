@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.2.31] — 2027-01-01
+
+### Changed
+
+- Release tooling internals are reorganized without behavior change: the version checker now reports every phase through one list-and-emit mechanism, its PERF currency phase is split into diff, CI-range and rep-list segments, and the PERF recorder shares one formatter set across collection, checking and rendering with characterization tests (round-26 F26-ARCH-01, F26-ARCH-02, F26-ARCH-03, F26-ARCH-04, F26-ARCH-05).
+- SideNavigation subclasses that hook their containers without calling the base InitItems now get synthesized accessibility names from the hook itself, so label-less items stay named for screen readers without a second manual pass; the rail's redundant manual call is gone (round-26 F26-ARCH-06).
+- Project-graph drift is pinned more tightly: the LogicCore link set as a whole (four template helpers plus the one shipped-src converter) and the solution's project membership (on-disk csprojs minus the two deliberate template exclusions) are checked by the Linux logic suite (round-26 F26-ARCH-07).
+- Gates: net10 tests 843, LogicTests 100, classifier suite 101, verifier suite 33, harvest tool tests 21, workflow bindings 12 (5 skipped), recorder tests 11, coverage floor 64.0% against the 67.3% recording from run 53059761912 at `1e52fa2` (slice CI 53059761912 executions green, PERF re-record `e43195d`, CI 53060381692 FULL, watch clear).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.2.30] — 2026-12-31
 
 ### Changed

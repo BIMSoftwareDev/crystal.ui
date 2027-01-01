@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.13] — 2027-01-01
+
+### Changed
+
+- Release tooling now has explicit phase contracts (the living-doc gate is its own phase, the migration bullet reaches the snapshot phase through a visible context object, and the stamp and breaking helpers return their problem lists) and the snapshot classifier reads obsolete and segment payloads in one parse pass, so a snapshot line-shape change lands in exactly one place (round-28 F28-ARCH-01, F28-ARCH-03); navigation initialization now runs one shared internal sequence for the side navigation and the rail, with the public surface unchanged (round-28 F28-ARCH-06); the classifier itself moved to tools/snapshot_diff.py behind the existing re-export surface (round-28 F28-ARCH-07).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53204943289 at `bb99398` (slice 28-D commit `bb99398`; slice PERF CI run 53205819680 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.12] — 2027-01-01
 
 ### Changed

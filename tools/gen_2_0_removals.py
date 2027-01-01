@@ -36,7 +36,7 @@ _GROUPS = [
 
 
 def _entries(snapshot_text: str):
-    headers, members = bv._parse_snapshot(snapshot_text)
+    headers, members = bv._parse_snapshot(snapshot_text)[:2]
     entries = []
     for lhs, rhs in headers.items():
         payload = bv._obsolete_payload(rhs)

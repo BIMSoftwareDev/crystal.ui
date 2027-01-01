@@ -72,6 +72,7 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 - `tools/perf_rerecord.py` — re-records the `PERF.md` coverage and budget sentences from a CI run;
 - `tools/harvest_ci.py` — harvests pinned test names and golden baselines from CI artifacts;
 - `tools/verify_release_assets.py` — verifies a GitHub Release asset set, digests and SBOM hashes;
+- `tools/snapshot_diff.py` — the public-API snapshot classifier extracted from bump_version.py (round-28 F28-ARCH-07); bump_version re-exports its surface;
 - `tools/perf_consts.py` — the shared anchored parser for the startup budget constants in the test sources;
 - `tools/extract_workflow_pwsh.py` — extracts the PowerShell blocks from the workflow files for replay checks;
 - `tools/test_perf_rerecord.py` — unit tests for the PERF recorder;

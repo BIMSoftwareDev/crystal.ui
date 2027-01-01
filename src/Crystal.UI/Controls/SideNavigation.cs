@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -1178,18 +1179,30 @@ namespace Crystal.UI.Controls
         /// Fills the navigation items control with the given items and hooks their selection callback.
         /// </summary>
         /// <param name="values">The items to fill the navigation items control with.</param>
-        protected virtual void InitItems(IList? values)
+        protected virtual void InitItems(IList? values) =>
+            InitItemsCore(values, static item => item as INavigationItem);
+
+        /// <summary>The one InitItems sequence (round-28 F28-ARCH-06 internal template):
+        /// guard, filter through <paramref name="selectItem"/>, assign ItemsSource, then
+        /// prune, track, adopt the preset selection and hook containers (hooking also runs
+        /// the synthesized-name pass). NavigationRail overrides InitItems only to supply
+        /// its FirstLevelNavigationItem filter; the sequence itself lives here once. A
+        /// protected template-method widening stays a MINOR decision, out of scope here.</summary>
+        /// <param name="values">The raw items to fill the control with.</param>
+        /// <param name="selectItem">Maps a raw entry to the item to keep, or null to skip it.</param>
+        internal void InitItemsCore(IList? values, Func<object?, INavigationItem?> selectItem)
         {
             if (NavigationItemsControl == null)
                 return;
 
-            IList<INavigationItem> navigationItems = new List<INavigationItem>();
+            var navigationItems = new List<INavigationItem>();
 
             if (values != null)
             {
                 foreach (var item in values)
                 {
-                    if (item is INavigationItem navigationItem)
+                    var navigationItem = selectItem(item);
+                    if (navigationItem != null)
                     {
                         navigationItems.Add(navigationItem);
                     }

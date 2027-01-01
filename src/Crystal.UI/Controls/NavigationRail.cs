@@ -19,7 +19,8 @@ namespace Crystal.UI.Controls
         // Round-23 F23-ARCH-06: synthesized-name state lives in the base class;
         // the rail delegates to it through the internal PruneSideSubscriptions /
         // AdoptPresetSelection helpers over the base's private _side* state
-        // (round-27 F27-ARCH-05) instead of duplicating the sequence.
+        // (round-27 F27-ARCH-05) through the base InitItemsCore template
+        // (round-28 F28-ARCH-06).
 
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
@@ -32,39 +33,17 @@ namespace Crystal.UI.Controls
         /// <param name="values">The first level navigation items to fill the control with.</param>
         protected override void InitItems(IList? values)
         {
-            if (NavigationItemsControl == null)
-                return;
-
-            var navigationItems = new List<FirstLevelNavigationItem>();
-
-            if (values != null)
+            InitItemsCore(values, static item =>
             {
-                foreach (var item in values)
+                if (item is FirstLevelNavigationItem navigationItem)
                 {
-                    if (item is FirstLevelNavigationItem navigationItem)
-                    {
-                        navigationItems.Add(navigationItem);
-                    }
-                    else
-                    {
-                        System.Diagnostics.Trace.TraceWarning(
-                            $"Crystal.UI: NavigationRail skipped an item that is not a FirstLevelNavigationItem ({item?.GetType().FullName ?? "null"}).");
-                    }
+                    return navigationItem;
                 }
-            }
 
-            NavigationItemsControl.ItemsSource = navigationItems;
-
-            PruneSideSubscriptions(navigationItems);
-
-            TrackItems(new List<INavigationItem>(navigationItems));
-
-            AdoptPresetSelection(navigationItems);
-
-            // Hooking triggers the synthesized-name pass inside the base hook
-            // (round-26 F26-ARCH-06), so the rail needs no manual pass call even
-            // though this override never calls base InitItems.
-            HookSideContainers();
+                System.Diagnostics.Trace.TraceWarning(
+                            $"Crystal.UI: NavigationRail skipped an item that is not a FirstLevelNavigationItem ({item?.GetType().FullName ?? "null"}).");
+                return null;
+            });
         }
 
         /// <summary>Detaches the rail's item subscriptions with the control (round-12 F12-CMP-14 follow-up).</summary>

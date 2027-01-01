@@ -28,6 +28,20 @@ import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import perf_consts
+from snapshot_diff import (
+    _member_name,
+    _obsolete_is_error,
+    _obsolete_message,
+    _obsolete_payload,
+    _obsolete_transition,
+    _parse_snapshot,
+    _SEGMENT_PREFIXES,
+    _snapshot_segments,
+    _segment_changes,
+    _segment_payload,
+    _strip_obsolete,
+    classify_snapshot_diff,
+)
 import re
 import shutil
 import subprocess
@@ -293,499 +307,9 @@ def section(changelog: str, header: str) -> str:
     return changelog[body: end if end >= 0 else len(changelog)]
 
 
-_SEGMENT_PREFIXES = (("[obsolete: ", "obsolete"), ("[dp: ", "dp"), ("[attr: ", "attr"), ("[gpa: ", "gpa"))
-
-
-def _snapshot_segments(line: str):
-    """[(start, end, kind, inner)] for the [obsolete:]/[dp:]/[attr:]/[gpa:] segments.
-
-    Round-21 F21-CON-06: the scan is quote-aware. A ']' inside a double-quoted
-    fragment (a DP string default, a quoted obsolete message) no longer ends
-    the segment early and leaves phantom residue behind; the previous regex
-    stopped at the first ']' unconditionally. Escapes inside quotes are
-    honoured so an escaped quote cannot toggle the state. An unterminated
-    segment runs to the end of the line.
-    """
-    segments = []
-    pos = 0
-    while pos < len(line):
-        best = None
-        for prefix, kind in _SEGMENT_PREFIXES:
-            found = line.find(prefix, pos)
-            if found != -1 and (best is None or found < best[0]):
-                best = (found, kind, len(prefix))
-        if best is None:
-            break
-        start, kind, prefix_len = best
-        inner_start = start + prefix_len
-        in_quote = False
-        i = inner_start
-        while i < len(line):
-            ch = line[i]
-            if in_quote and ch == "\\":
-                i += 2
-                continue
-            if ch == '"':
-                in_quote = not in_quote
-            elif ch == "]" and not in_quote:
-                break
-            i += 1
-        end = i + 1 if i < len(line) else len(line)
-        segments.append((start, end, kind, line[inner_start:i]))
-        pos = end
-    return segments
-
-
-def _segment_payload(line: str) -> str:
-    """The [dp: ...]/[attr: ...]/[gpa: ...] segment text of a snapshot line ('' when absent).
-
-    Round-20 F20-CON-01: a retarget (both sides carry a segment, contents
-    differ) reaches the classifier as a reported addition. Round-21
-    F21-CON-02: mere appearance/disappearance of a segment is level-visible
-    too (also a reported addition, xor-aware in classify_snapshot_diff).
-    Round-22 generator harvest: the [gpa:] segment (raw
-    GenericParameterAttributes bitmask, F21-CON-09) joins the family.
-    """
-    return " ".join(line[s:e] for s, e, kind, _inner in _snapshot_segments(line) if kind in ("dp", "attr", "gpa"))
-
-
-def _obsolete_payload(line: str) -> str:
-    """Inner text of the first [obsolete: ...] segment ('' when absent)."""
-    for _s, _e, kind, inner in _snapshot_segments(line):
-        if kind == "obsolete":
-            return inner
-    return ""
-
-
-def _obsolete_is_error(payload: str) -> bool:
-    """True when an obsolete payload carries the ', error' rendering suffix."""
-    return payload.endswith(", error")
-
-
-def _obsolete_message(payload: str) -> str:
-    """Message part of an obsolete payload, without the ', error' suffix."""
-    return payload[:-7] if _obsolete_is_error(payload) else payload
-
-
-def _strip_obsolete(line: str) -> str:
-    """Snapshot line without its [obsolete: ...], [dp: ...], [attr: ...] and [gpa: ...] segments,
-    whitespace-normalized.
-
-    The segments sit mid-line (after the modifiers), so removing them must also
-    collapse the gap they leave, or a pure deprecation/metadata transition reads as a
-    removal plus an addition (round-15 F15-PM-02; the [dp:]/[attr:] segments are
-    round-19 F19-QA-01, the [gpa:] segment joins them in the round-22 generator
-    harvest - the snapshot test compares them verbatim, this strip only
-    governs break-labelling). Segment boundaries come from the quote-aware
-    _snapshot_segments scan (round-21 F21-CON-06).
-    """
-    segments = _snapshot_segments(line)
-    if not segments:
-        return " ".join(line.split())
-    parts = []
-    prev = 0
-    for start, end, _kind, _inner in segments:
-        parts.append(line[prev:start])
-        prev = end
-    parts.append(line[prev:])
-    return " ".join("".join(parts).split())
-
-
-def _parse_snapshot(text: str):
-    """(headers, members) per owning type lhs: 'type X :: R' -> headers[X]=R."""
-    headers = {}
-    members = {}
-    current = None
-    for line in text.splitlines():
-        if line.startswith("type ") and " :: " in line:
-            lhs, rhs = line.split(" :: ", 1)
-            current = lhs.strip()
-            if current.startswith("type "):
-                current = current[5:].strip()
-            # Type identity ignores the mid-line segments ([obsolete:]/[attr:] sit in the
-            # LHS), or a pure deprecation/annotation transition reads as remove+add type.
-            current = _strip_obsolete(current)
-            headers[current] = rhs
-            members.setdefault(current, [])
-        elif current is not None and line.strip():
-            members[current].append(line)
-    return headers, members
-
-
-def _member_name(stripped_line: str, owner_lhs: str) -> str:
-    line = stripped_line.strip()
-    if line.startswith("ctor"):
-        return owner_lhs.rsplit(".", 1)[-1]
-    if "{" in line and (" prop " in line or line.startswith("prop ")):
-        words = line.split("{", 1)[0].split()
-        token = words[-1]
-        if "[" in token:
-            # Indexer name carries its index parameters (round-21 F21-CON-06).
-            bare = token.split("[", 1)[0]
-            if bare:
-                return bare
-            token = words[-2] if len(words) > 1 else token
-        elif token.endswith("]") and len(words) > 1 and "[" in words[-2]:
-            return words[-2].split("[", 1)[0]
-        return token
-    if "(" in line:
-        token = line.split("(", 1)[0].split()[-1]
-        return token.split("[", 1)[0] or token
-    if "=" in line:
-        token = line.split("=", 1)[0].split()[-1]
-        return token.split("[", 1)[0] or token
-    token = line.split()[-1]
-    return token.split("[", 1)[0] or token
-
-
-_HEADER_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*(?:\+[A-Za-z_][A-Za-z0-9_.]*)*|[\[\]<>,?*&+\-]")
-
-
-def _header_token_counter(text: str) -> Counter:
-    """Word tokens (nested '+' names stay whole) plus punctuation tokens.
-
-    Round-21 F21-CON-04: '[]', '<>', '?', '*', '&' and variance '+'/'-' now
-    count, so an array-rank or variance change in a base/implements/where
-    segment is classifier-visible instead of tokenizing away. Commas count
-    only inside '<...>' or '[...]' (generic arguments, multi-dim rank);
-    top-level commas are list separators already judged by their word tokens.
-    """
-    tokens = Counter()
-    angle = 0
-    bracket = 0
-    for match in _HEADER_TOKEN_RE.finditer(_strip_obsolete(text)):
-        token = match.group(0)
-        if token == "," and angle == 0 and bracket == 0:
-            continue
-        tokens[token] += 1
-        if token == "<":
-            angle += 1
-        elif token == ">":
-            angle = max(0, angle - 1)
-        elif token == "[":
-            bracket += 1
-        elif token == "]":
-            bracket = max(0, bracket - 1)
-    return tokens
-
-
-def _header_tokens(rhs: str) -> Counter:
-    return _header_token_counter(rhs)
-
-
-def _header_segments(rhs: str):
-    """(kind, tokens) per ' | '-separated header segment (F16-PM-06).
-
-    Kind is the segment's first word when it is base/implements/where, else
-    'kind' (the type-kind segment: class/interface/enum and modifiers). A
-    dotted token gained inside the implements segment is a pure interface
-    addition; the same gain in any other segment (a tightened generic
-    constraint, a changed base list) is breaking.
-    """
-    segments = []
-    for part in rhs.split(" | "):
-        tokens = _header_token_counter(part)
-        words = part.strip().split()
-        kind = words[0] if words and words[0] in ("base", "implements", "where") else "kind"
-        segments.append((kind, tokens))
-    return segments
-
-
-def _segment_tokens(rhs: str, kind: str) -> Counter:
-    total = Counter()
-    for segment_kind, tokens in _header_segments(rhs):
-        if segment_kind == kind:
-            total += tokens
-    return total
-
-
-def _type_obsolete_payloads(text: str) -> dict:
-    """Stripped type lhs -> obsolete payload ('' when the type carries none).
-
-    Real types render the segment in the LHS (before ' :: '); the classifier
-    historically also accepted it in the kind segment of the RHS (unit
-    fixtures), so both sides of the split are scanned (round-21 F21-CON-01).
-    """
-    payloads = {}
-    for line in text.splitlines():
-        if line.startswith("type ") and " :: " in line:
-            lhs_raw, rhs = line.split(" :: ", 1)
-            lhs = lhs_raw.strip()
-            if lhs.startswith("type "):
-                lhs = lhs[5:].strip()
-            key = _strip_obsolete(lhs)
-            payloads.setdefault(key, _obsolete_payload(lhs_raw) or _obsolete_payload(rhs))
-    return payloads
-
-
-def _obsolete_transition(name: str, old_payload: str, new_payload: str):
-    """One obsolete payload change (round-21 F21-CON-01; extracted round-27
-    F27-ARCH-03): returns (error-flip reason or None, counts as a deprecated
-    transition). Flipping the error flag on is breaking; a message reword or
-    an error downgrade counts as a deprecated transition."""
-    old_err = _obsolete_is_error(old_payload)
-    new_err = _obsolete_is_error(new_payload)
-    reason = None
-    if new_err and not old_err:
-        reason = f"obsolete error flip on {name}: [Obsolete(error: true)] turns consumer warnings into compile errors (round-21 F21-CON-01)"
-    counts = _obsolete_message(old_payload) != _obsolete_message(new_payload) or (old_err and not new_err)
-    return reason, counts
-
-
-
-def _segment_changes(old_map, new_map):
-    """Yield (key, label) for [dp:]/[attr:] segment appearances, disappearances
-    and retargets between two stripped-line -> payload maps (round-27
-    F27-ARCH-03: the one shared loop for member and type segment payloads)."""
-    for key, new_payload in new_map.items():
-        old_payload = old_map.get(key)
-        if old_payload is None or old_payload == new_payload:
-            continue
-        label = "retargeted" if old_payload and new_payload else ("appeared" if new_payload else "disappeared")
-        yield key, label
-
-
-
-def _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text):
-    """Type/member [Obsolete] transitions (round-27 F27-ARCH-03 extraction):
-    returns (deprecated count, deprecated names, error-flip reasons) in the
-    original scan order."""
-    deprecated = 0
-    deprecated_names = []
-    reasons = []
-    _old_type_obs = _type_obsolete_payloads(old_text)
-    _new_type_obs = _type_obsolete_payloads(new_text)
-    for lhs in old_h:
-        if lhs not in new_h:
-            continue
-        _old_pay = _old_type_obs.get(lhs, "")
-        _new_pay = _new_type_obs.get(lhs, "")
-        if not _old_pay and _new_pay:
-            deprecated += 1
-            deprecated_names.append(lhs)
-            # Round-28 F28-CON-01: a de novo error-obsolete is the same breaking flip
-            # as the already-obsolete path below, never a plain deprecated transition.
-            _reason, _counts = _obsolete_transition(lhs, "", _new_pay)
-            if _reason:
-                reasons.append(_reason)
-        elif _old_pay and _new_pay and _old_pay != _new_pay:
-            _reason, _counts = _obsolete_transition(lhs, _old_pay, _new_pay)
-            if _reason:
-                reasons.append(_reason)
-            if _counts:
-                deprecated += 1
-                deprecated_names.append(lhs)
-        # Obsolete removal (payload gone) stays silent in the classifier: the
-        # 2.0-removals inventory-lift gate owns naming an un-obsoleted member.
-        _old_by_key = {}
-        for _l in old_m[lhs]:
-            _old_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
-        _new_by_key = {}
-        for _l in new_m[lhs]:
-            _new_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
-        for _key, _new_payloads in _new_by_key.items():
-            _old_payloads = _old_by_key.get(_key)
-            if _old_payloads is None:
-                continue
-            _old_live = sorted(q for q in _old_payloads if q)
-            _new_live = sorted(q for q in _new_payloads if q)
-            if not _old_live and _new_live:
-                deprecated += len(_new_live)
-                deprecated_names.extend([_member_name(_key, lhs)] * len(_new_live))
-                # Round-28 F28-CON-01: de novo error-obsolete members flip to errors.
-                for _n in _new_live:
-                    _reason, _counts = _obsolete_transition(_member_name(_key, lhs), "", _n)
-                    if _reason:
-                        reasons.append(_reason)
-            elif _old_live and _new_live and _old_live != _new_live:
-                for _o, _n in zip(_old_live, _new_live):
-                    if _o != _n:
-                        _reason, _counts = _obsolete_transition(_member_name(_key, lhs), _o, _n)
-                        if _reason:
-                            reasons.append(_reason)
-                        if _counts:
-                            deprecated += 1
-                            deprecated_names.append(_member_name(_key, lhs))
-                if len(_new_live) > len(_old_live):
-                    deprecated += len(_new_live) - len(_old_live)
-                    deprecated_names.extend([_member_name(_key, lhs)] * (len(_new_live) - len(_old_live)))
-
-    return deprecated, deprecated_names, reasons
-
-
-def _member_removals(old_m, new_m):
-    """Type/member removals (round-27 F27-ARCH-03 extraction): returns
-    (reasons, removed_names, removed_lines); the removed-members count
-    insertion stays in the caller, which owns the combined reasons order."""
-    reasons = []
-    removed_names = []
-    removed_lines = []
-
-    def _collect(lhs, lines):
-        for line in lines:
-            stripped = _strip_obsolete(line)
-            removed_lines.append(stripped)
-            removed_names.append(_member_name(stripped, lhs))
-
-    for lhs, lines in old_m.items():
-        if lhs not in new_m:
-            reasons.append(f"type removed: {lhs}")
-            removed_names.append(lhs)
-            removed_names.append(lhs.rsplit(".", 1)[-1])
-            _collect(lhs, lines)
-        else:
-            gone = (Counter(_strip_obsolete(l) for l in lines)
-                    - Counter(_strip_obsolete(l) for l in new_m[lhs])).elements()
-            _collect(lhs, list(gone))
-    return reasons, removed_names, removed_lines
-
-
-def _member_additions(old_h, new_h, old_m, new_m):
-    """New types, segment appearances and added members (round-27
-    F27-ARCH-03 extraction): returns (additions, reasons)."""
-    additions = []
-    reasons = []
-
-    for lhs in new_m:
-        if lhs not in old_m:
-            additions.append(lhs)
-            continue
-        added = (Counter(_strip_obsolete(l) for l in new_m[lhs])
-                 - Counter(_strip_obsolete(l) for l in old_m[lhs])).elements()
-        _old_seg, _new_seg = {}, {}
-        for _line in old_m[lhs]:
-            _old_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
-        for _line in new_m[lhs]:
-            _new_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
-        for _stripped, _seg_label in _segment_changes(_old_seg, _new_seg):
-            additions.append(_member_name(_stripped, lhs) + f" [dp/attr/gpa segment {_seg_label}]")
-        if not added:
-            continue
-        tokens = _header_tokens(new_h[lhs])
-        is_interface = tokens.get("interface", 0) > 0
-        is_abstract = tokens.get("abstract", 0) > 0
-        for line in added:
-            additions.append(_member_name(line, lhs))
-            if is_interface:
-                reasons.append(f"member added to interface {lhs}: {line}")
-            elif is_abstract and re.search(r"\babstract\b", line):
-                reasons.append(f"abstract member added to abstract type {lhs}: {line}")
-
-    return additions, reasons
-
-
-def _lhs_segment_payloads(text: str) -> dict:
-    """Stripped type lhs -> [dp:]/[attr:]/[gpa:] segment payload of the raw lhs
-    (round-27 F27-ARCH-03 extraction of the former nested scan): the parsed
-    header keys strip every segment, so the payload survives only on the raw
-    lhs text."""
-    _map = {}
-    for _line in text.splitlines():
-        if _line.startswith("type ") and " :: " in _line:
-            _lhs = _line.split(" :: ", 1)[0].strip()
-            if _lhs.startswith("type "):
-                _lhs = _lhs[5:].strip()
-            _map.setdefault(_strip_obsolete(_lhs), _segment_payload(_lhs))
-    return _map
-
-
-def _header_diff(old_h, new_h, old_text, new_text):
-    """Type segment appearances + header token diffs (round-27 F27-ARCH-03
-    extraction): returns (reasons, sealed, additions) through the shared
-    _segment_changes loop."""
-    reasons = []
-    sealed = []
-    additions = []
-    _old_lhs_seg = _lhs_segment_payloads(old_text)
-    _new_lhs_seg = _lhs_segment_payloads(new_text)
-    for _lhs, _seg_label in _segment_changes(_old_lhs_seg, _new_lhs_seg):
-        additions.append(f"{_lhs} [dp/attr/gpa segment {_seg_label}]")
-
-    sealed = []
-    for lhs in old_h:
-        if lhs not in new_h:
-            continue
-        old_tok, new_tok = _header_tokens(old_h[lhs]), _header_tokens(new_h[lhs])
-        gone = old_tok - new_tok
-        gained = new_tok - old_tok
-        if "sealed" in gained:
-            sealed.append(lhs)
-        if gone:
-            reasons.append(f"header tokens removed for {lhs}: {', '.join(sorted(gone.elements()))}")
-        bad_gain = set()
-        _owner_is_interface = new_tok.get("interface", 0) > 0
-        for segment_kind in ("kind", "base", "implements", "where"):
-            segment_gained = (_segment_tokens(new_h[lhs], segment_kind)
-                              - _segment_tokens(old_h[lhs], segment_kind))
-            for token in segment_gained.elements():
-                if token == segment_kind:
-                    # Segment labels are structural: a whole segment appearing or
-                    # disappearing is judged by its dotted tokens, not its label
-                    # (round-19: core-interface lineage adds whole implements segments).
-                    continue
-                if token in ("<", ">") and segment_kind == "implements":
-                    # Angle brackets wrapping an implements type name are judged
-                    # by the name tokens inside them (round-21 F21-CON-04);
-                    # array/nullable/variance punctuation still counts as a gain.
-                    continue
-                if "." in token and segment_kind == "implements":
-                    if _owner_is_interface:
-                        reasons.append(f"interface {lhs} inherits {token}: member-added equivalent for existing implementers (round-20 F20-CON-02)")
-                    else:
-                        additions.append(token)
-                else:
-                    bad_gain.add(token)
-        if bad_gain:
-            reasons.append(f"header tokens added for {lhs} (not a pure interface addition): {', '.join(sorted(bad_gain))}")
-
-    return reasons, sealed, additions
-
-def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
-    """Classify a public-API snapshot diff (round-15 F15-PM-01/F15-PM-02).
-
-    Breaking: a member/type removal, any header token removal, a header token
-    addition that is not a qualified (dotted) type name (sealing, abstract-izing,
-    kind or constraint changes), a member added to an interface, or an abstract
-    member added to an abstract type. Pure [Obsolete] transitions (added, removed
-    or reworded with membership unchanged) are not breaking; they are counted in
-    deprecated_transitions so the caller can require a Deprecated entry.
-    Pure interface additions (dotted tokens landing in the implements segment) stay
-    legal; dotted gains in the base/where/kind segments are breaking (F16-PM-06).
-    Additions and newly deprecated names are reported for the level-vs-diff and
-    Deprecated-entry gates (F16-PM-04/F16-PM-05).
-    Round-21 F21-CON-01/02/04: obsolete payloads compare per member/type (an
-    error-flag flip to true is breaking; a message reword or an error
-    downgrade counts as a deprecated transition), [dp:]/[attr:] segment
-    appearance, disappearance and retargeting are all reported additions, and
-    header punctuation (array rank, variance, nested '+' names) participates
-    in the token comparison. Conservative false positives stay deliberate
-    (F21-CON-08): unsealing, visibility widening and generic-parameter
-    renames classify as breaking; see docs/SEMVER.md.
-    """
-    old_h, old_m = _parse_snapshot(old_text)
-    new_h, new_m = _parse_snapshot(new_text)
-    deprecated, deprecated_names, reasons = _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text)
-    _removal_reasons, removed_names, removed_lines = _member_removals(old_m, new_m)
-    reasons.extend(_removal_reasons)
-    if removed_lines and not any(r.startswith("type removed") for r in reasons):
-        reasons.insert(0, f"removed members: {len(removed_lines)}")
-    additions, _addition_reasons = _member_additions(old_h, new_h, old_m, new_m)
-    reasons.extend(_addition_reasons)
-    _header_reasons, sealed, _header_additions = _header_diff(old_h, new_h, old_text, new_text)
-    reasons.extend(_header_reasons)
-    additions.extend(_header_additions)
-
-    return {
-        "breaking": bool(reasons),
-        "reasons": reasons,
-        "sealed": sealed,
-        "removed_names": removed_names,
-        "removed_lines": removed_lines,
-        "deprecated_transitions": deprecated,
-        "additions": additions,
-        "deprecated_names": deprecated_names,
-    }
-
+# Snapshot classifier family lives in tools/snapshot_diff.py (round-28
+# F28-ARCH-07); the re-export import at the top keeps bv.* names and every
+# call site below unchanged.
 
 def _step_kind(prev: tuple[int, int, int], cur: tuple[int, int, int]):
     """Bump level from prev to cur, or None when cur is not a single step (F16-PM-01)."""
@@ -1189,7 +713,7 @@ def _merged_tag_versions() -> list[tuple[int, int, int]]:
 
 def _obsolete_bases(snapshot_text: str) -> set:
     """Label bases carrying [Obsolete]: `Short.Short` for types, `Short.Member` for members (F17-PM-06)."""
-    headers, members = _parse_snapshot(snapshot_text)
+    headers, members, _type_obs_unused, _lhs_seg_unused = _parse_snapshot(snapshot_text)
     bases = set()
     for lhs, rhs in headers.items():
         if _obsolete_payload(rhs):
@@ -1536,10 +1060,12 @@ def _stamp_forgiven_count(_verbs, _required_trains, _train):
     return _count
 
 
-def _stamp_train_problems(_release_md, _cur, _dt, problems):
+def _stamp_train_problems(_release_md, _cur, _dt):
     """Stamp build/validity/required/fact segment (round-26 F26-ARCH-04
-    extraction from _stamp_problems): appends to problems; returns
-    (_found, _verbs, _required_trains) for the evidence/decision segments."""
+    extraction from _stamp_problems; return-list since round-28
+    F28-ARCH-01): returns (problems, _found, _verbs, _required_trains) for
+    the evidence/decision segments."""
+    problems = []
     _stamp_re = re.compile(r"^- \*\*(\d+)\.(\d+)\.0\*\* — reviewed (\d{4}-\d{2}-\d{2}): (published|re-forgiven)\b(.*)$", re.M)
     _found = {}
     _verbs = {}
@@ -1571,13 +1097,15 @@ def _stamp_train_problems(_release_md, _cur, _dt, problems):
         _counted = sum(1 for _t in _found if _verbs.get(_t) == "re-forgiven")
         if int(_fact.group(1)) != _counted:
             problems.append(f"docs/RELEASE.md publish-or-pause fact says {int(_fact.group(1))} unpublished trains since 1.19.0 but {_counted} re-forgiven stamps are recorded (round-20 F20-PM-04): update the fact line together with the stamp lines")
-    return _found, _verbs, _required_trains
+    return problems, _found, _verbs, _required_trains
 
 
-def _stamp_evidence_problems(_cur, _found, _verbs, problems, notes) -> None:
+def _stamp_evidence_problems(_cur, _found, _verbs):
     """Published-stamp evidence probing (round-26 F26-ARCH-04 extraction
-    from _stamp_problems): appends problems; the waiver note returns
-    through notes for check()'s single emit channel."""
+    from _stamp_problems; return-list since round-28 F28-ARCH-01): returns
+    (problems, waiver notes) for check()'s single emit channel."""
+    problems = []
+    notes = []
     for _t, _m in sorted(_found.items()):
         if _verbs.get(_t) != "published":
             continue
@@ -1612,6 +1140,9 @@ def _stamp_evidence_problems(_cur, _found, _verbs, problems, notes) -> None:
             problems.append(f"docs/RELEASE.md stamp for {_tname} claims published but the evidence does not probe green (F16-PM-02): gh run {_run_id} workflow={_run_data.get('workflowName')!r} headSha={str(_run_data.get('headSha', ''))[:12]!r} (expected {_expected_sha[:12]!r}), nuget.org flat-container status={_nuget_status} - a published stamp must bind to its publish run at the train tag commit and to the live nuget.org package, or set CRYSTAL_ALLOW_UNVERIFIED_PUBLISHED_STAMP=1 to waive explicitly")
 
 
+    return problems, notes
+
+
 def _stamp_problems(distinct: list) -> tuple[list, list]:
     """Forgiven-gate review stamps (round-23 F23-ARCH-01 phase extraction from
     check(); round-26 F26-ARCH-04: train/evidence segments are separate helpers
@@ -1634,8 +1165,11 @@ def _stamp_problems(distinct: list) -> tuple[list, list]:
         # current one (a stamp for a future train, written ahead of its release, must match too).
         import datetime as _dt
 
-        _found, _verbs, _required_trains = _stamp_train_problems(_release_md, _cur, _dt, problems)
-        _stamp_evidence_problems(_cur, _found, _verbs, problems, notes)
+        _train_problems, _found, _verbs, _required_trains = _stamp_train_problems(_release_md, _cur, _dt)
+        problems.extend(_train_problems)
+        _evidence_problems, _evidence_notes = _stamp_evidence_problems(_cur, _found, _verbs)
+        problems.extend(_evidence_problems)
+        notes.extend(_evidence_notes)
         _cur_count = _stamp_forgiven_count(_verbs, _required_trains, (_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
         if _cur_count > 12:
             _cur_name = f"{_cur[0]}.{_cur[1]}.0"
@@ -2465,13 +1999,14 @@ def _subsection_bullets(section_text, heading_re):
             if re.match(r"\s*[-*]\s+\S", l)]
 
 
-def _breaking_problems(problems, _version, _cur_t, _section, _result, _removed_keys,
+def _breaking_problems(_version, _cur_t, _section, _result, _removed_keys,
                        _added_keys, _changed_keys, _prev_tag, _breaking_diff,
                        _heading_ok,
-                       migration_current_bullet, _new_text) -> None:
+                       migration_current_bullet, _new_text) -> list:
     """Breaking classification + step gate + PATCH additions (round-26
-    F26-ARCH-03 extraction from _snapshot_problems): appends to the shared
-    ordered problems list; exact strings and order preserved."""
+    F26-ARCH-03 extraction from _snapshot_problems; return-list since
+    round-28 F28-ARCH-01): exact strings and order preserved."""
+    problems = []
     _prev_ver = tuple(int(p) for p in _prev_tag[1:].split(".")) if _prev_tag.startswith("v") else None
     _step_problem = _breaking_step_problem(
         _breaking_diff,
@@ -2509,6 +2044,9 @@ def _breaking_problems(problems, _version, _cur_t, _section, _result, _removed_k
         if _patch_additions:
             problems.append(f"PATCH release {_version} carries public-API additions or theme-key value changes vs {_prev_tag} (F16-PM-04/F17-PM-02): {', '.join(_patch_additions[:8])} - new types/members/enum values/theme keys and changed theme-key values are a MINOR (docs/SEMVER.md), not a PATCH")
     problems.extend(_inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
+
+
+    return problems
 
 
 def _golden_refresh_problems(prev_tag, old_versions, new_versions, changed_paths, announcement_changed=False):
@@ -2648,10 +2186,10 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> tuple[l
             _breaking_diff = _result["breaking"] or bool(_removed_keys)
             _heading_re = r"^###\s+Breaking\s*\(errata\).*$" if _cur_t[0] == 1 else r"^###\s+Breaking\b.*$"
             _heading_ok = _has_errata if _cur_t[0] == 1 else _has_breaking
-            _breaking_problems(problems, distinct[0], _cur_t, _section, _result,
+            problems.extend(_breaking_problems(distinct[0], _cur_t, _section, _result,
                                _removed_keys, _added_keys, _changed_keys, _prev_tag,
                                _result["breaking"] or bool(_removed_keys), _heading_ok,
-                               migration_current_bullet, _new_text)
+                               migration_current_bullet, _new_text))
             # Round-28 F28-QA-08: the card gate waives on its own env var only.
             if os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") == "1":
                 notes.append("note: card-golden refresh gate skipped by CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waiver (round-28 F28-QA-08)")
@@ -2721,8 +2259,8 @@ def _migration_problems(changelog, distinct):
                 _summary_missing.append(_vtext)
         if _summary_missing:
             problems.append(f"docs/releases/ summaries missing or effectively empty for released versions >= 1.6.0 (F21-PM-04): {', '.join(_summary_missing[:12])} - every released version from 1.6.0 upward needs its human summary file (see docs/RELEASE.md)")
-        for _doc_problem in _living_doc_problems():
-            problems.append(_doc_problem)
+        # Living-doc gate is its own check() phase now (round-28 F28-ARCH-01):
+        # it runs immediately after this phase under the same distinct guard.
         _cur_tail = next((_t for _v, _t, _f in _bullet_rows if _v == _current), "")
         if _cur_tail and len(_cur_tail) < 120:
             problems.append(f"docs/MIGRATION.md bullet for {distinct[0]} has only {len(_cur_tail)} chars of guidance (F16-DOCS-06): the current release's bullet must carry at least 120 chars - a placeholder bullet is not migration guidance")
@@ -2844,11 +2382,10 @@ def check() -> int:
     ok = True
 
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
-    _migration_current_bullet = None
+    _phase_ctx: dict[str, object] = {}
 
     def _migration_phase() -> tuple[list, list]:
-        nonlocal _migration_current_bullet
-        _problems, _migration_current_bullet = _migration_problems(changelog, distinct)
+        _problems, _phase_ctx["migration_bullet"] = _migration_problems(changelog, distinct)
         return _problems, []
 
     # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
@@ -2862,12 +2399,13 @@ def check() -> int:
     phases = [
         ("version", lambda: (_version_problems(found, distinct), [])),
         ("migration", _migration_phase),
+        ("living docs", lambda: (_living_doc_problems() if distinct else [], [])),
         ("stamp", lambda: _stamp_problems(distinct)),
         ("gate totals", lambda: (_gate_totals_problems(ROOT), [])),
         ("flaky expiry", lambda: (_flaky_expiry_phase(distinct, changelog), [])),
         ("support window", lambda: (_support_window_problems(datetime.date.today()), [])),
         ("changelog", lambda: (_changelog_problems(changelog, distinct), [])),
-        ("snapshot", lambda: _snapshot_problems(distinct, changelog, _migration_current_bullet)),
+        ("snapshot", lambda: _snapshot_problems(distinct, changelog, _phase_ctx.get("migration_bullet", ""))),
         ("perf", _perf_problems),
     ]
     for _phase_name, _phase in phases:

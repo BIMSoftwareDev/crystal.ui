@@ -59,7 +59,7 @@ double-clicking a table row opens the clash card, the gear (“Rule settings”)
 If the library comes as a package, replace the ProjectReference with:
 
 ```xml
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.8" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.9" />
 ```
 
 ## Dark theme

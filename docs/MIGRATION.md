@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.8" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.9" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.3.9** — architecture and docs residuals train (round-27 slice 27-G): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the release gate, PERF budget checks, snapshot classifier and recorder are decomposed behind uniform contracts, SideNavigation item initialization is deduped internally, motion/radius values are pinned, and the upstream procedure gains the --replace-all pin and a defined recount anchor (see CHANGELOG).
 - **2.3.8** — living-set and governance checker train (round-27 slice 27-F): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the living-document gate set is completed and pinned with missing-file failures, one plural-leg scan covers every living file, governance lines require uniqueness and substance, flaky citations are per-group, and harvest/PERF run probing fails closed (see CHANGELOG).
 - **2.3.7** — card-gate ancestry train (round-27 slice 27-E): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the release gate now fails a card harvest that predates the announcement bump (the old ordering that left the previous version text in README screenshots), and the runbook prescribes bump-then-harvest-then-tag (see CHANGELOG).
 - **2.3.6** — publish verifier hardening train (round-27 slice 27-D): no library API, XAML theme, token or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; the verifier accepts the genuine ci SBOM with proper-case Nice names, Templates needs a content entry and the library its nuspec without duplicate zip entries, the artifacts inventory counts directories, SBOM third-party identity and the document envelope are pinned, and the analyzer record binds its version to the record line (see CHANGELOG).

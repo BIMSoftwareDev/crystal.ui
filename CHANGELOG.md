@@ -4,6 +4,21 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.9] — 2027-01-01
+
+### Changed
+
+- The release gate now runs on one ordered phase table with a uniform (problems, notes) contract and a single printer, with the flaky-expiry gate extracted; every problem string and print order is unchanged, so a maintainer gets the same --check output from a smaller composition (round-27 F27-ARCH-01).
+- The PERF budget checks split into return-list sub-phases (ms, allocation, window, fresh) with the cell/list parsers lifted to module level; the gate output is byte-identical while a PERF prose fix and a fresh-budget fix no longer share one 135-line body (round-27 F27-ARCH-02).
+- The public-API snapshot classifier decomposes into obsolete-transition, member-removal, member-addition and header-diff helpers over one shared segment-change loop; classifications are unchanged, and a future payload rule lands in one shared place instead of two copies (round-27 F27-ARCH-03).
+- The PERF recorder renders through separate rows/allocations/counts helpers with the consecutive watch state computed during measurement checks, and the two release tools (asset verifier and CI harvest) share one anchored budget-constant parser behind thin mains; recorded tables and harvest reports are unchanged (round-27 F27-ARCH-04, F27-ARCH-07).
+- SideNavigation and NavigationRail share one InitItems prune/preset sequence through internal helpers over private state; selection adoption and synthesized names behave exactly as before, with no public or protected API change (round-27 F27-ARCH-05).
+- The Crystal.Motion token durations (80/100/200/250/800/2000 ms) and the full BaseRadius scale table including caps, rings and the fixed PopupBox 24 are now pinned by tests, with the default base 6 asserted; retuning a token or scale step fails a test instead of drifting silently (round-27 F27-DSGN-01, F27-DSGN-02).
+- The docs index tooling list names every tools/ helper and a test pins the inventory, so a new tool cannot land unindexed; the publish workflow also states its never-cancel concurrency explicitly (round-27 F27-DOCS-03, F27-OPS-03).
+- The upstream sync procedure pins the widened fetch refspec with --replace-all (idempotent on multi-valued remotes), defines the recount anchor as the tag/parent tree, and the release/upstream narratives use past tense where the trains have shipped (round-27 F27-UP-01, F27-UP-02, F27-PM-06).
+- Gates: net10 tests 850, LogicTests 103, classifier suite 121, verifier suite 40, harvest tool tests 31, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.3% recording from run 53169723229 at `aa1eb63` (slice 27-G chain: slice c7127b6, snapshot harvest 7f7603f, internal-helper fix aa1eb63, PERF 0bca839; slice CI run 53170340723 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.8] — 2027-01-01
 
 ### Changed

@@ -41,7 +41,7 @@ Every harvested golden refresh records pocket drifts that were left uncopied, wi
 
 ### Snapshot-only triage (round-22 F22-ARCH-06)
 
-The 149 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 100 other shape-only types (enums, records, DTOs, options and the six pure dialog/window shapes marked snapshot-only by design below) where the snapshot is the right guard, against 35 behavioral candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 149 now (59% of the 251 exported types; round-25 slice 25-B moved TreeViewIndentPresenter, CrystalTabStripPanel, DividerPanel and ElevationRadiusConverter out of the snapshot-only set with their new name-referenced facts, and round-26 slice 26-E moved PopupShadowOffsetConverter out with its finite-guard fact); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
+The 148 snapshot-only types below split by kind (name-based triage, reviewed at each harvest; `NameReferencedCoverageInventoryTests` pins the list itself, this grouping is the review lens): 14 event-args shapes and 100 other shape-only types (enums, records, DTOs, options and the six pure dialog/window shapes marked snapshot-only by design below) where the snapshot is the right guard, against 34 behavioral candidates (assists, converters, hosts, controls, factories and services with logic) whose exercise rides on indirect golden/demo coverage rather than a name-referenced contract. Trend: 188 snapshot-only types before the 2.0.0 removals -> 148 now (59% of the 251 exported types; round-25 slice 25-B moved TreeViewIndentPresenter, CrystalTabStripPanel, DividerPanel and ElevationRadiusConverter out of the snapshot-only set with their new name-referenced facts, round-26 slice 26-E moved PopupShadowOffsetConverter out with its finite-guard fact, and round-27 slice 27-C moved ObjectNotNullOrEmptyToVisibilityConverter out with its whitespace-collapse fact); future surface growth is reviewed by kind here, not by count alone, and a new snapshot-only type is classified in the same change that pins it.
 
 Behavioral candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToElementVerticalAlignmentConverter`
 `CornerRadiusOffsetConverter` `CrystalTabControl` `CrystalTabControlAutomationPeer`
@@ -52,7 +52,7 @@ Behavioral candidates: `BooleanConverter` `CoalesceValueConverter` `ContentToEle
 `ExpanderHeaderCornerRadiusConverter` `FirstValidationErrorConverter` `GroupBoxAssist`
 `GroupBoxHeaderCornerRadiusConverter` `IModalHost` `ISnackbarMessageQueue`
 `InverseBooleanToVisibilityConverter` `ListViewAssist` `ListViewItemAssist`
-`ObjectNotNullOrEmptyToVisibilityConverter` `OverscrollBehavior` `PasswordBoxAssist`
+`OverscrollBehavior` `PasswordBoxAssist`
 `ResizeGripAssist`
 `ScrollViewerAssist` `SnackbarMessageTypeConverter`
 `TextBlockAssist` `TextVisibilityConverter` `ToolTipMaxWidthResolverConverter`
@@ -138,7 +138,6 @@ NavigationItemSelectedCallback
 NavigationItemSelectedEventArgs
 NavigationItemSelectedEventHandler
 NotSelectableNavigationItem
-ObjectNotNullOrEmptyToVisibilityConverter
 OverscrollBehavior
 PackIconContainerColor
 PackIconContainerShape

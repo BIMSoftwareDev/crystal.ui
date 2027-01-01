@@ -2304,7 +2304,7 @@ def _golden_refresh_problems(prev_tag, old_versions, new_versions, changed_paths
     missing = [p for p in CARD_GOLDEN_PATHS if p not in changed_paths]
     if not missing:
         return []
-    return [f"demo announcement strings changed vs {prev_tag} but card golden(s) unchanged: {', '.join(missing)} - regenerate views/card, views-dark/card and views-highcontrast/card from the Windows golden leg and copy docs/3.png from views/card in the same commit (F26-UXW-01, docs/RELEASE.md step 3)"]
+    return [f"demo announcement strings changed vs {prev_tag} but card golden(s) unchanged: {', '.join(missing)} - regenerate views/card, views-dark/card and views-highcontrast/card from the Windows golden leg and copy docs/3.png from views/card in a harvest commit after the bump commit (F26-UXW-01, F27-UXW-01, docs/RELEASE.md step 3)"]
 
 
 def _announcement_versions_at(ref):
@@ -2319,6 +2319,34 @@ def _announcement_versions_at(ref):
     return versions
 
 
+
+def _card_ancestry_problems(prev_tag):
+    """Round-27 F27-UXW-01: a card harvest committed before the announcement change
+    renders the previous version text, so each card path's last commit in the train
+    must be at or after (descendant-or-equal) the last announcement commit. A card
+    path with uncommitted changes skips the check: locally the harvest sits in the
+    working tree before its commit exists, while CI --check runs on the clean pushed
+    tree the tag will point at, where the ancestry order is fully visible."""
+    def _last_touch(paths):
+        shown = subprocess.run(["git", "log", "-1", "--format=%H", f"{prev_tag}..HEAD", "--", *paths], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        return shown.stdout.strip() if shown.returncode == 0 else ""
+
+    announce_commit = _last_touch([rel for rel, _rx in ANNOUNCEMENT_FILES])
+    if not announce_commit:
+        return []
+    problems = []
+    for rel in CARD_GOLDEN_PATHS:
+        dirty = subprocess.run(["git", "diff", "--name-only", "HEAD", "--", rel], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if dirty.returncode == 0 and dirty.stdout.strip():
+            continue
+        card_commit = _last_touch([rel])
+        if not card_commit:
+            continue
+        ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", announce_commit, card_commit], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if ancestor.returncode != 0:
+            problems.append(f"card golden {rel} was last refreshed in {card_commit[:7]} before the announcement change in {announce_commit[:7]} - that harvest renders the previous version text; harvest the card goldens from a CI run at or after the bump commit and tag the harvest commit (F27-UXW-01, docs/RELEASE.md step 3)")
+    return problems
+
 def _announcement_golden_problems(prev_tag):
     old_versions = _announcement_versions_at(prev_tag)
     if old_versions is None:
@@ -2332,7 +2360,12 @@ def _announcement_golden_problems(prev_tag):
     diff = subprocess.run(["git", "diff", "--name-only", prev_tag, "--", *CARD_GOLDEN_PATHS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
     if diff.returncode != 0:
         return [f"card golden refresh check could not run vs {prev_tag}: git diff failed (F26-UXW-01) - run --check from a full checkout with tags"]
-    return _golden_refresh_problems(prev_tag, old_versions, new_versions, set(diff.stdout.splitlines()))
+    refresh = _golden_refresh_problems(prev_tag, old_versions, new_versions, set(diff.stdout.splitlines()))
+    if refresh:
+        return refresh
+    # Round-27 F27-UXW-01: changed-vs-tag alone is content-blind; the harvest must
+    # also postdate the announcement change it claims to render.
+    return _card_ancestry_problems(prev_tag)
 
 
 def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:

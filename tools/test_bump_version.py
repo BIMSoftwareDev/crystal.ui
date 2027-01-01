@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -1287,6 +1288,73 @@ class AnnouncementGoldenGateTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("docs/3.png", problems[0])
         self.assertIn("F26-UXW-01", problems[0])
+
+    # Round-27 F27-UXW-01: ancestry tests over a scratch git repo. The four
+    # announcement files carry the regexed version strings at 2.3.0; the card
+    # paths start as v1 payloads. bv.ROOT is patched to the scratch repo.
+    _ANNOUNCE_TEXTS = {
+        'src/Crystal.UI.Demo/Views/CardView.xaml': 'A new version of Crystal.UI {v} is available.',
+        'src/Crystal.UI.Demo/ViewModels/SnackbarViewModel.cs': '// update to version {v}',
+        'src/Crystal.UI.Demo/Views/DialogHostView.xaml': 'the component library {v} dialog',
+        'src/Crystal.UI.Demo/ViewModels/DialogHostViewModel.cs': '// Release publishing v{v}',
+    }
+
+    def _ancestry_repo(self, root):
+        def git(*args):
+            subprocess.run(['git', '-C', str(root), *args], check=True, capture_output=True, text=True)
+
+        def write_announcements(version):
+            for rel, template in self._ANNOUNCE_TEXTS.items():
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(template.format(v=version) + '\n', encoding='utf-8')
+
+        def write_cards(payload):
+            for rel in bv.CARD_GOLDEN_PATHS:
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(payload)
+
+        def commit(message, *extra):
+            git('add', '-A')
+            git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', message, *extra)
+
+        git('init', '-q')
+        write_announcements('2.3.0')
+        write_cards(b'v1')
+        commit('base')
+        git('tag', 'vPrev')
+        return write_announcements, write_cards, commit
+
+    def test_pre_bump_harvest_fails_ancestry_and_post_bump_passes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_announcements, write_cards, commit = self._ancestry_repo(root)
+            write_cards(b'harvest-before-bump')
+            commit('pre-bump harvest')
+            write_announcements('2.3.1')
+            commit('bump announcements')
+            with unittest.mock.patch.object(bv, 'ROOT', root):
+                problems = bv._announcement_golden_problems('vPrev')
+            self.assertEqual(len(problems), len(bv.CARD_GOLDEN_PATHS), problems)
+            self.assertIn('before the announcement change', problems[0])
+            self.assertIn('F27-UXW-01', problems[0])
+            write_cards(b'harvest-after-bump')
+            commit('post-bump harvest')
+            with unittest.mock.patch.object(bv, 'ROOT', root):
+                self.assertEqual(bv._announcement_golden_problems('vPrev'), [])
+
+    def test_uncommitted_harvest_skips_ancestry_locally(self):
+        # Local release prep holds the harvest in the working tree before its
+        # commit exists; only the clean pushed tree (CI) is ancestry-checked.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_announcements, write_cards, commit = self._ancestry_repo(root)
+            write_announcements('2.3.1')
+            commit('bump announcements')
+            write_cards(b'uncommitted-harvest')
+            with unittest.mock.patch.object(bv, 'ROOT', root):
+                self.assertEqual(bv._announcement_golden_problems('vPrev'), [])
 
 
 if __name__ == "__main__":

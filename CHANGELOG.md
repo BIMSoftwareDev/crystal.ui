@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.6] — 2027-01-01
+
+### Changed
+
+- The publish verifier now accepts the SBOM the release pipeline actually generates: the Nice3point identity pin uses the proper-case package names ci emits (only the purl is lower-cased), so a genuine ci SBOM passes the offline gate instead of failing it for the wrong reason (round-27 F27-CON-01).
+- Package-content pins now cover the edges: the Templates package must carry a content/ entry (a single stray file no longer satisfies the content-only shape), and the library package must carry its nuspec and must not carry duplicate zip entries (round-27 F27-CON-02).
+- The artifacts inventory now counts directories as well as files, so a stray directory sitting beside the four release assets fails verification instead of riding past it (round-27 F27-CON-03).
+- SBOM third-party nodes now pin their full identity (library type, proper name, pkg:generic purl shape, version and supplier), and the document envelope pins the root publisher and the top-level document version, beside the licence and copyright pins (round-27 F27-CON-04).
+- The analyzer-pin changelog record now binds the version value to the record line itself: a pin mentioned only in an unrelated bullet no longer satisfies the release gate (round-27 F27-CON-05).
+- Gates: net10 tests 850, LogicTests 103, classifier suite 113, verifier suite 40, harvest tool tests 27, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.4% recording from run 53151673708 at `a35484b` (tools-only slice, no PERF inputs moved; slice 27-D CI run 53155962837 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.5] — 2027-01-01
 
 ### Changed

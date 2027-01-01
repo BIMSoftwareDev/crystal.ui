@@ -4,6 +4,15 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.7] — 2027-01-01
+
+### Changed
+
+- The card-golden release gate now checks harvest order, not just changed paths: each card baseline and docs/3.png must have been last refreshed at or after the announcement change it renders, so a pre-bump harvest - which displays the previous version text in every README screenshot - fails the release check instead of passing it (round-27 F27-UXW-01, F27-CON-07).
+- The release runbook now prescribes the bump-first ordering the gate enforces: bump the announcements, push, harvest the card goldens from the Windows leg run at the bump commit, then tag the harvest commit (round-27 F27-UXW-01).
+- Gates: net10 tests 850, LogicTests 103, classifier suite 115, verifier suite 40, harvest tool tests 27, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.4% recording from run 53151673708 at `a35484b` (tools/docs-only slice, no PERF inputs moved; slice 27-E CI run 53158757203 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.6] — 2027-01-01
 
 ### Changed

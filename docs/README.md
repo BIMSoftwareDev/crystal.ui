@@ -50,6 +50,7 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 | [AUDIT-2026-12-round25.md](AUDIT-2026-12-round25.md) | The round-25 audit: average 8.08, 45 canonical findings (P0 0 · P1 0 · P2 2 · P3 43) and the follow-up plan (slices 25-A to 25-F). |
 | [AUDIT-2026-12-round26.md](AUDIT-2026-12-round26.md) | The round-26 audit: average 8.23, 46 canonical findings (P0 0 · P1 0 · P2 2 · P3 44) and the follow-up plan (slices 26-A to 26-G). |
 | [AUDIT-2026-12-round27.md](AUDIT-2026-12-round27.md) | The round-27 audit: average 8.00, 50 canonical findings (P0 0 · P1 0 · P2 5 · P3 45) and the follow-up plan (slices 27-A to 27-G). |
+| [AUDIT-2026-12-round28.md](AUDIT-2026-12-round28.md) | The round-28 audit: average 8.23, 58 canonical findings (P0 0 · P1 0 · P2 2 · P3 56) and the follow-up plan (slices 28-A to 28-H). |
 
 ## Other things in this folder
 

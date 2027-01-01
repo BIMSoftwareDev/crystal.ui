@@ -9,6 +9,7 @@ fixtures, mirroring the classifier suite's fixture-clone style.
 """
 
 import importlib.util
+import re
 import pathlib
 import shutil
 import subprocess
@@ -192,16 +193,21 @@ class RenderPerfTests(unittest.TestCase):
             text, _bom, _p, _label, _date, counts, logic_count = self._render(root)
             self.assertIn('58.0 % (net10.0-windows); the floor was raised', text)
             self.assertIn('70.0 % (net10.0-windows; branch coverage 50.0 %)', text)
-            self.assertEqual([846], counts)
-            self.assertEqual(103, logic_count)
-            self.assertIn('(846 net10.0-windows at the test recording recording, plus the plain-net10.0 LogicTests suite of 103 cases', text)
+            # Round-27 27-C fix (run 53152143245: lists differ [846] != [850]): the
+            # counts come from the pinned name lists, so derive them instead of
+            # hardcoding totals that move at every harvest.
+            net10_count = len((ROOT / '.github' / 'test-names' / 'test-results-net10.txt').read_text(encoding='utf-8').splitlines())
+            logic_count_expected = len((ROOT / '.github' / 'test-names' / 'test-results-logic.txt').read_text(encoding='utf-8').splitlines())
+            self.assertEqual([net10_count], counts)
+            self.assertEqual(logic_count_expected, logic_count)
+            self.assertIn(f'({net10_count} net10.0-windows at the test recording recording, plus the plain-net10.0 LogicTests suite of {logic_count_expected} cases', text)
 
     def test_render_refuses_duplicate_recording_sentence(self):
         # Round-27 F27-PERF-01: two anchored recording sentences refuse.
         with tempfile.TemporaryDirectory() as tmp:
             perf = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
-            dup = perf.replace('67.3 % (net10.0-windows; branch coverage 46.4 %)',
-                               '67.3 % (net10.0-windows; branch coverage 46.4 %) 67.3 % (net10.0-windows; branch coverage 46.4 %)', 1)
+            sentence = re.search(r'[\d.]+ % \(net10\.0-windows; branch coverage [\d.]+ %\)', perf).group(0)
+            dup = perf.replace(sentence, sentence + ' ' + sentence, 1)
             root = self._fixture_root(pathlib.Path(tmp), perf_text=dup)
             with self.assertRaises(AssertionError):
                 self._render(root)

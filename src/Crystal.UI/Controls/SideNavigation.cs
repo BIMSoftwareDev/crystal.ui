@@ -1211,8 +1211,8 @@ namespace Crystal.UI.Controls
 
         /// <summary>Prunes side name subscriptions for items a replacement dropped and forgets
         /// synthesized names so positional numbering re-synthesizes for the new set
-        /// (round-22 F22-A11Y-03; round-27 F27-ARCH-05 protected helper over the private state).</summary>
-        protected void PruneSideSubscriptions(IEnumerable<INavigationItem> currentItems)
+        /// (round-22 F22-A11Y-03; round-27 F27-ARCH-05 internal helper over the private state, like HookSideContainers).</summary>
+        internal void PruneSideSubscriptions(IEnumerable<INavigationItem> currentItems)
         {
             var currentSideItems = new HashSet<INavigationItem>(currentItems);
             foreach (var observed in _sideObservedItems.ToList())
@@ -1235,7 +1235,7 @@ namespace Crystal.UI.Controls
         /// items cannot hold it (round-12 F12-CMP-04); a preset SelectedItem bound before Items
         /// wins when present and selectable (round-14 F14-CMP-03), otherwise the first selectable
         /// selected item; a vanished selection is cleared with a trace warning.</summary>
-        protected void AdoptPresetSelection(IEnumerable<INavigationItem> navigationItems)
+        internal void AdoptPresetSelection(IEnumerable<INavigationItem> navigationItems)
         {
             var items = navigationItems.ToList();
             foreach (var item in items)

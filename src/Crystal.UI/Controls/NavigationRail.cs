@@ -17,7 +17,7 @@ namespace Crystal.UI.Controls
     public class NavigationRail : SideNavigation
     {
         // Round-23 F23-ARCH-06: synthesized-name state lives in the base class;
-        // the rail delegates to it through the protected PruneSideSubscriptions /
+        // the rail delegates to it through the internal PruneSideSubscriptions /
         // AdoptPresetSelection helpers over the base's private _side* state
         // (round-27 F27-ARCH-05) instead of duplicating the sequence.
 

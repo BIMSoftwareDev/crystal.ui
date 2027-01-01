@@ -4150,8 +4150,6 @@ type Crystal.UI.Controls.SideNavigation :: class | base System.Windows.Controls.
   prop System.Windows.Media.Brush SelectionForeground { get; set; }
   prop System.Windows.Thickness SelectionMargin { get; set; }
   protected field System.Windows.Controls.ItemsControl NavigationItemsControl
-  protected method System.Void AdoptPresetSelection(System.Collections.Generic.IEnumerable<Crystal.UI.Controls.INavigationItem> navigationItems)
-  protected method System.Void PruneSideSubscriptions(System.Collections.Generic.IEnumerable<Crystal.UI.Controls.INavigationItem> currentItems)
   protected method System.Void TrackItems(System.Collections.Generic.IList<Crystal.UI.Controls.INavigationItem> items)
   protected method virtual System.Void InitItems(System.Collections.IList values)
 type Crystal.UI.Controls.SideNavigationCommands :: class

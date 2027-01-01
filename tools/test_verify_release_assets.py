@@ -26,6 +26,15 @@ SNUPKG = f'BIMSoftwareDev.Crystal.UI.{VERSION}.snupkg'
 TEMPLATES = f'BIMSoftwareDev.Crystal.UI.Templates.{VERSION}.nupkg'
 SBOM = f'Crystal.UI-{VERSION}-sbom.cdx.json'
 THIRD_PARTY = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
+# Round-27 F27-CON-04: ci-twin third-party identities (proper name, pkg:generic purl,
+# version, supplier) mirrored from the ci.yml generation table.
+THIRD_IDENTITY = {
+    'third-party/lucide-icons': ('Lucide icons (embedded vector path data)', 'snapshot-0123456789ab', 'pkg:generic/lucide-icons@snapshot-0123456789ab', 'Lucide Contributors'),
+    'third-party/inter-font': ('Inter font (embedded)', '3.019;git-0a5106e0b', 'pkg:generic/inter@3.019%3Bgit-0a5106e0b', 'The Inter Project Authors'),
+    'third-party/comfortaa-font': ('Comfortaa font (embedded)', '3.105', 'pkg:generic/comfortaa@3.105', 'The Comfortaa Project Authors'),
+    'third-party/geist-mono-font': ('Geist Mono font (embedded)', '1.700', 'pkg:generic/geist-mono@1.700', 'The Geist Project Authors'),
+}
+NICE_PROPER_NAMES = {'nice3point.revit.api.revitapi': 'Nice3point.Revit.Api.RevitAPI', 'nice3point.revit.api.revitapiui': 'Nice3point.Revit.Api.RevitAPIUI'}
 CULTURES = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'nl',
             'pl', 'pt', 'pt-BR', 'ru', 'sv', 'tr', 'zh-Hans', 'zh-Hant')
 
@@ -53,7 +62,10 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   templates_lib_entry=False, drop_main_dll=False,
                   empty_templates=False, stray_artifact=False,
                   rename_root=False, drop_nice_licence=False,
-                  wrong_spec_version=False) -> None:
+                  wrong_spec_version=False, lower_nice_name=False,
+                  templates_dummy_only=False, duplicate_library_entry=False,
+                  stray_directory=False, wrong_third_party_identity=False,
+                  wrong_root_publisher=False, wrong_sbom_document_version=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     if drop_main_dll:
@@ -62,10 +74,13 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                     if not (drop_main_dll and tfm == 'net10.0-windows7.0')]
     _lib_entries += [f'lib/{tfm}/{c}/Crystal.UI.resources.dll' for tfm in lib_tfms for c in CULTURES
                      if not (drop_satellite and c == 'cs')]
+    _lib_entries.append('BIMSoftwareDev.Crystal.UI.nuspec')
+    if duplicate_library_entry:
+        _lib_entries.append('lib/net10.0-windows7.0/Crystal.UI.dll')
     payloads = {
         LIB: _zip_bytes(_lib_entries),
         SNUPKG: b'symbols-bytes',
-        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['content/readme.md']),
+        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['dummy.txt'] if templates_dummy_only else ['content/readme.md']),
     }
     digests = {}
     for name, data in payloads.items():
@@ -73,6 +88,10 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
         digests[name] = hashlib.sha256(data).hexdigest()
     if stray_artifact:
         (artifacts / 'extra.txt').write_text('stray\n', encoding='utf-8')
+    if stray_directory:
+        _stray_dir = artifacts / 'straydir'
+        _stray_dir.mkdir()
+        (_stray_dir / 'x.txt').write_text('stray\n', encoding='utf-8')
     file_components = [
         {'type': 'file', 'name': name, 'hashes': [{'alg': 'SHA-256', 'content': digests[name]}]}
         for name in (LIB, SNUPKG, TEMPLATES)
@@ -88,7 +107,11 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
         file_components.append({'type': 'file', 'name': 'phantom.nupkg',
                                 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]})
     def _third(ref):
-        node = {'type': 'library', 'bom-ref': ref}
+        _tname, _tver, _tpurl, _tsupplier = THIRD_IDENTITY[ref]
+        node = {'type': 'library', 'bom-ref': ref, 'name': _tname, 'version': _tver, 'purl': _tpurl,
+                'supplier': {'type': 'organization', 'name': _tsupplier}}
+        if wrong_third_party_identity:
+            node.update({'type': 'application', 'name': 'WrongName', 'version': '9.9.9', 'purl': 'pkg:nuget/wrong@9.9.9', 'supplier': {'type': 'organization', 'name': 'Wrong Supplier'}})
         if ref == 'third-party/lucide-icons':
             node['licenses'] = [{'license': {'id': 'ISC'}}, {'license': {'id': 'MIT'}}]
             node['copyright'] = 'Copyright Lucide Contributors'
@@ -127,18 +150,18 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     if drop_nice3point_component:
         nice_refs = nice_refs[:-1]
     _extra = [{'type': 'library', 'bom-ref': 'pkg:nuget/evil@1.0.0'}] if extra_library_component else []
-    nice_nodes = [{'type': 'library', 'bom-ref': r, 'name': r[len('pkg:nuget/'):].rsplit('@', 1)[0],
+    nice_nodes = [{'type': 'library', 'bom-ref': r, 'name': r[len('pkg:nuget/'):].rsplit('@', 1)[0] if lower_nice_name else NICE_PROPER_NAMES[r[len('pkg:nuget/'):].rsplit('@', 1)[0]],
                    'version': r.rsplit('@', 1)[1], 'purl': r,
                    'licenses': [{'license': {'id': 'MIT'}}]} for r in nice_refs]
     if drop_nice_licence:
         for _n in nice_nodes:
             _n.pop('licenses', None)
-    sbom = {'bomFormat': 'CycloneDX', 'specVersion': ('9.9' if wrong_spec_version else '1.5'),
+    sbom = {'bomFormat': 'CycloneDX', 'specVersion': ('9.9' if wrong_spec_version else '1.5'), 'version': (999 if wrong_sbom_document_version else 1),
             'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
             'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY) + [sorted(THIRD_PARTY)[0]] if duplicate_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
-    sbom['metadata']['component'].update({'version': VERSION, 'purl': library_node['bom-ref']})
+    sbom['metadata']['component'].update({'version': VERSION, 'purl': library_node['bom-ref'], 'publisher': ('Evil' if wrong_root_publisher else 'BIMSoftwareDev')})
     if rename_root:
         sbom['metadata']['component']['bom-ref'] = 'renamed-root'
     if drop_root_licence:
@@ -348,6 +371,49 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(wrong_spec_version=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('CycloneDX 1.5', result.stderr)
+
+    def test_lowercase_nice_name_fails(self):
+        # Round-27 F27-CON-01: the ci twin emits proper-case Nice names; the lower-case
+        # bom-ref id as name must fail (and the baseline fixture now uses proper case).
+        result = self.run_case(lower_nice_name=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Nice component', result.stderr)
+
+    def test_dummy_only_templates_fails(self):
+        # Round-27 F27-CON-02: a single junk entry must not satisfy the content-only shape.
+        result = self.run_case(templates_dummy_only=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('content/', result.stderr)
+
+    def test_duplicate_library_entry_fails(self):
+        # Round-27 F27-CON-02: a duplicated zip entry must fail, not verify with a warning.
+        result = self.run_case(duplicate_library_entry=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('duplicate zip entries', result.stderr)
+
+    def test_stray_directory_fails(self):
+        # Round-27 F27-CON-03: a stray directory in artifacts/ breaks the exact inventory.
+        result = self.run_case(stray_directory=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('artifacts/ inventory', result.stderr)
+
+    def test_wrong_third_party_identity_fails(self):
+        # Round-27 F27-CON-04: third-party type/name/version/purl/supplier are pinned.
+        result = self.run_case(wrong_third_party_identity=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('third-party component', result.stderr)
+
+    def test_wrong_root_publisher_fails(self):
+        # Round-27 F27-CON-04: the root publisher is part of the identity pin.
+        result = self.run_case(wrong_root_publisher=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('root component identity', result.stderr)
+
+    def test_wrong_sbom_document_version_fails(self):
+        # Round-27 F27-CON-04: the top-level CycloneDX document version is pinned to 1.
+        result = self.run_case(wrong_sbom_document_version=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('document version', result.stderr)
 
     def test_optimized_mode_refused(self):
         # Round-26 F26-CON-05: under -O the asserts compile away, so the verifier refuses.

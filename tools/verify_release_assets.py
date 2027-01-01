@@ -36,6 +36,7 @@ def main() -> int:
     # The SBOM file hashes must match the downloaded packages byte for byte.
     sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
     assert sbom.get('bomFormat') == 'CycloneDX' and sbom.get('specVersion') == '1.5', f"SBOM format {sbom.get('bomFormat')!r}/{sbom.get('specVersion')!r} != CycloneDX 1.5 (F26-CON-02)"
+    assert sbom.get('version') == 1, f"SBOM document version {sbom.get('version')!r} != 1 (F27-CON-04)"
     files = {}
     seen_refs = set()
     for c in sbom.get('components', []):
@@ -86,6 +87,24 @@ def main() -> int:
         text = (comp.get('copyright') or '') + ' ' + (comp.get('description') or '')
         for bit in expected_copyright_bits[ref]:
             assert bit in text, f"SBOM component {ref} copyright missing {bit!r}"
+    # Round-27 F27-CON-04: the embedded third-party nodes carry identity too (ci fixes
+    # type, proper name, pkg:generic purl, version and supplier at generation); pin it
+    # here so a mislabelled or supplier-stripped node cannot ride the licence pins.
+    # Lucide's version is a content-hash snapshot id, so its purl prefix pins the shape;
+    # the font versions are upstream strings (the Inter purl escapes them), likewise
+    # prefix-pinned rather than value-pinned.
+    _third_identity = {
+        'third-party/lucide-icons': ('Lucide icons (embedded vector path data)', 'pkg:generic/lucide-icons@snapshot-', 'Lucide Contributors'),
+        'third-party/inter-font': ('Inter font (embedded)', 'pkg:generic/inter@', 'The Inter Project Authors'),
+        'third-party/comfortaa-font': ('Comfortaa font (embedded)', 'pkg:generic/comfortaa@', 'The Comfortaa Project Authors'),
+        'third-party/geist-mono-font': ('Geist Mono font (embedded)', 'pkg:generic/geist-mono@', 'The Geist Project Authors'),
+    }
+    for _ref, (_exp_name, _exp_purl_prefix, _exp_supplier) in _third_identity.items():
+        _comp = by_ref[_ref]
+        _supplier = _comp.get('supplier') or {}
+        _purl = str(_comp.get('purl') or '')
+        _lucide_ok = _ref != 'third-party/lucide-icons' or _purl == f"pkg:generic/lucide-icons@{_comp.get('version')}"
+        assert _comp.get('type') == 'library' and _comp.get('name') == _exp_name and _purl.startswith(_exp_purl_prefix) and _lucide_ok and bool(_comp.get('version')) and _supplier.get('type') == 'organization' and _supplier.get('name') == _exp_supplier, f"SBOM third-party component {_ref} identity/type/name/version/purl/supplier {_comp!r} != library {_exp_name} {_exp_purl_prefix}... {_exp_supplier} (F27-CON-04)"
     # First-party licence pins (round-21 F21-OPS-06/F21-UP-03): the library and the metadata
     # root derive from the packed nuspec expression (single id OR one compound expression);
     # Templates carries the packed Templates nuspec licence. A dropped first-party licence
@@ -108,16 +127,20 @@ def main() -> int:
     # SBOM identity pins (round-26 F26-CON-02): the graph refs are pinned above; the
     # document identities ci generated (root, library, Templates, Nice nodes) pin here.
     _root_comp = sbom.get('metadata', {}).get('component', {}) or {}
-    assert _root_comp.get('bom-ref') == 'root-component' and _root_comp.get('type') == 'library' and _root_comp.get('name') == 'BIMSoftwareDev.Crystal.UI' and str(_root_comp.get('version')) == version and _root_comp.get('purl') == _library_ref, f"SBOM root component identity {_root_comp!r} != root-component library {_library_ref} (F26-CON-02)"
+    assert _root_comp.get('bom-ref') == 'root-component' and _root_comp.get('type') == 'library' and _root_comp.get('name') == 'BIMSoftwareDev.Crystal.UI' and str(_root_comp.get('version')) == version and _root_comp.get('purl') == _library_ref and _root_comp.get('publisher') == 'BIMSoftwareDev', f"SBOM root component identity {_root_comp!r} != root-component library {_library_ref} publisher BIMSoftwareDev (F26-CON-02, F27-CON-04)"
     for _ref, _exp_name in ((_library_ref, 'BIMSoftwareDev.Crystal.UI'), (_templates_ref, 'BIMSoftwareDev.Crystal.UI.Templates')):
         _comp = by_ref.get(_ref) or {}
         assert _comp.get('type') == 'library' and _comp.get('name') == _exp_name and str(_comp.get('version')) == version and _comp.get('purl') == _ref, f"SBOM component {_ref} identity {_comp!r} != {_exp_name} {_ref} (F26-CON-02)"
+    # Round-27 F27-CON-01: ci sets the Nice name to the csproj Include verbatim (proper
+    # case) and lower-cases only the purl, so the expected name is the proper-case map,
+    # never the lower-case bom-ref id a genuine ci SBOM fails against.
+    _nice_names = {'nice3point.revit.api.revitapi': 'Nice3point.Revit.Api.RevitAPI', 'nice3point.revit.api.revitapiui': 'Nice3point.Revit.Api.RevitAPIUI'}
     _nice_refs = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
     for _ref in _nice_refs:
         _comp = by_ref.get(_ref) or {}
         _rid, _rver = _ref[len('pkg:nuget/'):].rsplit('@', 1)
         _nids = {(e.get('license') or {}).get('id') for e in _comp.get('licenses', [])}
-        assert _comp.get('type') == 'library' and _comp.get('name') == _rid and str(_comp.get('version')) == _rver and _comp.get('purl') == _ref and _nids == {'MIT'}, f"SBOM Nice component {_ref} identity/licences {_comp!r} != library {_rid} {_rver} MIT (F26-CON-02)"
+        assert _comp.get('type') == 'library' and _comp.get('name') == _nice_names.get(_rid) and str(_comp.get('version')) == _rver and _comp.get('purl') == _ref and _nids == {'MIT'}, f"SBOM Nice component {_ref} identity/licences {_comp!r} != library {_nice_names.get(_rid)} {_rver} MIT (F26-CON-02, F27-CON-01)"
     # Generated-graph shape pins (round-22 F22-OPS-09): generation pins this shape in
     # ci.yml; the publish gate asserts it too, so an attenuated SBOM cannot ride through.
     _nice = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
@@ -134,7 +157,7 @@ def main() -> int:
     assert len(sbom.get('components', [])) == 13, f"SBOM components {len(sbom.get('components', []))} != 13 (3 files + 4 third-party + library + Templates + 4 Nice3point) (F24-CON-02)"
     assert len(sbom.get('dependencies', [])) == 2 and set(_deps) == {_library_ref, _templates_ref}, f"SBOM dependency entries {sorted(str(r) for r in _deps)} != library + Templates (F24-CON-02)"
     # Round-26 F26-CON-03: the directory the push glob consumes is inventoried exactly.
-    _on_disk = sorted(p.name for p in pathlib.Path('artifacts').iterdir() if p.is_file())
+    _on_disk = sorted(p.name for p in pathlib.Path('artifacts').iterdir())  # Round-27 F27-CON-03: directories count too, not only files
     assert _on_disk == sorted(expected), f"artifacts/ inventory {_on_disk} != expected exact set {sorted(expected)} (F26-CON-03)"
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
@@ -142,6 +165,7 @@ def main() -> int:
                 _tnames = z.namelist()
                 assert _tnames, f"Templates package {path.name} is empty (content-only shape needs content, F26-CON-01)"
                 assert not [n for n in _tnames if n.startswith('lib/')], f"Templates package {path.name} carries lib/ entries (content-only shape, F25-CON-03)"
+                assert any(n.startswith('content/') for n in _tnames), f"Templates package {path.name} carries no content/ entry (content-only shape needs content files, F27-CON-02)"
             continue
         with zipfile.ZipFile(path) as z:
             _names = z.namelist()
@@ -150,6 +174,8 @@ def main() -> int:
         assert libs == ['net10.0-windows7.0'], (path, libs)
         # Round-26 F26-CON-01: satellites alone must not satisfy the TFM derivation.
         assert 'lib/net10.0-windows7.0/Crystal.UI.dll' in _names, f"{path} missing main assembly lib/net10.0-windows7.0/Crystal.UI.dll (F26-CON-01)"
+        assert len(_names) == len(set(_names)), f"{path} carries duplicate zip entries (F27-CON-02)"
+        assert any(n.endswith('.nuspec') for n in _names), f"{path} missing its .nuspec entry (F27-CON-02)"
         # Every satellite resource assembly must ride along (round-23 F23-I18N-01; the
         # culture list mirrors the pack-job satellite check in ci.yml).
         _cultures = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'nl',

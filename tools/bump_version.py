@@ -882,10 +882,14 @@ def _analyzer_record_ok(section: str, pin: str = "") -> bool:
     # (failed extraction) fails closed instead of downgrading to phrase-only.
     if not pin:
         return False
-    _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", section)
+    # Round-27 F27-CON-05: the version must live on an analyzer record line too -
+    # searching the whole section let an unrelated bullet carry the pin while the
+    # record line itself omitted or misstated it.
+    _record_text = '\n'.join(_record_lines)
+    _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", _record_text)
     if _stays:
         return _stays.group(1) == pin
-    return re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9]|\.[0-9])", section) is not None
+    return re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9]|\.[0-9])", _record_text) is not None
 
 
 def _current_summary_ok(raw: bytes) -> bool:

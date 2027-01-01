@@ -613,6 +613,10 @@ class HelperTests(unittest.TestCase):
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container, stays 18.13.4.', '18.13.4'))
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.', '18.13.4'))
         self.assertTrue(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.4.', '18.13.4'))
+        # Round-27 F27-CON-05: the pin value must live on an analyzer record line,
+        # not on an unrelated line elsewhere in the section.
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.\n- The demo preset is 18.13.4.', '18.13.4'))
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container.\n- notes: the demo stays 18.13.4', '18.13.4'))
         # Round-26 F26-CON-04: substring-bound versions and an empty pin fail closed.
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.45.', '18.13.4'))
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 118.13.4.', '18.13.4'))

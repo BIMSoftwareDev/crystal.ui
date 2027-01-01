@@ -92,6 +92,9 @@ def _coverage_floor_margin_error(floors, recorded):
     """Floors within five points under the recording (round-18 F18-PERF-02): the agreement
     check proves ci.yml floors and the PERF quote match, which a synced lowering passes
     by design, so the recorded-to-floor margin itself is asserted here."""
+    # Round-28 F28-QA-08: the single-leg shape is asserted, never silently truncated by zip.
+    if len(floors) != 1 or len(recorded) != 1:
+        return (f"coverage floor margin check expects exactly one (net10) leg, got floors={list(floors)} recorded={list(recorded)} (round-28 F28-QA-08)")
     for leg, floor, rec in zip(("net10",), floors, recorded):
         if floor < rec - 5.0:
             return (f"{leg} floor {floor:.1f} % sits more than 5 points under the recorded "
@@ -155,13 +158,31 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None,
                     _pp = _line.split("\t")
                     if len(_pp) == 3:
                         _prev_map[_pp[2]] = _pp[1]
-            _until_changed = any(_cls in _prev_map and _prev_map[_cls] != _until for _until, _cls in _rows)
+            # Round-28 F28-CON-06: a row absent from the previous allowlist is a new
+            # exemption, not an unchanged one - it carries the citation duty too.
+            _until_changed = any(_cls not in _prev_map or _prev_map[_cls] != _until for _until, _cls in _rows)
+        else:
+            # Round-28 F28-CON-06: without the previous allowlist the gate cannot prove
+            # no renewal happened, so it fails closed and demands the citation.
+            _until_changed = bool(_rows)
+        def _line_cites(_l):
+            if _until_str not in _l:
+                return False
+            if not re.search(r"\brun\s+`?\d{9,}`?", _l):
+                return False
+            if not re.search(r"flaky|renew", _l, re.I):
+                return False
+            # Round-28 F28-QA-03/F28-PM-03: the group token matches on a non-alphanumeric
+            # boundary, so a CrystalRevitPlugin line never cites the Crystal group.
+            if re.search(rf"(?<![A-Za-z0-9_]){re.escape(_group)}(?![A-Za-z0-9_])", _l):
+                return True
+            if _count == 1:
+                return False
+            # Round-28 F28-CON-06: digits inside the until-version itself never count.
+            return bool(re.search(rf"\b{_count}\b", _l.replace(_until_str, " ")))
         if (len(head) == 3 and head[2] == 0) or _until_changed:
             for (_until_str, _group), _count in sorted(_groups.items()):
-                _cited = any(_until_str in _l and re.search(r"\brun\s+`?\d{5,}`?", _l)
-                             and re.search(r"flaky|renew", _l, re.I)
-                             and (_group in _l or re.search(rf"\b{_count}\b", _l))
-                             for _l in changelog_section.splitlines())
+                _cited = any(_line_cites(_l) for _l in changelog_section.splitlines())
                 if not _cited:
                     problems.append(
                         f"coverage-allowlist flaky rows renewed to {_until_str} ({_group} group, {_count} rows) at the {head_version} train "
@@ -542,6 +563,11 @@ def _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text):
         if not _old_pay and _new_pay:
             deprecated += 1
             deprecated_names.append(lhs)
+            # Round-28 F28-CON-01: a de novo error-obsolete is the same breaking flip
+            # as the already-obsolete path below, never a plain deprecated transition.
+            _reason, _counts = _obsolete_transition(lhs, "", _new_pay)
+            if _reason:
+                reasons.append(_reason)
         elif _old_pay and _new_pay and _old_pay != _new_pay:
             _reason, _counts = _obsolete_transition(lhs, _old_pay, _new_pay)
             if _reason:
@@ -566,6 +592,11 @@ def _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text):
             if not _old_live and _new_live:
                 deprecated += len(_new_live)
                 deprecated_names.extend([_member_name(_key, lhs)] * len(_new_live))
+                # Round-28 F28-CON-01: de novo error-obsolete members flip to errors.
+                for _n in _new_live:
+                    _reason, _counts = _obsolete_transition(_member_name(_key, lhs), "", _n)
+                    if _reason:
+                        reasons.append(_reason)
             elif _old_live and _new_live and _old_live != _new_live:
                 for _o, _n in zip(_old_live, _new_live):
                     if _o != _n:
@@ -850,7 +881,7 @@ def _trigger_required(cur_count: int, today) -> bool:
     return cur_count >= 25 or today >= datetime.date(2027, 6, 28)
 
 
-def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
+def _trigger_review_ok(release_md: str, cur_name: str, today, cur_count=None) -> bool:
     """Dated, train-labelled trigger-review record validated like a waiver
     (round-20 F20-PM-02, per-train labelled round-22 F22-PM-05):
     '- **Trigger review for X.Y.0** <em-dash> reviewed YYYY-MM-DD: <reason> until
@@ -878,6 +909,12 @@ def _trigger_review_ok(release_md: str, cur_name: str, today) -> bool:
     # Round-27 F27-PM-02: the shipped #30 sentence skeleton (retargetable by a
     # date/number swap alone) never satisfies a later train either.
     if len(_reason) < 40 or any(_stem in _reason for _stem in ("re-reviewed before the next minor", "gate is re-reviewed", "mandate is re-decided", "re-decided for this train on the recorded count evidence")):
+        return False
+    # Round-28 F28-PM-02: the computed consecutive count and the unprovisioned key are
+    # bound into the reason - a retargeted skeleton with a wrong count or no key fails.
+    if cur_count is not None and f"#{cur_count}" not in _reason:
+        return False
+    if "github-only" in _reason and "nuget_api_key" not in _reason:
         return False
     if re.fullmatch(r"\d+\.\d+\.0", _exp.group(1)):
         _parts = [int(x) for x in cur_name.split(".")]
@@ -922,6 +959,9 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
         return False
     if any(_stem in _rest for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
         return False
+    # Round-28 F28-PM-02: a github-only outcome must name the unprovisioned key.
+    if _om.group(1) == "github-only" and "nuget_api_key" not in _rest:
+        return False
     # Round-26 F26-PM-02: the reason floor rises from filler (+10) to substance (+40).
     return len(_rest) > len(_om.group(1)) + 40
 
@@ -937,7 +977,9 @@ def _patch_justification_ok(section: str) -> bool:
              "no longer throws", "now throws", "starts throwing", "stops throwing",
              "throw", "reject", "set time",
              # Round-24 F24-PM-05: synonym paraphrases (raises/refused/validates) gate too.
-             "rais", "refus", "validat")
+             "rais", "refus", "validat",
+             # Round-28 F28-PM-05: the two probed out-of-stem paraphrases gate too.
+             "fails fast", "no longer accepted")
     if not any(_t in _low for _t in _trig):
         return True
     # Round-25 F25-PM-03: the citation must sit in the same bullet as the trigger
@@ -1597,7 +1639,9 @@ def _stamp_problems(distinct: list) -> tuple[list, list]:
         _cur_count = _stamp_forgiven_count(_verbs, _required_trains, (_cur[0], _cur[1])) if (_cur[0], _cur[1]) in _required_trains else 0
         if _cur_count > 12:
             _cur_name = f"{_cur[0]}.{_cur[1]}.0"
-            _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* — granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M)
+            # Round-28 F28-PM-01: exactly one waiver line per train - file position never decides.
+            _waiver_lines = re.findall(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\*", _release_md, re.M)
+            _waiver = re.search(rf"^- \*\*Waiver for {re.escape(_cur_name)}\*\* " + chr(8212) + rf" granted (\d{{4}}-\d{{2}}-\d{{2}}): (.*)$", _release_md, re.M) if len(_waiver_lines) == 1 else None
             _waiver_ok = False
             if _waiver:
                 try:
@@ -1621,7 +1665,7 @@ def _stamp_problems(distinct: list) -> tuple[list, list]:
         _cur_name_trig = f"{_cur[0]}.{_cur[1]}.0"
         if (_verbs.get((_cur[0], _cur[1])) == "re-forgiven"
                 and _trigger_required(_cur_count, _dt.date.today())
-                and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today())):
+                and not _trigger_review_ok(_release_md, _cur_name_trig, _dt.date.today(), _cur_count)):
             problems.append(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
         if ((_cur[0], _cur[1]) >= (2, 3)
                 and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
@@ -2115,6 +2159,10 @@ def _perf_floor_problems(perf) -> list:
         if _margin_error is not None:
             problems.append(f"docs/PERF.md coverage-floor margin drift: {_margin_error}")
 
+    # Round-28 F28-QA-08: the floors hashtables parse exactly once each; a second leg in
+    # ci.yml must fail here instead of being silently ignored by the single-match reads.
+    if len(re.findall(r"\$floors = @\{", _ci_text)) != 1 or len(re.findall(r"\$branchFloors = @\{", _ci_text)) != 1:
+        problems.append("docs/PERF.md coverage-floor drift: ci.yml $floors/$branchFloors hashtables must parse exactly once each (round-28 F28-QA-08) - the gate is single-leg (net10) by design")
     # Round-26 F26-QA-05: the branch floor is margin-checked against the transcribed
     # branch recording exactly like the line floor above (same anchored sentence).
     _branch_m = re.search(r"\$branchFloors = @\{ net10 = ([\d.]+) \}", _ci_text)
@@ -2420,12 +2468,12 @@ def _breaking_problems(problems, _version, _cur_t, _section, _result, _removed_k
     problems.extend(_inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
 
 
-def _golden_refresh_problems(prev_tag, old_versions, new_versions, changed_paths):
+def _golden_refresh_problems(prev_tag, old_versions, new_versions, changed_paths, announcement_changed=False):
     """Card golden refresh decision (round-26 F26-UXW-01): when any demo announcement
     string changed vs the previous tag, every card baseline and docs/3.png must have
     changed in the same train (working-tree diff vs the tag), or the README screenshot
     keeps showing the previous version text."""
-    if old_versions == new_versions:
+    if old_versions == new_versions and not announcement_changed:
         return []
     missing = [p for p in CARD_GOLDEN_PATHS if p not in changed_paths]
     if not missing:
@@ -2482,11 +2530,17 @@ def _announcement_golden_problems(prev_tag):
         m = rx.search((ROOT / rel).read_text(encoding="utf-8-sig"))
         new_versions[rel] = m.group(1) if m else None
     if old_versions == new_versions:
-        return []
+        # Round-28 F28-CON-07: a wording-only announcement change renders different
+        # card text at the same version, so the refresh duty keys on the file diff too.
+        _ann_diff = subprocess.run(["git", "diff", "--name-only", prev_tag, "--", *[rel for rel, _rx in ANNOUNCEMENT_FILES]], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if _ann_diff.returncode != 0:
+            return [f"card golden refresh check could not run vs {prev_tag}: git diff failed (F26-UXW-01) - run --check from a full checkout with tags"]
+        if not _ann_diff.stdout.split():
+            return []
     diff = subprocess.run(["git", "diff", "--name-only", prev_tag, "--", *CARD_GOLDEN_PATHS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
     if diff.returncode != 0:
         return [f"card golden refresh check could not run vs {prev_tag}: git diff failed (F26-UXW-01) - run --check from a full checkout with tags"]
-    refresh = _golden_refresh_problems(prev_tag, old_versions, new_versions, set(diff.stdout.splitlines()))
+    refresh = _golden_refresh_problems(prev_tag, old_versions, new_versions, set(diff.stdout.splitlines()), announcement_changed=True)
     if refresh:
         return refresh
     # Round-27 F27-UXW-01: changed-vs-tag alone is content-blind; the harvest must
@@ -2514,7 +2568,7 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> tuple[l
     # a "### Breaking (errata)" heading (recorded errata); a >=2.0 MAJOR must carry a
     # "### Breaking" heading for the same diff. When no previous tag/snapshot is reachable
     # the check FAILS instead of skipping, unless CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1
-    # waives it explicitly (shallow/tagless clones); full-history checkouts (CI fetch-depth: 0) need no waiver.
+    # waives it explicitly (shallow/tagless clones); full-history checkouts (CI fetch-depth: 0) need no waiver. The card-golden gate waives separately on CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 (round-28 F28-QA-08).
     if distinct:
         _cur_t = tuple(int(p) for p in distinct[0].split("."))
         _section_m = re.search(rf"^## \[{re.escape(distinct[0])}\].*?(?=^## \[|\Z)", changelog, re.M | re.S)
@@ -2555,12 +2609,23 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> tuple[l
                                _removed_keys, _added_keys, _changed_keys, _prev_tag,
                                _result["breaking"] or bool(_removed_keys), _heading_ok,
                                migration_current_bullet, _new_text)
-            problems.extend(_announcement_golden_problems(_prev_tag))
-        elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
-            notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
-            notes.append("note: card-golden refresh gate also skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (round-27 F27-QA-08)")
+            # Round-28 F28-QA-08: the card gate waives on its own env var only.
+            if os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") == "1":
+                notes.append("note: card-golden refresh gate skipped by CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waiver (round-28 F28-QA-08)")
+            else:
+                problems.extend(_announcement_golden_problems(_prev_tag))
         else:
-            problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
+            if os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
+                notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
+            else:
+                problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
+            if _prev_tag:
+                if os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") == "1":
+                    notes.append("note: card-golden refresh gate skipped by CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waiver (round-28 F28-QA-08)")
+                else:
+                    problems.extend(_announcement_golden_problems(_prev_tag))
+            elif os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") != "1" and os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") != "1":
+                problems.append("card-golden refresh check could not run: no reachable previous vX.Y.Z tag (F26-UXW-01) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 to waive explicitly")
     return problems, notes
 
 def _migration_problems(changelog, distinct):

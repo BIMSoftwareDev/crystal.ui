@@ -63,7 +63,7 @@ def trx_problems(trx_path):
     are deliberately not a problem: golden harvests legitimately come from a leg
     whose golden assertions failed, and its name set is still complete."""
     names = []
-    counters_total = None
+    counters_totals = []
     for element in ET.parse(trx_path).getroot().iter():
         tag = element.tag.rsplit("}", 1)[-1]
         if tag == "UnitTestResult":
@@ -71,19 +71,24 @@ def trx_problems(trx_path):
             if name:
                 names.append(name)
         elif tag == "Counters":
-            raw = element.get("total")
-            if raw is not None:
-                try:
-                    counters_total = int(raw)
-                except ValueError:
-                    counters_total = None
+            counters_totals.append(element.get("total"))
     problems = []
     distinct = len(set(names))
     if distinct != len(names):
         dups = sorted(name for name, count in Counter(names).items() if count > 1)
         problems.append(f"{len(names)} results collapse to {distinct} distinct names; duplicates: {', '.join(dups[:5])} (round-27 F27-QA-06)")
-    if counters_total is not None and counters_total != len(names):
-        problems.append(f"Counters total={counters_total} disagrees with {len(names)} UnitTestResult rows (round-27 F27-QA-06)")
+    # Round-28 F28-QA-01: exactly one Counters element - a missing or duplicated
+    # counters block never passes silently (a truncated TRX must refuse).
+    if len(counters_totals) != 1:
+        problems.append(f"expected exactly one Counters element, found {len(counters_totals)} (round-28 F28-QA-01)")
+    else:
+        try:
+            counters_total = int(counters_totals[0])
+        except (TypeError, ValueError):
+            problems.append(f"Counters total={counters_totals[0]!r} is not an integer (round-28 F28-QA-01)")
+        else:
+            if counters_total != len(names):
+                problems.append(f"Counters total={counters_total} disagrees with {len(names)} UnitTestResult rows (round-27 F27-QA-06)")
     return problems
 
 
@@ -93,9 +98,10 @@ def find_trx(artifacts_dir, leg):
         return None
     candidates = sorted(leg_dir.rglob("*.trx"))
     if candidates:
-        # Round-24 F24-QA-03: never pick silently when the artifact carries several TRX files.
+        # Round-28 F28-QA-01 (supersedes the round-24 first-pick warning): refuse -
+        # a harvest must never guess which TRX carries the leg's name set.
         if len(candidates) > 1:
-            print(f"warning: {len(candidates)} TRX candidates under {leg_dir} - using the first ({candidates[0].name}) (round-24 F24-QA-03)", file=sys.stderr)
+            raise ValueError(f"{len(candidates)} TRX candidates under {leg_dir} ({', '.join(c.name for c in candidates)}) - refusing to pick one; keep exactly one TRX per leg artifact (round-28 F28-QA-01)")
         return candidates[0]
     return None
 
@@ -199,9 +205,11 @@ def read_parity_pairs(repo_root):
     return re.findall(r'\("((?:docs|tests)/[^"]+)",\s*"((?:docs|tests)/[^"]+)"\)', text)
 
 
-def copy_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
-    """Copy actual-goldens PNGs over the committed baselines, then sync the README
-    screenshot copies from the refreshed baselines (round-23 F23-QA-04).
+def _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
+    """Plan a golden harvest fail-closed: validate the parity set and the projected
+    counts without writing a byte (round-28 F28-QA-01 extraction - copy_goldens
+    executes this plan, then syncs the README screenshot copies from the refreshed
+    baselines, round-23 F23-QA-04).
     Round-26 F26-QA-01: the parity set is preflighted before any byte is written,
     so a failed harvest cannot leave a partially refreshed baseline tree.
     Round-27 F27-QA-06: an empty parity parse refuses fail-closed, the projected
@@ -231,6 +239,10 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
                 skipped.append(rel)
             continue
         planned.append((source, dest))
+    # Round-28 F28-QA-01: a selective harvest matching zero baselines refuses -
+    # silently copying nothing behind a success report is never a harvest.
+    if substrs and not planned:
+        raise ValueError(f"selective golden harvest matched zero baselines for substrings {list(substrs)} - refusing (round-28 F28-QA-01)")
     planned_dests = {dest for _src, dest in planned}
     prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
     missing_parity = []
@@ -267,6 +279,15 @@ def copy_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
                 problems.append(f"'{folder or '.'}': projected={got} pinned=0 (no PinnedCounts entry)")
         if problems:
             raise ValueError("projected golden counts differ from PinnedCounts before any write: " + "; ".join(problems) + " (round-27 F27-QA-06)")
+    return planned, pairs, skipped
+
+
+def copy_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
+    """Execute a _plan_goldens harvest and sync the README screenshot copies."""
+    planned, pairs, skipped = _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=substrs)
+    planned_dests = {dest for _src, dest in planned}
+    dest_root = Path(goldens_out)
+    prefix = "tests/Crystal.UI.Tests/VisualBaselines/"
     baselines = []
     for source, dest in planned:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -351,7 +372,13 @@ def _download_verified(args, artifacts, root, out):
 
 
 def _collect_and_report(args, artifacts, root, out):
-    trx = find_trx(artifacts, "net10")
+    # Round-28 F28-QA-01: BOTH legs are extracted and integrity-checked before any
+    # pin write, so a refusal never leaves a rewritten pin behind it.
+    try:
+        trx = find_trx(artifacts, "net10")
+    except ValueError as ex:
+        out.write(f"error: {ex}\n")
+        return False, 2
     if trx is None:
         out.write(f"error: no TRX under {artifacts / 'test-results-net10'} - download the artifact first\n")
         return False, 2
@@ -366,30 +393,34 @@ def _collect_and_report(args, artifacts, root, out):
     if _problems:
         out.write(f"error: TRX integrity problems in {trx}: {'; '.join(_problems)} - refused before any pin write (round-27 F27-QA-06)\n")
         return False, 2
-    logic_trx = Path(args.logic_trx) if args.logic_trx else find_trx(artifacts, "logic")
+    try:
+        logic_trx = Path(args.logic_trx) if args.logic_trx else find_trx(artifacts, "logic")
+    except ValueError as ex:
+        out.write(f"error: {ex}\n")
+        return False, 2
     if args.write_names and logic_trx is None:
         out.write("error: --write-names needs a LogicTests TRX (--logic-trx or "
                   f"{artifacts / 'test-results-logic'}) - the logic leg would silently stay stale "
                   "(round-23 F23-QA-04)\n")
         return False, 2
-    _added, _removed = report_leg("net10", actual, root / ".github" / "test-names" / "test-results-net10.txt",
-               root / ".github" / "workflows" / "ci.yml", args.write_names, out)
-    diffs = bool(_added or _removed)
-
+    logic_actual = None
     if logic_trx is not None:
         try:
             logic_actual = extract_test_names(logic_trx)
         except (ET.ParseError, OSError) as ex:
             out.write(f"error: cannot parse {logic_trx}: {ex}\n")
-            return diffs, 2
+            return False, 2
         _lproblems = trx_problems(logic_trx)
         if _lproblems:
             out.write(f"error: TRX integrity problems in {logic_trx}: {'; '.join(_lproblems)} - refused before any pin write (round-27 F27-QA-06)\n")
-            return diffs, 2
+            return False, 2
+    _added, _removed = report_leg("net10", actual, root / ".github" / "test-names" / "test-results-net10.txt",
+               root / ".github" / "workflows" / "ci.yml", args.write_names, out)
+    diffs = bool(_added or _removed)
+    if logic_trx is not None:
         _ladded, _lremoved = report_leg("logic", logic_actual, root / ".github" / "test-names" / "test-results-logic.txt",
                    root / ".github" / "workflows" / "ci.yml", args.write_names, out)
         diffs = diffs or bool(_ladded or _lremoved)
-
     return diffs, None
 
 
@@ -435,12 +466,35 @@ def _harvest_goldens(args, artifacts, root, out):
     return None
 
 
+def _goldens_preflight(args, artifacts, root, out):
+    """Round-28 F28-QA-01: every golden refusal fires before the first write -
+    names, snapshot and goldens land only after the plan validates."""
+    if not args.copy_goldens:
+        return None
+    if not (artifacts / "actual-goldens").is_dir():
+        out.write(f"error: no actual-goldens under {artifacts} - --copy-goldens needs the downloaded net10 artifact\n")
+        return 2
+    if pinned_golden_total(root) is None:
+        out.write("error: cannot parse PinnedCounts from BaselineInventoryTests.cs - --copy-goldens refused (round-26 F26-QA-01)\n")
+        return 2
+    dest_root = Path(args.goldens_out) if args.goldens_out else root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+    try:
+        _plan_goldens(artifacts, dest_root, root, substrs=args.golden_substr)
+    except ValueError as exc:
+        out.write(f"error: {exc}\n")
+        return 2
+    return None
+
+
 def main(argv=None):
     args = _parse_args(argv)
     out = sys.stdout
     artifacts = Path(args.artifacts)
     root = Path(args.repo_root)
     _verified_run, _err = _download_verified(args, artifacts, root, out)
+    if _err is not None:
+        return _err
+    _err = _goldens_preflight(args, artifacts, root, out)
     if _err is not None:
         return _err
     diffs, _err = _collect_and_report(args, artifacts, root, out)

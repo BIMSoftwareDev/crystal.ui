@@ -8,7 +8,10 @@ They run against the repository's own PERF.md and StartupPerformanceTests.cs as
 fixtures, mirroring the classifier suite's fixture-clone style.
 """
 
+import contextlib
 import importlib.util
+import io
+import json
 import re
 import pathlib
 import shutil
@@ -211,6 +214,92 @@ class RenderPerfTests(unittest.TestCase):
             root = self._fixture_root(pathlib.Path(tmp), perf_text=dup)
             with self.assertRaises(AssertionError):
                 self._render(root)
+
+
+class CollectTests(unittest.TestCase):
+    """Round-28 F28-PERF-07: collect()'s artifact regexes and derivations pinned."""
+
+    def test_collect_synthetic_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            leg_dir = pathlib.Path(tmp) / "test-results-net10"
+            leg_dir.mkdir(parents=True)
+            texts = {
+                'icons': "parsed in 12.5 ms allocated 3.2 MB spread 0.4 MB",
+                'theme': ("Light created in 10.0 ms, Dark 11.0 ms, HighContrast 12.0 ms "
+                          "Light allocated 1.0 MB Dark allocated 2.0 MB HighContrast allocated 3.0 MB "
+                          "first HighContrast build 9.0 ms (report only), cache-hit Light build 8.0 ms spread 0.1 MB"),
+                'window': "1.5 ms per window",
+                'cards': "created+rendered in 2.0 ms, resized+re-rendered in 3.0 ms allocated 4.0 MB 144-DPI resize rep 2.5 ms",
+                'theme-switch': ("Light->Dark 1.0 ms, Dark->Light 2.0 ms allocated 5.0 MB (budget 9 MB), reversed allocated 7.0 MB "
+                                 "pumped max-of-reps Light->Dark 1.1 ms, Dark->Light 2.1 ms "
+                                 "first-ever switch over the populated window 6.0 ms SetTheme-only 0.5/0.6 ms "
+                                 "SetTheme reps Light->Dark [0.1, 0.2, 0.3, 0.4, 0.5] ms, Dark->Light [0.6, 0.7, 0.8, 0.9, 1.0] ms "
+                                 "pumped reps Light->Dark [1.0, 1.1, 1.2, 1.3, 1.4] ms, Dark->Light [1.5, 1.6, 1.7, 1.8, 1.9] ms "
+                                 "large-shape switch (SetTheme-only, min of 3, report only): 4.4 ms spread 0.9 MB"),
+                'first-geometry': "18 sampled kinds in 3.3 ms",
+                'show-window': "best 4.4 ms large-shape show (show+layout+render, min of 3, report only): 5.5 ms",
+                'treeview-pending': "best 6.6 ms",
+                'full-icon-set': "kinds in 7.7 ms",
+                'icon-search': "hits in 8.8 ms warm search (report only): 12 hits in 9.9 ms",
+                'treeview-cascade': "best 10.1 ms",
+                'fresh-process': ("icons 1.0 ms, theme 2.0 ms, show 3.0 ms, total 6.0 ms "
+                                  "ranges over 3 cold spawns: icons 1.1 ms, theme 2.2 ms, show 3.3 ms, total 6.6 ms"),
+            }
+            for suffix, body in texts.items():
+                (leg_dir / f"startup-perf-x-{suffix}.md").write_text(body, encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                data = rr.collect(pathlib.Path(tmp))
+            d = data["net10"]
+            self.assertEqual(12.5, d["icons"])
+            self.assertEqual([10.0, 11.0, 12.0], d["theme"])
+            self.assertEqual(7.0, d["switch_alloc"])  # max of the two directions
+            self.assertEqual(0.9, d["spread_max"])
+            self.assertEqual([[0.1, 0.2, 0.3, 0.4, 0.5], [0.6, 0.7, 0.8, 0.9, 1.0]], d["set_reps"])
+            self.assertEqual([12.0, 9.9], d["warm_search"])
+            self.assertEqual([1.0, 2.0, 3.0, 6.0], d["fresh"])
+            self.assertEqual(4.4, d["large_switch"])
+
+
+class ProbeRunTests(unittest.TestCase):
+    """Round-28 F28-OPS-04: the standalone PERF probe (round-27 F27-OPS-01) is pinned."""
+
+    def _head(self):
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+    def _fake_run(self, payload, head_sha, error=None):
+        def run(args, **kw):
+            if args and args[0] == "gh":
+                if error is not None:
+                    raise error
+                return subprocess.CompletedProcess(args, 0, stdout=json.dumps(payload), stderr="")
+            return subprocess.CompletedProcess(args, 0, stdout=head_sha + "\n", stderr="")
+        return run
+
+    def test_probe_accepts_ci_run_at_head(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"workflowName": "CI", "headSha": head}, head)):
+            self.assertIsNone(rr._probe_run(12345678901))
+
+    def test_probe_refuses_non_ci_run(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"workflowName": "CodeQL", "headSha": head}, head)):
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("not a CI run", str(ctx.exception))
+
+    def test_probe_refuses_sha_mismatch(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"workflowName": "CI", "headSha": "0" * 40}, head)):
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("headSha", str(ctx.exception))
+
+    def test_probe_missing_gh_guidance(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({}, head, error=OSError("no gh"))):
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("gh not found on PATH", str(ctx.exception))
 
 
 if __name__ == '__main__':

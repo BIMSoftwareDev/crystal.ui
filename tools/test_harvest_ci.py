@@ -25,6 +25,7 @@ TRX = """<?xml version="1.0" encoding="utf-8"?>
     <UnitTestResult testName="Alpha.Test" />
     <UnitTestResult testName="Alpha.Test" />
   </Results>
+  <ResultSummary><Counters total="3" executed="3" /></ResultSummary>
 </TestRun>
 """
 
@@ -38,7 +39,7 @@ def write_trx(path, body=TRX):
 def write_clean_trx(path):
     # Round-27 F27-QA-06: main() refuses duplicate testName rows, so the MainTests
     # fixtures use a TRX without the deliberate duplicate the ExtractTests keep.
-    return write_trx(path, TRX.replace('    <UnitTestResult testName="Alpha.Test" />\n', "", 1))
+    return write_trx(path, TRX.replace('    <UnitTestResult testName="Alpha.Test" />\n', "", 1).replace('total="3"', 'total="2"'))
 
 
 class ExtractTests(unittest.TestCase):
@@ -67,6 +68,28 @@ class ExtractTests(unittest.TestCase):
             problems = harvest.trx_problems(trx)
             self.assertEqual(1, len(problems))
             self.assertIn("Counters total=5", problems[0])
+
+    def test_trx_problems_missing_counters(self):
+        # Round-28 F28-QA-01: no Counters element (truncated TRX shape) refuses.
+        with tempfile.TemporaryDirectory() as tmp:
+            trx = write_trx(pathlib.Path(tmp) / "x.trx",
+                            '<?xml version="1.0"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                            '<Results><UnitTestResult testName="A.Test" /></Results></TestRun>')
+            problems = harvest.trx_problems(trx)
+            self.assertEqual(1, len(problems))
+            self.assertIn("exactly one Counters element, found 0", problems[0])
+
+    def test_trx_problems_multiple_counters(self):
+        # Round-28 F28-QA-01: two Counters elements refuse (never last-one-wins).
+        with tempfile.TemporaryDirectory() as tmp:
+            trx = write_trx(pathlib.Path(tmp) / "x.trx",
+                            '<?xml version="1.0"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                            '<Results><UnitTestResult testName="A.Test" /></Results>'
+                            '<ResultSummary><Counters total="1" /></ResultSummary>'
+                            '<ResultSummary><Counters total="1" /></ResultSummary></TestRun>')
+            problems = harvest.trx_problems(trx)
+            self.assertEqual(1, len(problems))
+            self.assertIn("exactly one Counters element, found 2", problems[0])
 
     def test_trx_problems_duplicate_names(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -183,6 +206,51 @@ class MainTests(unittest.TestCase):
             self.assertEqual("Alpha.Test\n",
                              (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
 
+    def test_main_logic_trx_corrupt_refused_before_writes(self):
+        # Round-28 F28-QA-01: a corrupt LogicTests TRX refuses before the net10 pin
+        # write - both pins and the ci.yml literal stay byte-identical.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            write_trx(artifacts / "test-results-logic" / "test-results-logic.trx")
+            (root / ".github" / "test-names" / "test-results-logic.txt").write_text("Alpha.Test\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names"])
+            self.assertEqual(2, code)
+            self.assertIn("duplicates: Alpha.Test", out.getvalue())
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-logic.txt").read_text(encoding="utf-8"))
+            self.assertEqual("'test-results-net10' = 1\n",
+                             (root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+
+    def test_main_golden_refusal_leaves_pins_untouched(self):
+        # Round-28 F28-QA-01: the goldens preflight fires before any names/snapshot
+        # write, so a golden refusal leaves both pins byte-identical.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            write_clean_trx(artifacts / "test-results-logic" / "test-results-logic.trx")
+            (root / ".github" / "test-names" / "test-results-logic.txt").write_text("Alpha.Test\nZeta.Test\n", encoding="utf-8")
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            inv = root / "tests" / "Crystal.UI.Tests" / "BaselineInventoryTests.cs"
+            inv.parent.mkdir(parents=True)
+            inv.write_text('private static readonly Dictionary<string, int> PinnedCounts = new(StringComparer.Ordinal)\n'
+                           '    {\n        [""] = 2,\n    };\n', encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names", "--copy-goldens"])
+            self.assertEqual(2, code)
+            self.assertIn("cannot parse parity pairs", out.getvalue())
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+            self.assertEqual("'test-results-net10' = 1\n",
+                             (root / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+
     def test_main_copy_goldens_missing_actuals_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -260,18 +328,32 @@ class MainTests(unittest.TestCase):
 
 
 class GoldenCopyTests(unittest.TestCase):
-    def test_find_trx_warns_when_multiple_candidates(self):
-        # Round-24 F24-QA-03: more than one TRX in the leg dir warns on stderr, first wins.
+    def test_find_trx_refuses_multiple_candidates(self):
+        # Round-28 F28-QA-01 (supersedes the round-24 first-pick warning): refuse.
         with tempfile.TemporaryDirectory() as tmp:
             leg = pathlib.Path(tmp) / "test-results-net10"
             leg.mkdir()
             (leg / "b.trx").write_text("<x/>", encoding="utf-8")
             (leg / "a.trx").write_text("<x/>", encoding="utf-8")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err):
-                found = harvest.find_trx(tmp, "net10")
-            self.assertEqual("a.trx", found.name)
-            self.assertIn("warning", err.getvalue())
+            with self.assertRaises(ValueError) as ctx:
+                harvest.find_trx(tmp, "net10")
+            self.assertIn("refusing to pick one", str(ctx.exception))
+
+    def test_plan_goldens_selective_zero_refused(self):
+        # Round-28 F28-QA-01: a selective harvest matching nothing refuses in planning.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = root / "artifacts"
+            golden = artifacts / "actual-goldens" / "views" / "home.actual.png"
+            golden.parent.mkdir(parents=True)
+            golden.write_bytes(b"PNGDATA")
+            parity = root / "tests" / "Crystal.UI.LogicTests" / "ReadmeScreenshotParityTests.cs"
+            parity.parent.mkdir(parents=True)
+            parity.write_text('("docs/1.png", "tests/Crystal.UI.Tests/VisualBaselines/views/home.png"),\n', encoding="utf-8")
+            out_root = root / "tests" / "Crystal.UI.Tests" / "VisualBaselines"
+            with self.assertRaises(ValueError) as ctx:
+                harvest._plan_goldens(artifacts, out_root, root, substrs=["nomatch"])
+            self.assertIn("matched zero baselines", str(ctx.exception))
 
     def test_copy_goldens_missing_parity_golden_raises(self):
         # Round-24 F24-QA-03: a parity pair whose golden the artifact did not refresh fails closed.

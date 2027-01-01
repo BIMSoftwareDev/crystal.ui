@@ -11,6 +11,7 @@ Run: python3 tools/test_bump_version.py   (CI: the pwsh-parse job in ci.yml)
 from __future__ import annotations
 
 import datetime
+import json
 import pathlib
 import re
 import sys
@@ -236,6 +237,23 @@ class ClassifyTests(unittest.TestCase):
                            "type Ns.Widget [obsolete: Gone. Removal in 2.0.] :: class")
         new = old.replace("Removal in 2.0.]", "Removal in 2.0., error]", 1)
         result = self.classify(new, old_text=old)
+        self.assertTrue(result["breaking"], result["reasons"])
+        self.assertTrue(any("error flip" in r for r in result["reasons"]), result["reasons"])
+
+    def test_obsolete_de_novo_error_member_is_breaking(self):
+        # Round-28 F28-CON-01: clean member -> [Obsolete(error: true)] in one step is
+        # the same breaking flip as the already-obsolete path, never a plain transition.
+        new = self.variant("  method System.Void Draw()\n",
+                           "  method [obsolete: Use Other. Removal in 2.0., error] System.Void Draw()\n")
+        result = self.classify(new)
+        self.assertTrue(result["breaking"], result["reasons"])
+        self.assertTrue(any("error flip" in r for r in result["reasons"]), result["reasons"])
+        self.assertEqual(result["deprecated_transitions"], 1)
+
+    def test_obsolete_de_novo_error_type_is_breaking(self):
+        new = self.variant("type Ns.Widget :: class",
+                           "type Ns.Widget [obsolete: Gone. Removal in 2.0., error] :: class")
+        result = self.classify(new)
         self.assertTrue(result["breaking"], result["reasons"])
         self.assertTrue(any("error flip" in r for r in result["reasons"]), result["reasons"])
 
@@ -587,14 +605,22 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_review_ok(_skeleton, "1.42.0", _today))
         # Round-27 F27-PM-01: duplicate trigger lines for one train never validate.
         self.assertFalse(bv._trigger_review_ok(_line + _line, "1.42.0", _today))
+        # Round-28 F28-PM-02: the computed count binds (#25, not any retargeted digits)
+        # and a github-only reason must name the unprovisioned key.
+        self.assertFalse(bv._trigger_review_ok(_line, "1.42.0", _today, 25))
+        _bound = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded (#25) while NUGET_API_KEY remains unprovisioned for this train until 1.43.0\n"
+        self.assertTrue(bv._trigger_review_ok(_bound, "1.42.0", _today, 25))
+        self.assertFalse(bv._trigger_review_ok(_bound.replace("(#25)", "(#99)"), "1.42.0", _today, 25))
+        _nokey = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision (#25) github-only deferral of the fork decision again here until 1.43.0\n"
+        self.assertFalse(bv._trigger_review_ok(_nokey, "1.42.0", _today, 25))
 
     def test_pause_decision_helper(self):
         # Round-23 F23-PM-01: from 2.3.0 a re-forgiven MINOR needs a dated per-train
         # decision record; a boilerplate trigger line and a 'pause' outcome never satisfy it.
         _today = bv.datetime.date(2026, 12, 30)
-        _good = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: github-only for this train; re-decided at the next MINOR.\n"
+        _good = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned.\n"
         self.assertTrue(bv._pause_decision_ok(_good, "2.3.0", _today))
-        self.assertTrue(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "publish once the key is provisioned for this train."), "2.3.0", _today))
+        self.assertTrue(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "publish once the key is provisioned for this train."), "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok("", "2.3.0", _today))
         _boiler = "- **Trigger review for 2.3.0** " + chr(8212) + " reviewed 2026-12-29: the gate is re-reviewed before the next MINOR until 2.4.0.\n"
         self.assertFalse(bv._pause_decision_ok(_boiler, "2.3.0", _today))
@@ -604,14 +630,16 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._pause_decision_ok(_good, "2.4.0", _today))
         # Round-24 F24-PM-01 negatives: published outcome word, boilerplate reason, stale date.
         self.assertFalse(bv._pause_decision_ok(_good.replace("github-only", "published somewhere over the rainbow"), "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today))
         self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today))
         # Round-25 F25-PM-02: freshness horizon - a decision older than 366 days is stale.
         self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31)))
         # Round-26 F26-PM-02: filler after the outcome (+11 chars) is not a reason.
-        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR.", "github-only xxxxxxxxxxx"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only xxxxxxxxxxx"), "2.3.0", _today))
         # Round-27 F27-PM-01: duplicate pause lines for one train never validate.
         self.assertFalse(bv._pause_decision_ok(_good + _good, "2.3.0", _today))
+        # Round-28 F28-PM-02: a github-only outcome without the key named fails.
+        self.assertFalse(bv._pause_decision_ok(_good.replace("while NUGET_API_KEY remains unprovisioned", "until the fork is re-decided again"), "2.3.0", _today))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -636,6 +664,10 @@ class HelperTests(unittest.TestCase):
         # Round-26 F26-PM-03: an unrelated "documented" noun in the trigger bullet is not a citation.
         self.assertFalse(bv._patch_justification_ok('- Radius now rejects at set time; the documented UI style guide says blue.'))
         self.assertTrue(bv._patch_justification_ok('- Fixed a crash.\n- Documented in the migration guide.'))
+        # Round-28 F28-PM-05: the probed out-of-stem paraphrases gate the same way.
+        self.assertFalse(bv._patch_justification_ok('- Invalid values are no longer accepted at assignment.'))
+        self.assertFalse(bv._patch_justification_ok('- Assignment now fails fast for out-of-range values.'))
+        self.assertTrue(bv._patch_justification_ok('- Assignment now fails fast for out-of-range values, restoring the documented behavior.'))
 
     def test_current_record_helpers(self):
         # Round-22 F22-PM-04: current-train summary format + analyzer record presence.
@@ -822,9 +854,12 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(bv._single_matching_line("not a row x\n", "x"), "")
 
     def test_coverage_floor_margin(self):
-        self.assertIsNone(bv._coverage_floor_margin_error([60.0, 57.0, 56.5], [63.8, 60.0, 59.6]))
-        self.assertIsNone(bv._coverage_floor_margin_error([58.8, 55.0, 54.6], [63.8, 60.0, 59.6]))
-        self.assertIsNotNone(bv._coverage_floor_margin_error([57.0, 52.0, 52.5], [63.8, 60.0, 59.6]))
+        self.assertIsNone(bv._coverage_floor_margin_error([60.0], [63.8]))
+        self.assertIsNone(bv._coverage_floor_margin_error([58.8], [63.8]))
+        self.assertIsNotNone(bv._coverage_floor_margin_error([57.0], [63.8]))
+        # Round-28 F28-QA-08: a second leg is refused, never silently truncated by zip.
+        self.assertIsNotNone(bv._coverage_floor_margin_error([60.0, 57.0], [63.8, 60.0]))
+        self.assertIsNotNone(bv._coverage_floor_margin_error([60.0], [63.8, 60.0]))
 
     def test_flaky_expiry(self):
         # Round-22 F22-QA-01: a flaky row is flaky<TAB><until-version><TAB><class>;
@@ -847,7 +882,7 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(1, len(_ev))
         self.assertIn("observing run id", _ev[0])
         self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 for the Crystal group after observing run 12345678901.\n"))
-        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.2.1", "- No citation needed on a PATCH train.\n"))
+        self.assertEqual([], bv._flaky_expiry_problems(_renewed, "2.2.1", "- No citation needed on a PATCH train.\n", _renewed))
         # Round-26 F26-PM-01: off-canonical horizons (2.5.0, and a PATCH until 2.3.1)
         # need the same citation at the .0 train; the canonical blind roll stays caught.
         _far = "flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
@@ -866,6 +901,27 @@ class HelperTests(unittest.TestCase):
         self.assertEqual([], bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Flaky rows renewed to 2.5.0 for the Crystal group after observing run 12345678901.\n", _prev_rows))
         self.assertTrue(bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Crystal rows to 2.5.0 observing run 12345678901.\n", _prev_rows))
         self.assertEqual([], bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Nothing.\n", _cur_rows))
+        # Round-28 F28-QA-03/F28-PM-03: one group's citation never discharges the other -
+        # a CrystalRevitPlugin-only line leaves the Crystal group problem standing.
+        _two = ("flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+                "flaky\t2.5.0\tCrystalRevitPlugin.Foo\n"
+                "flaky\t2.5.0\tCrystalRevitPlugin.Bar\n")
+        _two_prev = _two.replace("2.5.0", "2.3.0")
+        _only_plugin = bv._flaky_expiry_problems(_two, "2.3.5", "- Flaky rows renewed to 2.5.0 for the CrystalRevitPlugin rows after observing run 12345678901.\n", _two_prev)
+        self.assertEqual(1, len(_only_plugin))
+        self.assertIn("(Crystal group, 1 rows)", _only_plugin[0])
+        self.assertEqual([], bv._flaky_expiry_problems(_two, "2.3.5", "- Flaky rows renewed to 2.5.0 for the Crystal and CrystalRevitPlugin rows after observing run 12345678901.\n", _two_prev))
+        # Round-28 F28-CON-06: digits inside the until-version never discharge the count.
+        _until_digits = bv._flaky_expiry_problems("flaky\t2.5.0\tCrystalRevitPlugin.Foo\nflaky\t2.5.0\tCrystalRevitPlugin.Bar\n", "2.3.5", "- Flaky rows renewed to 2.5.0 after observing run 12345678901.\n", "flaky\t2.3.0\tCrystalRevitPlugin.Foo\nflaky\t2.3.0\tCrystalRevitPlugin.Bar\n")
+        self.assertEqual(1, len(_until_digits))
+        self.assertIn("CrystalRevitPlugin group, 2 rows", _until_digits[0])
+        # Round-28 F28-CON-06: a brand-new row (absent from the previous allowlist)
+        # carries the duty on a PATCH train; the unchanged Crystal group is cited here.
+        _new_row = bv._flaky_expiry_problems("flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\nflaky\t2.5.0\tCrystalRevitPlugin.New\n", "2.3.5", "- Flaky rows renewed to 2.5.0 for the Crystal group after observing run 12345678901.\n", "flaky\t2.5.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n")
+        self.assertEqual(1, len(_new_row))
+        self.assertIn("CrystalRevitPlugin group, 1 rows", _new_row[0])
+        # Round-28 F28-CON-06: no previous allowlist fails closed (duty assumed).
+        self.assertTrue(bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Nothing.\n"))
 
     def test_support_window_gate(self):
         # Round-25 F25-PM-04: dormant inside the window, stale promises fail after 2027-03-29.
@@ -1018,13 +1074,13 @@ class CheckEndToEndTests(unittest.TestCase):
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + waiver + text[line_end:]
         if f'- **Trigger review for {_sim}**' not in text:
-            trigger = f'- **Trigger review for {_sim}** ' + chr(8212) + f' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train (#31 fixture); this train re-decides github-only while NUGET_API_KEY remains unprovisioned in the fixture, until {_next}.\n'
+            trigger = f'- **Trigger review for {_sim}** ' + chr(8212) + f' reviewed 2026-12-28: the consecutive re-forgiven count reaches the publish-or-pause re-decision trigger at this train (#{_stamp_n} fixture); this train re-decides github-only while NUGET_API_KEY remains unprovisioned in the fixture, until {_next}.\n'
             anchor = f'- **Waiver for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + trigger + text[line_end:]
         if f'- **Pause decision for {_sim}**' not in text:
-            decision = f'- **Pause decision for {_sim}** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train; the pause is re-decided at the next MINOR.\n'
+            decision = f'- **Pause decision for {_sim}** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train while NUGET_API_KEY remains unprovisioned in the fixture; the pause is re-decided at the next MINOR.\n'
             anchor = f'- **Trigger review for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
@@ -1057,7 +1113,10 @@ class CheckEndToEndTests(unittest.TestCase):
         # docs/3.png gains a trailing byte (docs/3.png/views parity is preserved).
         for _rel in bv.CARD_GOLDEN_PATHS:
             _golden = dest / _rel
+            _dims = cls._png_dims_ok(_golden)
+            assert _dims and _dims[0] > 0 and _dims[1] > 0, _rel
             _golden.write_bytes(_golden.read_bytes() + b'\n')
+            assert cls._png_dims_ok(_golden) == _dims, _rel
         (dest / f'docs/releases/{_sim}.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', f'fixture {_sim}')
@@ -1075,6 +1134,31 @@ class CheckEndToEndTests(unittest.TestCase):
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', 'fixture PERF re-record')
         return dest
+
+    @staticmethod
+    def _png_dims_ok(path):
+        # Round-28 F28-QA-07: chunk-CRC walk + IHDR dimensions (the fixture cannot
+        # render WPF pixels, but a truncated/garbage "golden" must not pass by bytes).
+        import binascii
+        import struct
+        data = path.read_bytes()
+        if not data.startswith(b'\x89PNG\r\n\x1a\n'):
+            return None
+        dims = None
+        off = 8
+        while off + 8 <= len(data):
+            length = struct.unpack('>I', data[off:off + 4])[0]
+            ctype = data[off + 4:off + 8]
+            chunk = data[off + 8:off + 8 + length]
+            stored = struct.unpack('>I', data[off + 8 + length:off + 12 + length])[0]
+            if binascii.crc32(ctype + chunk) & 0xffffffff != stored:
+                return None
+            if ctype == b'IHDR':
+                dims = struct.unpack('>II', chunk[:8])
+            if ctype == b'IEND':
+                break
+            off += 12 + length
+        return dims
 
     @staticmethod
     def _run_check(root):
@@ -1328,6 +1412,127 @@ class CheckEndToEndTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('not under ThemeBudgetMs', result.stdout + result.stderr)
 
+    def test_perf_watch_suffix_without_raised_fails(self):
+        # Round-28 F28-PERF-07: the escalation suffix without a raised recompute fails.
+        def mutate(text):
+            assert text.count('watch: clear') >= 1
+            return text.replace('watch: clear', 'watch: raised (second consecutive raised recording - open a budget review)', 1)
+        result = self._perf_case('perfwatchsuffix', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('watch token drift', result.stdout + result.stderr)
+
+    def test_perf_coverage_sentence_duplicated_fails(self):
+        # Round-28 F28-PERF-07: the anchored coverage sentence must match exactly once.
+        def mutate(text):
+            _m = re.search(r"[\d.]+ % \(net10\.0-windows; branch coverage [\d.]+ %\)", text)
+            assert _m
+            return text[:_m.end()] + ' ' + _m.group(0) + text[_m.end():]
+        result = self._perf_case('perfcoverage2x', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('recorded coverage sentence must match exactly once', result.stdout + result.stderr)
+
+    def test_perf_counts_sentence_edited_fails(self):
+        # Round-28 F28-PERF-07: the anchored counts sentence binds the pinned lists.
+        def mutate(text):
+            new, n = re.subn(r"\((\d+) net10\.0-windows at", lambda m: f"({int(m.group(1)) + 1} net10.0-windows at", text, count=1)
+            assert n == 1
+            return new
+        result = self._perf_case('perfcounts1', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('test-count sentence drift', result.stdout + result.stderr)
+
+    def test_perf_icons_mb_edited_fails(self):
+        # Round-28 F28-PERF-07: the Assembly-size Icons literal binds Icons.json bytes.
+        def mutate(text):
+            new, n = re.subn(r"`Icons\.json` [\d.]+ MB", '`Icons.json` 9.99 MB', text, count=1)
+            assert n == 1
+            return new
+        result = self._perf_case('perficonsmb', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Assembly-size drift', result.stdout + result.stderr)
+
+    def test_card_golden_ancestry_pre_bump_harvest_fails_e2e(self):
+        # Round-28 F28-QA-07: goldens committed before the announcement change redden
+        # --check on the ancestry gate through the full subprocess path.
+        root = self._case_copy('cardancestry')
+        _sim = self._sim_version(root)
+        _prev = self._prev_tag(root, _sim)
+        def _git(*args):
+            subprocess.run(['git', '-C', str(root), '-c', 'user.email=t@t', '-c', 'user.name=t', *args], check=True, capture_output=True, text=True)
+        _git('reset', '--soft', _prev)
+        _git('commit', '-qm', 'pre-bump harvest', '--', *bv.CARD_GOLDEN_PATHS)
+        _git('add', '-A')
+        _git('commit', '-qm', 'fixture bump split')
+        _head_sha = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+        _perf = root / 'docs/PERF.md'
+        _raw = _perf.read_bytes()
+        _m = re.search(rb'\(commit `([0-9a-f]{40})`', _raw)
+        assert _m and _raw.count(_m.group(1)) == 1
+        _perf.write_bytes(_raw.replace(_m.group(1), _head_sha.encode(), 1))
+        _git('add', '-A')
+        _git('commit', '-qm', 'fixture PERF re-record split')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('before the announcement change', out)
+        self.assertIn('F27-UXW-01', out)
+
+    def test_duplicate_waiver_line_fails(self):
+        # Round-28 F28-PM-01: two waiver lines for one train never validate (first-match
+        # order must not decide), through the full --check path.
+        root = self._case_copy('dupwaiver')
+        _sim = self._sim_version(root)
+        release = root / 'docs/RELEASE.md'
+        text = release.read_text(encoding='utf-8-sig')
+        _lines = [l for l in text.splitlines() if l.startswith(f'- **Waiver for {_sim}**')]
+        self.assertEqual(1, len(_lines))
+        release.write_text(text + _lines[0] + '\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('past the publish-or-pause decision point', result.stdout + result.stderr)
+
+    def _run_check_perf_stubbed(self, root, payload):
+        # Round-28 F28-QA-07: PERF run verification exercised end-to-end (no blanket
+        # waiver) against a sitecustomize gh stub carrying the recorded payload.
+        stub_dir = pathlib.Path(self._tmp) / f"ghstub-{root.name}"
+        stub_dir.mkdir(parents=True, exist_ok=True)
+        (stub_dir / 'sitecustomize.py').write_text(
+            "import json, os, shutil, subprocess\n"
+            "_orig_run = subprocess.run\n"
+            "_orig_which = shutil.which\n"
+            "def _run(args, *a, **kw):\n"
+            "    if args and args[0] == 'gh':\n"
+            "        return subprocess.CompletedProcess(args, 0, stdout=os.environ.get('CRYSTAL_STUB_GH_JSON', '{}'), stderr='')\n"
+            "    return _orig_run(args, *a, **kw)\n"
+            "def _which(cmd, *a, **kw):\n"
+            "    if cmd == 'gh':\n"
+            "        return 'gh'\n"
+            "    return _orig_which(cmd, *a, **kw)\n"
+            "subprocess.run = _run\n"
+            "shutil.which = _which\n", encoding='utf-8')
+        env = dict(os.environ)
+        env.pop('CRYSTAL_SKIP_PERF_VERIFY', None)
+        env['CRYSTAL_VERIFY_PERF_RUN'] = '1'
+        env['PYTHONPATH'] = str(stub_dir) + os.pathsep + env.get('PYTHONPATH', '')
+        env['CRYSTAL_STUB_GH_JSON'] = json.dumps(payload)
+        return subprocess.run([sys.executable, str(root / 'tools/bump_version.py'), '--check'], cwd=root, env=env, capture_output=True, text=True, timeout=300)
+
+    def test_perf_verify_exercised_with_stubbed_gh(self):
+        # Round-28 F28-QA-07: without the waiver, the cited run/commit pair verifies
+        # against the stubbed gh payload - and a wrong headSha reddens the gate.
+        root = self._case_copy('perfstub')
+        _perf = (root / 'docs/PERF.md').read_text(encoding='utf-8-sig')
+        _sha = re.search(r"\(commit `([0-9a-f]{40})`", _perf).group(1)
+        _run_id = int(re.search(r"run `(\d{6,})`", _perf[:4000]).group(1))
+        _ok = {"databaseId": _run_id, "headSha": _sha, "workflowName": "CI",
+               "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}
+        result = self._run_check_perf_stubbed(root, _ok)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        _bad = dict(_ok, headSha="0" * 40)
+        result = self._run_check_perf_stubbed(root, _bad)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('cannot verify that run', result.stdout + result.stderr)
+
     def test_wrong_gate_total_literal_fails(self):
         # Round-20 F20-OPS-02: a per-TFM literal drifting from its pinned list
         # must fail --check before it can fail a release run.
@@ -1387,6 +1592,14 @@ class AnnouncementGoldenGateTests(unittest.TestCase):
         self.assertIn("docs/3.png", problems[0])
         self.assertIn("F26-UXW-01", problems[0])
 
+    def test_wording_only_change_with_stale_goldens_fails(self):
+        # Round-28 F28-CON-07: same versions, announcement_changed=True -> refresh duty.
+        versions = {"a": "2.3.0", "b": "2.3.0"}
+        problems = bv._golden_refresh_problems("v2.3.0", versions, dict(versions), set(), announcement_changed=True)
+        self.assertEqual(1, len(problems))
+        self.assertIn("docs/3.png", problems[0])
+        self.assertEqual([], bv._golden_refresh_problems("v2.3.0", versions, dict(versions), set(bv.CARD_GOLDEN_PATHS), announcement_changed=True))
+
     # Round-27 F27-UXW-01: ancestry tests over a scratch git repo. The four
     # announcement files carry the regexed version strings at 2.3.0; the card
     # paths start as v1 payloads. bv.ROOT is patched to the scratch repo.
@@ -1439,6 +1652,24 @@ class AnnouncementGoldenGateTests(unittest.TestCase):
             self.assertIn('F27-UXW-01', problems[0])
             write_cards(b'harvest-after-bump')
             commit('post-bump harvest')
+            with unittest.mock.patch.object(bv, 'ROOT', root):
+                self.assertEqual(bv._announcement_golden_problems('vPrev'), [])
+
+    def test_wording_only_announcement_change_needs_refresh(self):
+        # Round-28 F28-CON-07: wording changes at the same version redden the gate;
+        # a post-change harvest settles it (scratch repo like the ancestry tests).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            write_announcements, write_cards, commit = self._ancestry_repo(root)
+            card_view = root / 'src/Crystal.UI.Demo/Views/CardView.xaml'
+            card_view.write_text('A new version of Crystal.UI 2.3.0 is available now.\n', encoding='utf-8')
+            commit('wording polish')
+            with unittest.mock.patch.object(bv, 'ROOT', root):
+                problems = bv._announcement_golden_problems('vPrev')
+            self.assertEqual(1, len(problems), problems)
+            self.assertIn('F26-UXW-01', problems[0])
+            write_cards(b'v2')
+            commit('post-wording harvest')
             with unittest.mock.patch.object(bv, 'ROOT', root):
                 self.assertEqual(bv._announcement_golden_problems('vPrev'), [])
 

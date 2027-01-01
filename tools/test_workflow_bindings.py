@@ -283,12 +283,25 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
         self.assertIn("SBOM Templates dependsOn", verifier_text)
 
 
-# Round-27 F27-OPS-02: a local run without pwsh must say its replay legs did not run.
-if __name__ == "__main__":
+def setUpModule():
+    # Round-27 F27-OPS-02, discovery-proof round-28 F28-OPS-01: every unittest entry
+    # path (script, -m unittest, discover) announces the replay legs that did not run.
+    _skipped = []
     if shutil.which('pwsh') is None:
         _legs = [m for m in dir(CiPwshBindingReplayTests) if m.startswith('test_')]
-        print(f"note: {len(_legs)} pwsh binding legs skipped locally - no pwsh on PATH; the CI pwsh-parse job is authoritative (round-27 F27-OPS-02)", file=sys.stderr)
-        if os.environ.get('CRYSTAL_REQUIRE_PWSH') == '1':
-            print('error: CRYSTAL_REQUIRE_PWSH=1 but pwsh not found on PATH', file=sys.stderr)
-            raise SystemExit(2)
+        _skipped.append(f"{len(_legs)} pwsh binding legs (no pwsh on PATH)")
+    if not BASH_EXE:
+        _legs = [m for m in dir(PublishBashBindingReplayTests) if m.startswith('test_')]
+        _skipped.append(f"{len(_legs)} bash binding legs (no bash on PATH)")
+    if _skipped:
+        print(f"note: {', '.join(_skipped)} skipped locally; the CI pwsh-parse job is authoritative (round-27 F27-OPS-02, round-28 F28-OPS-01)", file=sys.stderr)
+    if shutil.which('pwsh') is None and os.environ.get('CRYSTAL_REQUIRE_PWSH') == '1':
+        print('error: CRYSTAL_REQUIRE_PWSH=1 but pwsh not found on PATH', file=sys.stderr)
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    if shutil.which('pwsh') is None and os.environ.get('CRYSTAL_REQUIRE_PWSH') == '1':
+        print('error: CRYSTAL_REQUIRE_PWSH=1 but pwsh not found on PATH', file=sys.stderr)
+        raise SystemExit(2)
     unittest.main()

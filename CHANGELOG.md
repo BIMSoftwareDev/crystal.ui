@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.11] — 2027-01-01
+
+### Changed
+
+- Release gates now hold their own evidence to the same standard as the code they guard: a member or type turned into a compile error in one step classifies as breaking exactly like the two-step path, golden refresh duty follows announcement wording changes at the same version, flaky-renewal citations bind per group with the run recorded in the train section, and harvest runs check everything before rewriting any pin (round-28 F28-CON-01, F28-CON-06, F28-CON-07, F28-QA-01, F28-QA-03, F28-PM-01, F28-PM-02, F28-PM-03, F28-PM-05).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 132, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 21, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53184996228 at `a654262` (slice 28-B commit `bbea5e1`; slice CI run 53190678883 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.10] — 2027-01-01
 
 ### Changed

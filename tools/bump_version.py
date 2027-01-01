@@ -58,6 +58,23 @@ DEMO_CARD_RE = re.compile(r"Crystal\.UI (\d+\.\d+\.\d+)")
 DEMO_DIALOG_RE = re.compile(r"component library (\d+\.\d+\.\d+)")
 DEMO_RELEASE_RE = re.compile(r"Release publishing v(\d+\.\d+\.\d+)")
 
+# Card golden refresh gate (round-26 F26-UXW-01): when an announcement string
+# changes vs the previous tag, the card baselines in all three theme sets and
+# docs/3.png must change in the same train, or the README screenshot keeps
+# showing the previous version text (the runbook sentence alone regressed).
+CARD_GOLDEN_PATHS = (
+    "tests/Crystal.UI.Tests/VisualBaselines/views/card.png",
+    "tests/Crystal.UI.Tests/VisualBaselines/views-dark/card.png",
+    "tests/Crystal.UI.Tests/VisualBaselines/views-highcontrast/card.png",
+    "docs/3.png",
+)
+ANNOUNCEMENT_FILES = (
+    ("src/Crystal.UI.Demo/Views/CardView.xaml", DEMO_CARD_RE),
+    ("src/Crystal.UI.Demo/ViewModels/SnackbarViewModel.cs", DEMO_UPDATE_RE),
+    ("src/Crystal.UI.Demo/Views/DialogHostView.xaml", DEMO_DIALOG_RE),
+    ("src/Crystal.UI.Demo/ViewModels/DialogHostViewModel.cs", DEMO_RELEASE_RE),
+)
+
 
 def _single_matching_line(text, marker):
     """Exactly-one matching table row (round-18 F18-PERF-03): the fail-closed form of the
@@ -2200,6 +2217,47 @@ def _breaking_problems(problems, _version, _cur_t, _section, _result, _removed_k
     problems.extend(_inventory_lift_problems(_version, _prev_tag, _result, _section, _new_text, _cur_t, _kind, _breaking_diff))
 
 
+def _golden_refresh_problems(prev_tag, old_versions, new_versions, changed_paths):
+    """Card golden refresh decision (round-26 F26-UXW-01): when any demo announcement
+    string changed vs the previous tag, every card baseline and docs/3.png must have
+    changed in the same train (working-tree diff vs the tag), or the README screenshot
+    keeps showing the previous version text."""
+    if old_versions == new_versions:
+        return []
+    missing = [p for p in CARD_GOLDEN_PATHS if p not in changed_paths]
+    if not missing:
+        return []
+    return [f"demo announcement strings changed vs {prev_tag} but card golden(s) unchanged: {', '.join(missing)} - regenerate views/card, views-dark/card and views-highcontrast/card from the Windows golden leg and copy docs/3.png from views/card in the same commit (F26-UXW-01, docs/RELEASE.md step 3)"]
+
+
+def _announcement_versions_at(ref):
+    """Announcement version per file at a git ref; None when the ref cannot be read."""
+    versions = {}
+    for rel, rx in ANNOUNCEMENT_FILES:
+        shown = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+        if shown.returncode != 0:
+            return None
+        m = rx.search(shown.stdout)
+        versions[rel] = m.group(1) if m else None
+    return versions
+
+
+def _announcement_golden_problems(prev_tag):
+    old_versions = _announcement_versions_at(prev_tag)
+    if old_versions is None:
+        return [f"card golden refresh check could not run vs {prev_tag}: git show failed (F26-UXW-01) - run --check from a full checkout with tags"]
+    new_versions = {}
+    for rel, rx in ANNOUNCEMENT_FILES:
+        m = rx.search((ROOT / rel).read_text(encoding="utf-8-sig"))
+        new_versions[rel] = m.group(1) if m else None
+    if old_versions == new_versions:
+        return []
+    diff = subprocess.run(["git", "diff", "--name-only", prev_tag, "--", *CARD_GOLDEN_PATHS], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
+    if diff.returncode != 0:
+        return [f"card golden refresh check could not run vs {prev_tag}: git diff failed (F26-UXW-01) - run --check from a full checkout with tags"]
+    return _golden_refresh_problems(prev_tag, old_versions, new_versions, set(diff.stdout.splitlines()))
+
+
 def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
     """Breaking-change classification problems (round-24 F24-ARCH-01 extraction
     from check()): the snapshot/theme diff consumption formerly inline in check(),
@@ -2260,6 +2318,7 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
                                _removed_keys, _added_keys, _changed_keys, _prev_tag,
                                _result["breaking"] or bool(_removed_keys), _heading_ok,
                                migration_current_bullet, _new_text)
+            problems.extend(_announcement_golden_problems(_prev_tag))
         elif os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") == "1":
             notes.append("note: snapshot classification check skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (no reachable previous tag/snapshot)")
         else:

@@ -77,6 +77,27 @@ public sealed class ReadmeScreenshotParityTests
         Assert.Contains("SelectedItem=", listViewTag);
         Assert.DoesNotContain("SelectedIndex=", listViewTag);
     }
+    // Round-26 F26-UXW-02: the demo-section bullet promises live Light/Dark switching
+    // plus golden-rendered High Contrast in every README (root and localized); the
+    // pre-25-C triple-theme instant-check claim must not strand in a translation.
+    [Fact]
+    public void Readme_demo_bullet_does_not_promise_a_high_contrast_switch()
+    {
+        var root = RepoRoot();
+        foreach (var rel in new[]
+        {
+            "README.md", "README.de.md", "README.es.md", "README.fr.md", "README.it.md",
+            "README.ja.md", "README.ko.md", "README.pl.md", "README.pt-BR.md", "README.ru.md",
+            "README.zh-Hans.md", "README.zh-Hant.md",
+        })
+        {
+            var text = File.ReadAllText(Path.Combine(root, rel));
+            var bullet = text.Split('\n').FirstOrDefault(line => line.Contains("`0 Sharp`"));
+            Assert.True(bullet is not null, $"{rel} carries no demo-section BaseRadius bullet");
+            Assert.DoesNotContain("Light / Dark / High Contrast", bullet);
+        }
+    }
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

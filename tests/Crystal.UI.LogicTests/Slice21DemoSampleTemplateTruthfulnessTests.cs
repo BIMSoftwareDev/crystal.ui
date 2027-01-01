@@ -153,6 +153,20 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         }
     }
 
+    [Fact]
+    public void Sample_detail_preview_position_matches_the_live_window()
+    {
+        // Round-26 F26-UXW-03: the detail preview subtitle is the live window runtime
+        // IntersectionText for C-012, not invented model coordinates.
+        var preview = Read("samples/CrystalClashRevitDemo/preview/03-detail.html");
+        Assert.Contains("Level 3 \u00B7 Walls vs Pipes \u00B7 depth 42 mm", preview);
+        Assert.DoesNotContain("Intersection point:", preview);
+        Assert.DoesNotContain("18,420", preview);
+
+        var code = Read("samples/CrystalClashRevitDemo/Windows/ClashDetailWindow.xaml.cs");
+        Assert.Contains("depth {row.Depth}", code);
+    }
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

@@ -711,6 +711,7 @@ class HelperTests(unittest.TestCase):
             "src/Crystal.UI.Demo/Views/CardView.xaml", "src/Crystal.UI.Demo/Views/DialogHostView.xaml",
             "src/Crystal.UI/", "src/Crystal.UI/Crystal.UI.csproj", "src/Crystal.UI/Themes",
             "tests/Crystal.UI.Tests/VisualBaselines",  # F21-DOCS-01 golden-topology enumeration reads the clone tree
+            "tests/Crystal.UI.Tests/VisualBaselines/views/card.png", "tests/Crystal.UI.Tests/VisualBaselines/views-dark/card.png", "tests/Crystal.UI.Tests/VisualBaselines/views-highcontrast/card.png", "docs/3.png",  # F26-UXW-01 card golden refresh gate reads via git diff in the clone
             "templates/Crystal.UI.Templates.csproj",
             "templates/crystal-revit-plugin/CrystalRevitPlugin.csproj", "tests/Crystal.UI.TemplateHost/",
             "tests/Crystal.UI.Tests/", "tests/Crystal.UI.Tests/PublicApi.snapshot.txt",
@@ -1109,6 +1110,23 @@ class ThemeDiffSetTests(unittest.TestCase):
         plain = f"<SolidColorBrush {ns} x:Key=\"K\" Color=\"#FFF\" />"
         self.assertEqual(bv._theme_key_fingerprints(chr(65279) + plain), bv._theme_key_fingerprints(plain))
         self.assertIn("K", bv._theme_key_fingerprints(chr(65279) + plain))
+
+
+class AnnouncementGoldenGateTests(unittest.TestCase):
+    # Round-26 F26-UXW-01: the pure decision core of the card golden refresh gate.
+    def test_unchanged_announcements_need_no_golden_change(self):
+        versions = {"a": "2.3.0", "b": "2.3.0"}
+        self.assertEqual(bv._golden_refresh_problems("v2.3.0", versions, dict(versions), set()), [])
+
+    def test_changed_announcements_with_all_goldens_changed_pass(self):
+        self.assertEqual(bv._golden_refresh_problems("v2.3.0", {"a": "2.3.0"}, {"a": "2.3.1"}, set(bv.CARD_GOLDEN_PATHS)), [])
+
+    def test_changed_announcements_with_stale_golden_fail(self):
+        changed = set(bv.CARD_GOLDEN_PATHS) - {"docs/3.png"}
+        problems = bv._golden_refresh_problems("v2.3.0", {"a": "2.3.0"}, {"a": "2.3.1"}, changed)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("docs/3.png", problems[0])
+        self.assertIn("F26-UXW-01", problems[0])
 
 
 if __name__ == "__main__":

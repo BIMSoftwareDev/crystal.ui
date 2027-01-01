@@ -233,7 +233,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 **`Crystal.UI.Demo`** 프로젝트는 디자인 시스템의 살아 있는 문서이자 샌드박스입니다:
 - 모든 컨트롤의 스타일 변형, 색 구성표, 상태를 확인;
 - 각 예제 옆의 인스펙터 버튼 **`</>`**(`ShowMeTheXAML`과 `AvalonEdit` 기반)로 바로 사용할 수 있는 XAML 마크업을 보고 복사;
-- **Light / Dark / High Contrast** 테마와 다양한 **BaseRadius** 프리셋(`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`)에서 컴포넌트를 즉시 확인.
+- **Light / Dark** 테마(데모 창에서의 실시간 전환)와 다양한 **BaseRadius** 프리셋(`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`)에서 컴포넌트를 즉시 확인. **High Contrast** 구성표는 데모 스위치가 아니라 골든 테스트가 렌더링한다.
 
 <img src="docs/1.png" alt="Demo home page" />
 <img src="docs/2.png" alt="Button page" />

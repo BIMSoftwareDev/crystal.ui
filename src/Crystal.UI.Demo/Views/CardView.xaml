@@ -58,7 +58,7 @@
                                            TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                     <controls:Badge Value="Success" Variant="Success" Margin="0,0,8,0" />
-                                    <controls:Badge Value="net8.0" Variant="Outline" />
+                                    <controls:Badge Value="net10.0" Variant="Outline" />
                                 </StackPanel>
                             </StackPanel>
                         </controls:Card>

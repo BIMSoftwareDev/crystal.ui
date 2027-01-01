@@ -233,7 +233,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 Проект **`Crystal.UI.Demo`** служит живой документацией и песочницей дизайн-системы:
 - просмотр каждого варианта стилизации, цветовой схемы и состояния каждого контрола;
 - кнопка-инспектор **`</>`** рядом с любым примером (на базе `ShowMeTheXAML` и `AvalonEdit`) для просмотра и копирования готовой XAML-разметки;
-- мгновенная проверка компонентов в темах **Light / Dark / High Contrast** и при разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- мгновенная проверка компонентов в темах **Light / Dark** (живое переключение в окне демо) и при разных пресетах **BaseRadius** (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`); схема **High Contrast** рендерится золотыми тестами, а не переключателем в демо.
 
 <img src="docs/1.png" alt="Demo home page" />
 <img src="docs/2.png" alt="Button page" />

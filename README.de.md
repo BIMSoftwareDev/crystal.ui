@@ -234,7 +234,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 Das Projekt **`Crystal.UI.Demo`** dient als lebendige Dokumentation und Sandbox des Designsystems:
 - Ansicht jeder Styling-Variante, jedes Farbschemas und jedes Zustands jedes Controls;
 - eine Inspektor-Schaltfläche **`</>`** neben jedem Beispiel (auf Basis von `ShowMeTheXAML` und `AvalonEdit`) zum Ansehen und Kopieren des fertigen XAML-Markups;
-- sofortige Prüfung der Komponenten in den Themes **Light / Dark / High Contrast** und bei verschiedenen **BaseRadius**-Presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`).
+- sofortige Prüfung der Komponenten in den Themes **Light / Dark** (Live-Umschaltung im Demo-Fenster) und bei verschiedenen **BaseRadius**-Presets (`0 Sharp`, `4 Compact`, `6 Default`, `10 Rounded`); das **High Contrast**-Schema wird von den Golden-Tests gerendert, nicht über einen Demo-Schalter.
 
 <img src="docs/1.png" alt="Demo home page" />
 <img src="docs/2.png" alt="Button page" />

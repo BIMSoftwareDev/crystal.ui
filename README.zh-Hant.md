@@ -232,7 +232,7 @@ Application.Current.Resources.MergedDictionaries.Add(theme);
 **`Crystal.UI.Demo`** 專案是設計系統的活文件與沙盒：
 - 檢視每個控制項的所有樣式變體、配色與狀態；
 - 任何範例旁的檢查器按鈕 **`</>`**（基於 `ShowMeTheXAML` 與 `AvalonEdit`），用來檢視與複製現成的 XAML 標記；
-- 在 **Light / Dark / High Contrast** 主題與不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件。
+- 在 **Light / Dark** 主題（演示視窗內即時切換）和不同的 **BaseRadius** 預設（`0 Sharp`、`4 Compact`、`6 Default`、`10 Rounded`）下即時檢查元件；**High Contrast** 方案由黃金測試渲染，而不是演示開關。
 
 <img src="docs/1.png" alt="Demo home page" />
 <img src="docs/2.png" alt="Button page" />

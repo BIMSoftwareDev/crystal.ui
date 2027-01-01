@@ -1690,12 +1690,13 @@ def _pin_only_changed(recorded, path):
     # <Version> elements, PackageReference Version attributes, the Demo
     # announcement strings - and must not force a re-record; anything
     # else in a counted file changes what is measured. Pin-only means
-    # the removed and added lines are identical once every semver
+    # the removed and added lines are identical in order once every semver (round-28 F28-PERF-08: a pure line
+    # reordering is a measurement change, not a pin-only bump)
     # literal is normalized away (round-20 F20-PERF-06 follow-up: with
     # Demo/sample counted as inputs, the bump itself tripped the gate).
     def _normalized(marker):
-        return sorted(re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
-                      for line in _diff_lines(recorded, path) if line.startswith(marker))
+        return [re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
+                for line in _diff_lines(recorded, path) if line.startswith(marker)]
     return _normalized("-") == _normalized("+")
 
 
@@ -1822,13 +1823,16 @@ def _perf_rep_problems(perf, recorded, changed) -> tuple[list, list]:
     # Round-27 F27-PERF-01: exactly-one anchored counts sentence (same shape as
     # the recorder's in tools/perf_rerecord.py); _cnt_m stays None on 0 or 2+
     # matches so the drift problem below fires either way.
-    _cnt_all = list(re.finditer(r"\((\d+) net10\.0-windows at (?:the )?[^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases", perf))
+    _cnt_all = list(re.finditer(perf_consts.COUNTS_RE, perf))
     _cnt_m = _cnt_all[0] if len(_cnt_all) == 1 else None
     _exp_counts = (_pinned_name_count(".github/test-names/test-results-net10.txt"),
                    _pinned_name_count(".github/test-names/test-results-logic.txt"))
     if not _cnt_m or _exp_counts[0] is None or _exp_counts[1] is None or (int(_cnt_m.group(1)), int(_cnt_m.group(2))) != _exp_counts:
         problems.append(f"docs/PERF.md test-count sentence drift (round-25 F25-PERF-04): quoted {(_cnt_m.groups() if _cnt_m else None)}, pinned name lists give {_exp_counts}")
-    _run_m = re.search(r"run `(\d{6,})`", perf[:4000])
+    _run_all = list(re.finditer(perf_consts.RUN_RE, perf[:4000]))
+    _run_m = _run_all[0] if len(_run_all) == 1 else None
+    if len(_run_all) > 1:
+        problems.append(f"docs/PERF.md run citation must match exactly once in the opening (round-28 F28-PERF-06): found {len(_run_all)}")
     _perf_decision = _perf_verify_decision(os.environ, shutil.which("gh") is not None)
     if _run_m and _perf_decision == "skip-waived":
         notes.append("note: PERF run verification skipped by CRYSTAL_SKIP_PERF_VERIFY=1 waiver (F16-PM-09) - the cited run/commit pair is taken on trust")
@@ -1885,13 +1889,16 @@ def _perf_currency_problems(perf) -> tuple[list, list]:
     # longer exists, even when src/Crystal.UI itself is untouched. The Budgets column must
     # also agree with the test constants. Requires a full-history checkout (CI uses
     # fetch-depth: 0 at both --check call sites).
-    if not re.search(r"run `\d{6,}`", perf[:4000]):
+    _run_cites = list(re.finditer(perf_consts.RUN_RE, perf[:4000]))
+    if not _run_cites:
         problems.append("docs/PERF.md does not cite the CI run its performance table was recorded from")
-    commit_match = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
-    if not commit_match:
-        problems.append("docs/PERF.md does not cite the recording commit next to the run id")
+    elif len(_run_cites) != 1:
+        problems.append(f"docs/PERF.md run citation must match exactly once in the opening (round-28 F28-PERF-06): found {len(_run_cites)}")
+    _commit_cites = list(re.finditer(perf_consts.COMMIT_RE, perf[:4000]))
+    if len(_commit_cites) != 1:
+        problems.append("docs/PERF.md does not cite the recording commit next to the run id" if not _commit_cites else f"docs/PERF.md commit citation must match exactly once in the opening (round-28 F28-PERF-06): found {len(_commit_cites)}")
     else:
-        recorded = commit_match.group(1)
+        recorded = _commit_cites[0].group(1)
         verified = subprocess.run(["git", "rev-parse", "--verify", recorded + "^{commit}"],
                                   cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
         if verified.returncode != 0:
@@ -2027,12 +2034,15 @@ def _perf_window_problems(perf, _perf_tests, _budget_const):
     (problems, (_theme_budgets, _ceilings, _window_share)) for the fresh and
     headroom sub-phases; exact strings and order preserved."""
     problems = []
-    _theme_m = re.search(r"ThemeBudgetMs => (\d+);", _perf_tests)
+    try:
+        _theme_budget = perf_consts.property_budget_const(_perf_tests, "ThemeBudgetMs")
+    except perf_consts.PerfConstError:
+        _theme_budget = None
     _theme_row = _single_matching_line(perf, "control styles built")
     _theme_cell_m = re.search(r"\| (\d+) ms \|", _theme_row)
     _theme_perf = [int(_theme_cell_m.group(1))] if _theme_cell_m else []
-    if (not _theme_m or _theme_perf != [int(_theme_m.group(1))]):
-        problems.append(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={_theme_m.groups() if _theme_m else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
+    if _theme_perf != ([_theme_budget] if _theme_budget is not None else []):
+        problems.append(f"docs/PERF.md theme budget drift: StartupPerformanceTests.ThemeBudgetMs={(_theme_budget,) if _theme_budget is not None else None}, PERF table={_theme_perf[:2] or None} — keep the table and the test constants in sync")
 
     # Icon-index memory budget and the window share/ceiling the table quotes
     # (F13-PERF-02): the list above covered the millisecond constants only.
@@ -2045,15 +2055,27 @@ def _perf_window_problems(perf, _perf_tests, _budget_const):
     _window_row = _single_matching_line(perf, "created and templated")
     _share_m = re.search(r"< theme/(\d+)", _window_row)
     _ceiling_m = re.search(r"ThemeBudget/(\d+) absolute \((\d+) ms\)", _window_row)
-    _theme_budgets = [int(_theme_m.group(1))] if _theme_m else []
-    _divisor_m = re.search(r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", _perf_tests)
-    _divisor = int(_divisor_m.group(1)) if _divisor_m else None
+    _theme_budgets = [_theme_budget] if _theme_budget is not None else []
+    try:
+        _divisor = perf_consts.window_ceiling_divisor(_perf_tests)
+    except perf_consts.PerfConstError:
+        _divisor = None
     _ceilings = [b // _divisor for b in _theme_budgets] if _divisor else []
     if (_window_share is None or not _share_m or int(_share_m.group(1)) != _window_share
             or not _ceiling_m or _divisor is None or int(_ceiling_m.group(1)) != _divisor
             or [int(_ceiling_m.group(2))] != _ceilings):
         problems.append(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
 
+    try:
+        _tree_total, _tree_realized = perf_consts.tree_shape(_perf_tests)
+        _floor_ms = perf_consts.window_floor_ms(_perf_tests)
+    except perf_consts.PerfConstError:
+        problems.append("docs/PERF.md tree-shape/window-floor drift: StartupPerformanceTests builder bounds or window floor unparseable (round-28 F28-PERF-09)")
+    else:
+        if f"{_tree_total}-node tree" not in perf or f"{_tree_realized} realized nodes" not in perf:
+            problems.append(f"docs/PERF.md tree-shape drift: builders in StartupPerformanceTests give {_tree_total}-node trees with {_tree_realized} realized nodes per root, PERF.md quotes mismatch (round-28 F28-PERF-09) - keep the table labels in sync")
+        if f"{_floor_ms:g} ms floor" not in perf:
+            problems.append(f"docs/PERF.md window floor drift: StartupPerformanceTests window floor is {_floor_ms:g} ms, PERF.md lacks '{_floor_ms:g} ms floor' (round-28 F28-PERF-09)")
 
     return problems, (_theme_budgets, _ceilings, _window_share)
 
@@ -2070,8 +2092,10 @@ def _perf_fresh_problems(perf, _budget_const, _theme_budgets) -> list:
     _fresh_src = _fresh_path.read_text(encoding="utf-8-sig") if _fresh_path.exists() else ""
     _fresh_budgets = []
     for _fname in ("FreshIconsBudgetMs", "FreshThemeBudgetMs", "FreshShowBudgetMs", "FreshTotalBudgetMs"):
-        _fm2 = re.search(rf"{_fname} = (\d+);", _fresh_src)
-        _fresh_budgets.append(int(_fm2.group(1)) if _fm2 else None)
+        try:
+            _fresh_budgets.append(perf_consts.budget_const(_fresh_src, _fname))
+        except perf_consts.PerfConstError:
+            _fresh_budgets.append(None)
     if any(_b is None for _b in _fresh_budgets):
         problems.append(f"docs/PERF.md fresh-budget drift: FreshProcessProbeTests constants unparseable ({_fresh_budgets}) - keep them in sync (round-26 F26-PERF-01)")
     else:
@@ -2097,16 +2121,18 @@ def _perf_fresh_problems(perf, _budget_const, _theme_budgets) -> list:
         _raised = any(sum(1 for _v in _d if _v >= _sub2) >= 2 for _d in _set2) or any(min(_d) > 0.9 * _sw2 for _d in _pumped2)
         # Round-27 F27-PERF-05: parse the full token incl. the escalation suffix
         # and require the suffix iff this and the previous recording both raised.
-        _watch_m = re.search(r"durable state round-25 F25-PERF-01: (watch: raised(?: \(second consecutive raised recording - open a budget review\))?|watch: clear)", perf)
+        _watch_all = list(re.finditer(perf_consts.WATCH_RE, perf))
+        _watch_m = _watch_all[0] if len(_watch_all) == 1 else None
         _watch_token = _watch_m.group(1) if _watch_m else None
         _watch_base = "watch: raised" if (_watch_token or "").startswith("watch: raised") else "watch: clear"
-        if not _watch_m:
-            problems.append("docs/PERF.md watch token missing from the durable-state segment (round-26 F26-PERF-02)")
+        if len(_watch_all) != 1:
+            problems.append(f"docs/PERF.md watch token must match exactly once in the durable-state segment (round-28 F28-PERF-06): found {len(_watch_all)}")
         elif _watch_base != ("watch: raised" if _raised else "watch: clear"):
             problems.append(f"docs/PERF.md watch token drift: segment carries {_watch_token!r}, rep lists recompute {'raised' if _raised else 'clear'} (round-26 F26-PERF-02)")
         elif _raised:
             _prev_token = None
-            _rec_m = re.search(r"commit `([0-9a-f]{7,40})`", perf[:4000])
+            _rec_all = list(re.finditer(perf_consts.COMMIT_RE, perf[:4000]))
+            _rec_m = _rec_all[0] if len(_rec_all) == 1 else None
             if _rec_m:
                 _prev = subprocess.run(["git", "show", f"{_rec_m.group(1)}:docs/PERF.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 if _prev.returncode == 0:
@@ -2138,9 +2164,13 @@ def _perf_floor_problems(perf) -> list:
     # agreement a lowered floor would leave the PERF paragraph silently stale.
     _ci_text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8-sig")
     _floors_m = re.search(r"\$floors = @\{ 'net10' = ([\d.]+) \}", _ci_text)
-    _floors_quoted = re.findall(r"raised to ([\d.]+) %", perf)
+    _floor_head, _floor_sep, _floor_tail = perf.partition("## Test coverage floors")
+    _floor_section = _floor_tail.split("\n## ", 1)[0] if _floor_sep else ""
+    _floors_quoted = re.findall(r"raised to ([\d.]+) %", _floor_section)
+    _floor_str = f"{float(_floors_m.group(1)) * 100:.1f}" if _floors_m else None
     if (not _floors_m or not _floors_quoted
-            or [f"{float(_floors_m.group(1)) * 100:.1f}"] != [_floors_quoted[-1]]):
+            or _floor_section.count(f"raised to {_floor_str} %") != 1
+            or [_floor_str] != [_floors_quoted[-1]]):
         problems.append(f"docs/PERF.md coverage-floor drift: ci.yml $floors={_floors_m.groups() if _floors_m else None}, PERF paragraph quotes {_floors_quoted[-1] if _floors_quoted else None} \u2014 keep them in sync")
 
     # Margin honesty (round-18 F18-PERF-02): floors must sit within five points under the
@@ -2149,7 +2179,7 @@ def _perf_floor_problems(perf) -> list:
     # the single anchored coverage+branch shape below (byte-identical to the
     # recorder's pattern in tools/perf_rerecord.py); the paragraph's historical
     # 1.10.0 quote has a different shape and is never margin-checked or rewritten.
-    _cov_rec = list(re.finditer(r"([\d.]+) % \(net10\.0-windows; branch coverage ([\d.]+) %\)", perf))
+    _cov_rec = list(re.finditer(perf_consts.COVERAGE_RE, perf))
     if len(_cov_rec) != 1 or not _floors_m:
         problems.append(f"docs/PERF.md recorded coverage sentence must match exactly once (round-27 F27-PERF-01): found {len(_cov_rec)} - keep the recording sentence in the anchored coverage+branch shape next to the floors paragraph")
     else:
@@ -2194,12 +2224,26 @@ def _perf_floor_problems(perf) -> list:
         _fonts_mb = f"{sum(_f.stat().st_size for _f in _icons_path.parent.glob(chr(42) + ".ttf")) / 1e6:.2f}"
         if (_asm_m.group(1), int(_asm_m.group(2)), _asm_m.group(3)) != (_icons_mb, _icons_keys, _fonts_mb):
             problems.append(f"docs/PERF.md Assembly-size drift (round-27 F27-PERF-06): quoted Icons {_asm_m.group(1)} MB ({_asm_m.group(2)} icons), fonts {_asm_m.group(3)} MB; sources give Icons {_icons_mb} MB ({_icons_keys} icons), fonts {_fonts_mb} MB")
-    _cache_q = re.search(r"\(hit-refresh, (\d+) entries\)", perf)
+    _cache_all = re.findall(r"\(hit-refresh, (\d+) entries\)", perf)
+    _cache_q = _cache_all[0] if len(_cache_all) == 1 else None
     _cache_src = (ROOT / "src" / "Crystal.UI" / "Theming" / "SharedResourceDictionary.cs").read_text(encoding="utf-8-sig") if (ROOT / "src" / "Crystal.UI" / "Theming" / "SharedResourceDictionary.cs").is_file() else ""
     _cache_c = re.search(r"MaxCachedSnapshots = (\d+)", _cache_src)
-    if not _cache_q or not _cache_c or _cache_q.group(1) != _cache_c.group(1):
-        problems.append(f"docs/PERF.md snapshot-cache entry count drift (round-27 F27-PERF-06): quoted {_cache_q.group(1) if _cache_q else None}, MaxCachedSnapshots constant {_cache_c.group(1) if _cache_c else None}")
+    if not _cache_q or not _cache_c or _cache_q != _cache_c.group(1):
+        problems.append(f"docs/PERF.md snapshot-cache entry count drift (round-27 F27-PERF-06): quoted {_cache_all}, MaxCachedSnapshots constant {_cache_c.group(1) if _cache_c else None}")
     return problems
+
+
+def _perf_table_row(perf, marker):
+    """The single table row carrying marker, split on pipes (round-28 F28-ARCH-02 extraction)."""
+    rows = [line.split("|") for line in perf.splitlines()
+            if line.strip().startswith("|") and marker in line]
+    return rows[0] if len(rows) == 1 else []
+
+
+def _perf_table_timings(perf, marker):
+    """Timing numbers from the single marker row (round-28 F28-ARCH-02 extraction)."""
+    cells = _perf_table_row(perf, marker)
+    return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
 
 
 def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _window_share) -> list:
@@ -2209,14 +2253,8 @@ def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _win
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
-    def _row(marker):
-        rows = [line.split("|") for line in perf.splitlines()
-                if line.strip().startswith("|") and marker in line]
-        return rows[0] if len(rows) == 1 else []
-
-    def _timings(marker):
-        cells = _row(marker)
-        return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
+    _row = lambda marker: _perf_table_row(perf, marker)
+    _timings = lambda marker: _perf_table_timings(perf, marker)
 
     def _check_headroom(label, marker, recomputed):
         if recomputed < 1.0:
@@ -2289,6 +2327,16 @@ def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _win
             pass
     return problems
 
+def _perf_budget_const(_perf_tests, name):
+    """Pure anchored budget reader (round-28 F28-ARCH-02): the exactly-one
+    const declaration value, or None on any parse failure; each sub-phase
+    drift problem fires on the None instead of a closure mutating a list."""
+    try:
+        return perf_consts.budget_const(_perf_tests, name)
+    except perf_consts.PerfConstError:
+        return None
+
+
 def _perf_problems() -> tuple[list, list]:
     """PERF.md recording citation, currency, budgets, floors, golden topology and
     headroom recomputation (round-23 F23-ARCH-01 phase extraction from check();
@@ -2301,15 +2349,10 @@ def _perf_problems() -> tuple[list, list]:
     perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
     _perf_tests = (ROOT / "tests" / "Crystal.UI.Tests" / "StartupPerformanceTests.cs").read_text(encoding="utf-8-sig")
 
-    def _budget_const(name):
-        # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
-        # "{name} = N" search also matches usages and locals, so a drifted or
-        # duplicated constant could silently read the wrong number.
-        found = perf_consts.budget_const_values(_perf_tests, name)
-        if len(found) != 1:
-            problems.append(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
-            return None
-        return int(found[0].replace("_", ""))
+    # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
+    # "{name} = N" search also matches usages and locals, so a drifted or
+    # duplicated constant could silently read the wrong number.
+    _budget_const = lambda name: _perf_budget_const(_perf_tests, name)
 
     _currency_problems, notes = _perf_currency_problems(perf)
     problems.extend(_currency_problems)

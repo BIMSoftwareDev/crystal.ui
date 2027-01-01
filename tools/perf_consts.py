@@ -4,7 +4,10 @@ One anchored findall over the test sources: a budget constant is the
 `const long|int <name> = <digits>;` declaration itself, never a bare
 `name = N` usage. Fail-closed with a typed error; each caller formats it
 its own way (the release gate appends a problem string, the recorder
-asserts), but the parse lives in exactly one place.
+asserts), but the parse lives in exactly one place. The anchored
+property parsers (theme budget, window ceiling divisor), the tree-builder
+shape, the window floor and the shared PERF sentence shapes live here too
+(round-28 F28-PERF-03/F28-PERF-06/F28-PERF-09, F28-ARCH-05).
 """
 
 import re
@@ -24,3 +27,55 @@ def budget_const(src, name):
     if len(found) != 1:
         raise PerfConstError(f"expected exactly one const declaration for {name}, found {len(found)}")
     return int(found[0].replace("_", ""))
+
+# Shared PERF sentence shapes (round-28 F28-ARCH-05): the recording
+# coverage+branch sentence and the test-count sentence have exactly one
+# pattern, used by both the release gate and the recorder.
+COVERAGE_RE = r"([\d.]+) % \(net10\.0-windows; branch coverage ([\d.]+) %\)"
+COUNTS_RE = r"\((\d+) net10\.0-windows at (?:the )?[^,]+ recording, plus the plain-net10\.0 LogicTests suite of (\d+) cases"
+WATCH_RE = r"durable state round-25 F25-PERF-01: (watch: raised(?: \(second consecutive raised recording - open a budget review\))?|watch: clear)"
+RUN_RE = r"run `(\d{6,})`"
+COMMIT_RE = r"commit `([0-9a-f]{7,40})`"
+
+
+def _exactly_one(values, name):
+    if len(values) != 1:
+        raise PerfConstError(f"expected exactly one match for {name}, found {len(values)}")
+    return values[0]
+
+
+def property_budget_const(src, name):
+    """Exactly-one anchored `name => N;` computed-property value (round-28 F28-PERF-03)."""
+    return int(_exactly_one(
+        re.findall(rf"\b{re.escape(name)}\s*=>\s*([\d_]+)\s*;", src), name).replace("_", ""))
+
+
+def window_ceiling_divisor(src):
+    """Exactly-one `WindowCeilingMs => ThemeBudgetMs / D;` divisor (round-28 F28-PERF-03)."""
+    return int(_exactly_one(re.findall(
+        r"WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)", src), "WindowCeilingMs divisor"))
+
+
+def tree_shape(src):
+    """(total nodes, realized nodes per root) from the tree builders (round-28 F28-PERF-09).
+
+    Both builders loop roots r, children c, leaves l with the same bounds;
+    one root realizes 1 + C * (1 + L) nodes and the forest totals
+    R * (1 + C * (1 + L)). Fail-closed unless every builder shares one bound set.
+    """
+    roots = re.findall(r"for \(var r = 0; r < (\d+); r\+\+\)", src)
+    children = re.findall(r"for \(var c = 0; c < (\d+); c\+\+\)", src)
+    leaves = re.findall(r"for \(var l = 0; l < (\d+); l\+\+\)", src)
+    if (not roots or len(set(roots)) != 1 or not children or len(set(children)) != 1
+            or not leaves or len(set(leaves)) != 1):
+        raise PerfConstError(f"tree builder bounds missing or divergent: roots={roots}, children={children}, leaves={leaves}")
+    _r, _c, _l = int(roots[0]), int(children[0]), int(leaves[0])
+    _per_root = 1 + _c * (1 + _l)
+    return _r * _per_root, _per_root
+
+
+def window_floor_ms(src):
+    """Exactly-one window-budget floor from its Math.Max clamp (round-28 F28-PERF-09)."""
+    return float(_exactly_one(re.findall(
+        r"Math\.Max\(([\d.]+),\s*Math\.Min\(themeElapsed / WindowShareOfTheme, WindowCeilingMs / 2\.0\)\)",
+        src), "window floor"))

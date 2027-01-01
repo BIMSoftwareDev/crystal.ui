@@ -82,7 +82,7 @@ class ApplySegmentsTests(unittest.TestCase):
         t, label, date_str = rr.apply_segments(
             perf, synthetic_data(), 'the test recording', '2026-12-31',
             'a' * 40, 12345678901, 75, pumped_watch=135, watch_state='watch: clear')
-        self.assertEqual((label, date_str), ('the test recording', '2026-12-31'))
+        self.assertEqual((label, date_str), ('the test', '2026-12-31'))
         for marker in ('first-ever HighContrast', 'first window in a fresh process',
                        "One 144-DPI resize rep", 'Allocation probe spreads at',
                        'Warm `PackIcon.Search` min-of-3', 'SetTheme reps recorded at',
@@ -203,7 +203,9 @@ class RenderPerfTests(unittest.TestCase):
             logic_count_expected = len((ROOT / '.github' / 'test-names' / 'test-results-logic.txt').read_text(encoding='utf-8').splitlines())
             self.assertEqual([net10_count], counts)
             self.assertEqual(logic_count_expected, logic_count)
-            self.assertIn(f'({net10_count} net10.0-windows at the test recording recording, plus the plain-net10.0 LogicTests suite of {logic_count_expected} cases', text)
+            self.assertIn(f'({net10_count} net10.0-windows at the test recording, plus the plain-net10.0 LogicTests suite of {logic_count_expected} cases', text)
+            self.assertNotRegex(text, r'\bthe the\b')
+            self.assertNotIn('recording recording', text)
 
     def test_render_refuses_duplicate_recording_sentence(self):
         # Round-27 F27-PERF-01: two anchored recording sentences refuse.
@@ -277,7 +279,7 @@ class ProbeRunTests(unittest.TestCase):
 
     def test_probe_accepts_ci_run_at_head(self):
         head = self._head()
-        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"workflowName": "CI", "headSha": head}, head)):
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 12345678901, "workflowName": "CI", "headSha": head, "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}, head)):
             self.assertIsNone(rr._probe_run(12345678901))
 
     def test_probe_refuses_non_ci_run(self):
@@ -289,10 +291,24 @@ class ProbeRunTests(unittest.TestCase):
 
     def test_probe_refuses_sha_mismatch(self):
         head = self._head()
-        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"workflowName": "CI", "headSha": "0" * 40}, head)):
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 12345678901, "workflowName": "CI", "headSha": "0" * 40, "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}, head)):
             with self.assertRaises(SystemExit) as ctx:
                 rr._probe_run(12345678901)
         self.assertIn("headSha", str(ctx.exception))
+
+    def test_probe_refuses_wrong_database_id(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 99999999999, "workflowName": "CI", "headSha": head, "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}, head)):
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("databaseId", str(ctx.exception))
+
+    def test_probe_refuses_failed_test_job(self):
+        head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 12345678901, "workflowName": "CI", "headSha": head, "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "failure"}]}, head)):
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("Test jobs", str(ctx.exception))
 
     def test_probe_missing_gh_guidance(self):
         head = self._head()
@@ -300,6 +316,21 @@ class ProbeRunTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 rr._probe_run(12345678901)
         self.assertIn("gh not found on PATH", str(ctx.exception))
+
+
+class PerfConstsTests(unittest.TestCase):
+    """Round-28 F28-PERF-03/09: the shared anchored parsers read the real sources."""
+
+    def test_property_parsers_and_tree_shape_read_real_sources(self):
+        startup = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
+        self.assertEqual(350, rr.perf_consts.property_budget_const(startup, 'ThemeBudgetMs'))
+        self.assertEqual(4, rr.perf_consts.window_ceiling_divisor(startup))
+        self.assertEqual((610, 61), rr.perf_consts.tree_shape(startup))
+        self.assertEqual(1.0, rr.perf_consts.window_floor_ms(startup))
+
+    def test_property_parser_refuses_duplicate(self):
+        with self.assertRaises(rr.perf_consts.PerfConstError):
+            rr.perf_consts.property_budget_const('static long ThemeBudgetMs => 350; ThemeBudgetMs => 350;', 'ThemeBudgetMs')
 
 
 if __name__ == '__main__':

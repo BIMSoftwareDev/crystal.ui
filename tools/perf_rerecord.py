@@ -21,6 +21,7 @@ a missing or ambiguous anchor aborts before anything is written.
 
 import argparse
 import pathlib
+import os
 import re
 import json
 import subprocess
@@ -152,33 +153,8 @@ def collect(artifacts):
     return data
 
 
-def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch=135, watch_state='watch: clear'):
-    """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
-    # Recording line: previous label/date read from PERF.md itself.
-    m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
-                  r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
-                  r'against the same per-variant budget'
-                  + SEG_RE, t)
-    assert m, 'recording line'
-    label = label_arg or m.group(2)
-    date_str = date_arg or m.group(3)
-    seg = (f"Dark theme builds recorded {_f1(data['net10']['theme'][1])} ms "
-           f"and HighContrast {_f1(data['net10']['theme'][2])} ms "
-           f"on net10.0-windows against the same per-variant budget; "
-           f"first-ever HighContrast builds recorded {_f1(data['net10']['hc_first'])} ms, "
-           f"cache-hit Light builds {_f1(data['net10']['cache_hit'])} ms (report only); "
-           f"first window in a fresh process (report only): icons {_f1ms(data['net10']['fresh'][0])} ms, "
-           f"theme {_f1ms(data['net10']['fresh'][1])} ms, show {_f1ms(data['net10']['fresh'][2])} ms, "
-           f"total {_f1ms(data['net10']['fresh'][3])} ms (3-spawn ranges: icons {_f1ms(data['net10']['fresh_ranges'][0])} ms, theme {_f1ms(data['net10']['fresh_ranges'][1])} ms, show {_f1ms(data['net10']['fresh_ranges'][2])} ms, total {_f1ms(data['net10']['fresh_ranges'][3])} ms, round-24 F24-QA-07/F24-PERF-02 medians of 3 cold spawns, round-23 F23-PERF-02)")
-    t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
-                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
-                   r'against the same per-variant budget'
-                   + SEG_RE,
-                   f'run `{run_id}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
-    assert n == 1, 'recording line rewrite'
-    assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
-    assert t.count('first window in a fresh process') == 1, t.count('first window in a fresh process')
-
+def _rewrite_switch_segment(t, data, label, date_str, set_budget, pumped_watch, watch_state):
+    """Worst-of-reps / reps segment rewrite (round-28 F28-ARCH-04 extraction)."""
     # Worst-of-reps + first-ever switch beside the switch minima (F20-PERF-08/F20-PERF-07).
     _sr = data['net10']['set_reps']
     _pr = data['net10']['pumped_reps']
@@ -210,55 +186,87 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     t, n = re.subn(pat, lambda mm: f'recorded beside the minima in the summary; {worst_seg})' + mm.group(1), t, count=1, flags=re.S)
     assert n == 1, 'switch worst segment'
 
+    return t
+
+
+def _rewrite_144_segment(t, data, label):
+    """144-DPI resize rep segment rewrite (round-28 F28-ARCH-04 extraction)."""
     # 144-DPI Cards rep beside the resize budget (F20-PERF-07).
     seg144 = (f"One 144-DPI resize rep is reported in the summary but not asserted (round-20 F20-PERF-07; "
-              f"at the {label} recording it took {_f1ms(data['net10']['cards144'])} ms (net10.0-windows)).")
+              f"at {label} recording it took {_f1ms(data['net10']['cards144'])} ms (net10.0-windows)).")
     pat144 = (r'One 144-DPI resize rep is reported in the summary but not asserted \(round-20 F20-PERF-07'
               r'(?:; at the [^;]+ recording it took [\d./]+ ms(?: per leg \(net8/net10/net48\)| \(net10\.0-windows\)))?\)\.')
     t, n = re.subn(pat144, lambda mm: seg144, t, count=1)
     assert n == 1, 'cards 144 segment'
     assert t.count("One 144-DPI resize rep") == 1, t.count("One 144-DPI resize rep")
 
+    return t
+
+
+def _rewrite_spread_segment(t, data, label):
+    """Allocation-probe spreads segment rewrite (round-28 F28-ARCH-04 extraction)."""
     # Allocation spreads (round-21 F21-PERF-05): largest min-of-3 spread per leg.
-    spread_seg = (f" Allocation probe spreads at the {label} recording (largest min-of-3 spread across the six probed scenarios): "
+    spread_seg = (f" Allocation probe spreads at {label} recording (largest min-of-3 spread across the six probed scenarios): "
                   f"net10 {_f1a(data['net10']['spread_max'])} MB (report only, round-21 F21-PERF-05).")
     pat_spread = r' Allocation probe spreads at the .*?round-21 F21-PERF-05\)\.'
     t, n = re.subn(pat_spread, lambda mm: spread_seg, t, count=1)
     assert n == 1, 'alloc spread segment'
 
+    return t
+
+
+def _rewrite_warm_segment(t, data, label):
+    """Warm PackIcon.Search segment rewrite (round-28 F28-ARCH-04 extraction)."""
     # Warm PackIcon.Search (round-21 F21-PERF-07): report-only min-of-3 beside the cold-search bullet.
     _warm_hits = data['net10']['warm_search'][0]
-    warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at the {label} recording ({int(_warm_hits)} hits): "
+    warm_seg = (f" Warm `PackIcon.Search` min-of-3 for the same query at {label} recording ({int(_warm_hits)} hits): "
                 f"{_f1ms(data['net10']['warm_search'][1])} ms (net10.0-windows, report only, round-21 F21-PERF-07).")
     pat_warm = r' Warm `PackIcon\.Search` min-of-3 .*?round-21 F21-PERF-07\)\.'
     t, n = re.subn(pat_warm, lambda mm: warm_seg, t, count=1)
     assert n == 1, 'warm search segment'
+    return t
+
+
+def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch=135, watch_state='watch: clear'):
+    """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
+    # Recording line: previous label/date read from PERF.md itself.
+    m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
+                  r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
+                  r'against the same per-variant budget'
+                  + SEG_RE, t)
+    assert m, 'recording line'
+    label = label_arg or m.group(2)
+    label = re.sub(r'\s+recording$', '', label)
+    date_str = date_arg or m.group(3)
+    seg = (f"Dark theme builds recorded {_f1(data['net10']['theme'][1])} ms "
+           f"and HighContrast {_f1(data['net10']['theme'][2])} ms "
+           f"on net10.0-windows against the same per-variant budget; "
+           f"first-ever HighContrast builds recorded {_f1(data['net10']['hc_first'])} ms, "
+           f"cache-hit Light builds {_f1(data['net10']['cache_hit'])} ms (report only); "
+           f"first window in a fresh process (report only): icons {_f1ms(data['net10']['fresh'][0])} ms, "
+           f"theme {_f1ms(data['net10']['fresh'][1])} ms, show {_f1ms(data['net10']['fresh'][2])} ms, "
+           f"total {_f1ms(data['net10']['fresh'][3])} ms (3-spawn ranges: icons {_f1ms(data['net10']['fresh_ranges'][0])} ms, theme {_f1ms(data['net10']['fresh_ranges'][1])} ms, show {_f1ms(data['net10']['fresh_ranges'][2])} ms, total {_f1ms(data['net10']['fresh_ranges'][3])} ms, round-24 F24-QA-07/F24-PERF-02 medians of 3 cold spawns, round-23 F23-PERF-02)")
+    t, n = re.subn(r'run `\d+` \(commit `[^`]+`, .+?, \d{4}-\d{2}-\d{2}; Dark theme builds recorded '
+                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
+                   r'against the same per-variant budget'
+                   + SEG_RE,
+                   f'run `{run_id}` (commit `{full}`, {label}, {date_str}; {seg}', t, count=1)
+    assert n == 1, 'recording line rewrite'
+    assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
+    assert t.count('first window in a fresh process') == 1, t.count('first window in a fresh process')
+
+    t = _rewrite_switch_segment(t, data, label, date_str, set_budget, pumped_watch, watch_state)
+    t = _rewrite_144_segment(t, data, label)
+    t = _rewrite_spread_segment(t, data, label)
+    t = _rewrite_warm_segment(t, data, label)
     assert t.count("Allocation probe spreads at") == 1, t.count("Allocation probe spreads at")
     assert t.count("Warm `PackIcon.Search` min-of-3") == 1, t.count("Warm `PackIcon.Search` min-of-3")
     assert t.count("SetTheme reps recorded at") == 1, t.count("SetTheme reps recorded at")
     assert t.count("pumped reps recorded at") == 1, t.count("pumped reps recorded at")
     return t, label, date_str
 
-def _validate_measurements(data, tests_src):
-    """Budget/offender validation + watch state (round-26 F26-ARCH-05
-    extraction from main; round-27 F27-ARCH-04: the consecutive-raised
-    watch state and its warning live here too): returns (headrooms,
-    set_budget, pumped_watch, watch_raised, warnings, watch_state);
-    main prints warnings and headrooms in the original order."""
-    theme_m = re.search(r'ThemeBudgetMs => (\d+);', tests_src)
-    assert theme_m, 'ThemeBudgetMs property'
-    theme_budgets = [int(theme_m.group(1))]
-    ceil_m = re.search(r'WindowCeilingMs\s*=>\s*ThemeBudgetMs\s*/\s*(\d+)', tests_src)
-    assert ceil_m, 'WindowCeilingMs divisor'
-    ceilings = [b // int(ceil_m.group(1)) for b in theme_budgets]
-
-
-    for _k in ('icons_alloc', 'cards_alloc', 'switch_alloc'):
-        assert data['net10'][_k] > 0, _k
-    assert data['net10']['theme_alloc'][0] > 0
-    assert data['net10']['theme_alloc'][1] > 0
-    assert data['net10']['hc_alloc'] > 0
-
+def _headroom_map(data, tests_src, theme_budgets, ceilings):
+    """Headroom map from the collected timings (round-28 F28-ARCH-04 extraction)."""
     theme = [data[l]['theme'][0] for l in LEGS]
     window = _col(data, 'window')
     H = {
@@ -281,6 +289,55 @@ def _validate_measurements(data, tests_src):
         'a_cards': _hr(budget_const(tests_src, 'CardsAllocBudgetMb') / data['net10']['cards_alloc']),
         'a_switch': _hr(budget_const(tests_src, 'ThemeSwitchAllocBudgetMb') / data['net10']['switch_alloc']),
     }
+    return H
+
+
+def _watch_state_and_warnings(data, tests_src, _set_budget):
+    """Watch warnings + durable watch state (round-28 F28-ARCH-04 extraction)."""
+    warnings = []
+    _set_over = [sum(1 for _v in _dir if _v >= _set_budget) for _dir in data['net10']['set_reps']]
+    _pumped_watch = int(0.9 * budget_const(tests_src, 'ThemeSwitchBudgetMs'))
+    _watch_raised = any(_c >= 2 for _c in _set_over) or max(data['net10']['switch']) > _pumped_watch
+    if any(_c >= 2 for _c in _set_over):
+        warnings.append(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
+    if max(data['net10']['switch']) > _pumped_watch:
+        warnings.append(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
+    # Round-26 F26-PERF-02: previous state parses from the durable-state
+    # segment anchor in PERF.md itself, so the consecutive-raised state and
+    # its warning are computed here with the other watch warnings instead
+    # of printing inside the render tail (round-27 F27-ARCH-04).
+    _perf_text = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
+    _pw_all = re.findall(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", _perf_text)
+    assert len(_pw_all) == 1, ('prev watch state', len(_pw_all))
+    _prev_watch_raised = _pw_all[0] == 'watch: raised'
+    _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
+                    if (_watch_raised and _prev_watch_raised)
+                    else ('watch: raised' if _watch_raised else 'watch: clear'))
+    if _watch_raised and _prev_watch_raised:
+        warnings.append('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
+    return warnings, _pumped_watch, _watch_raised, _watch_state
+
+
+def _validate_measurements(data, tests_src):
+    """Budget/offender validation + watch state (round-26 F26-ARCH-05
+    extraction from main; round-27 F27-ARCH-04: the consecutive-raised
+    watch state and its warning live here too): returns (headrooms,
+    set_budget, pumped_watch, watch_raised, warnings, watch_state);
+    main prints warnings and headrooms in the original order."""
+    try:
+        theme_budgets = [perf_consts.property_budget_const(tests_src, 'ThemeBudgetMs')]
+        ceilings = [b // perf_consts.window_ceiling_divisor(tests_src) for b in theme_budgets]
+    except perf_consts.PerfConstError as exc:
+        raise AssertionError(str(exc)) from exc
+
+
+    for _k in ('icons_alloc', 'cards_alloc', 'switch_alloc'):
+        assert data['net10'][_k] > 0, _k
+    assert data['net10']['theme_alloc'][0] > 0
+    assert data['net10']['theme_alloc'][1] > 0
+    assert data['net10']['hc_alloc'] > 0
+
+    H = _headroom_map(data, tests_src, theme_budgets, ceilings)
     _offenders = [k for k, v in H.items() if float(v.replace(X, '')) < 1.0]
     _set_budget = budget_const(tests_src, 'ThemeSwitchSetThemeBudgetMs')
     for _l in LEGS:
@@ -312,26 +369,7 @@ def _validate_measurements(data, tests_src):
     # survives segment replacement; two consecutive raised recordings open a
     # budget-review slice; budgets are never raised for slow pools. The pumped
     # threshold derives from the switch budget (0.9x = 135 ms at 150 ms).
-    warnings = []
-    _set_over = [sum(1 for _v in _dir if _v >= _set_budget) for _dir in data['net10']['set_reps']]
-    _pumped_watch = int(0.9 * budget_const(tests_src, 'ThemeSwitchBudgetMs'))
-    _watch_raised = any(_c >= 2 for _c in _set_over) or max(data['net10']['switch']) > _pumped_watch
-    if any(_c >= 2 for _c in _set_over):
-        warnings.append(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
-    if max(data['net10']['switch']) > _pumped_watch:
-        warnings.append(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
-    # Round-26 F26-PERF-02: previous state parses from the durable-state
-    # segment anchor in PERF.md itself, so the consecutive-raised state and
-    # its warning are computed here with the other watch warnings instead
-    # of printing inside the render tail (round-27 F27-ARCH-04).
-    _perf_text = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
-    _pwm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", _perf_text)
-    _prev_watch_raised = bool(_pwm and _pwm.group(1) == 'watch: raised')
-    _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
-                    if (_watch_raised and _prev_watch_raised)
-                    else ('watch: raised' if _watch_raised else 'watch: clear'))
-    if _watch_raised and _prev_watch_raised:
-        warnings.append('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
+    warnings, _pumped_watch, _watch_raised, _watch_state = _watch_state_and_warnings(data, tests_src, _set_budget)
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     
     return H, _set_budget, _pumped_watch, _watch_raised, warnings, _watch_state
@@ -399,13 +437,14 @@ def _render_rows(lines, data, H, tests_src):
 
     # Round-19 scenarios (F20-PERF-03): update the rows when present, insert
     # them after the TreeView settle row when a PERF.md predates the rows.
+    _tree_total, _tree_realized = perf_consts.tree_shape(tests_src)
     NEW_ROWS = [
         ('Full icon set materialized', 'fset', 'FullIconSetBudgetMs',
          'Full icon set materialized (every kind parsed, transformed and frozen once)'),
         ('PackIcon.Search` first call', 'isearch', 'IconSearchFirstCallBudgetMs',
          '`PackIcon.Search` first call (cold reflection index build)'),
         ('TreeView checkbox cascade on realized tree', 'cascade', 'TreeViewCascadeBudgetMs',
-         'TreeView checkbox cascade on realized tree (610-node tree; one root, 61 realized nodes, per rep)'),
+         f'TreeView checkbox cascade on realized tree ({_tree_total}-node tree; one root, {_tree_realized} realized nodes, per rep)'),
     ]
     text_now = chr(10).join(lines)
     missing = [(label, key, hc, rowlabel) for label, key, hc, rowlabel in NEW_ROWS if label not in text_now]
@@ -455,7 +494,7 @@ def _render_counts(t, cov, branch_cov, label):
     # paragraph's historical 1.10.0 quote has a different shape and is never
     # rewritten. Keep this pattern byte-identical to the gate's in
     # tools/bump_version.py (_perf_floor_problems).
-    _cov_matches = list(re.finditer(r'([\d.]+) % \(net10\.0-windows; branch coverage ([\d.]+) %\)', t))
+    _cov_matches = list(re.finditer(perf_consts.COVERAGE_RE, t))
     assert len(_cov_matches) == 1, ('coverage recording sentence', len(_cov_matches))
     mm = _cov_matches[0]
     t = t[:mm.start()] + f"{cov[0]:.1f} % (net10.0-windows; branch coverage {branch_cov[0]:.1f} %)" + t[mm.end():]
@@ -467,11 +506,10 @@ def _render_counts(t, cov, branch_cov, label):
 
     counts = [count_names(f'.github/test-names/test-results-{l}.txt') for l in LEGS]
     logic_count = count_names('.github/test-names/test-results-logic.txt')
-    short_label = re.sub(r' harvest CI run$', '', label)
+    short_label = re.sub(r' (?:harvest CI run|recording)$', '', label)
     # Round-27 F27-PERF-01: exactly-one anchored counts sentence, same pattern
     # shape as the gate's in tools/bump_version.py (_perf_rep_problems).
-    cnt_matches = list(re.finditer(r'\(\d+ net10\.0-windows at (?:the )?[^,]+ recording, '
-                                   r'plus the plain-net10\.0 LogicTests suite of \d+ cases', t))
+    cnt_matches = list(re.finditer(perf_consts.COUNTS_RE, t))
     assert len(cnt_matches) == 1, ('test-count sentence', len(cnt_matches))
     mm = cnt_matches[0]
     t = t[:mm.start()] + (f"({counts[0]} net10.0-windows "
@@ -503,26 +541,49 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
     return t, bom, p, label, date_str, counts, logic_count
 
 
+def _repo_slug():
+    """The gh --repo slug the way the gate derives it (round-28 F28-PERF-05):
+    GITHUB_REPOSITORY env first, then the origin remote; None if neither."""
+    slug = os.environ.get('GITHUB_REPOSITORY') or None
+    if not slug:
+        remote = subprocess.run(['git', 'remote', 'get-url', 'origin'], cwd=ROOT,
+                                capture_output=True, text=True).stdout.strip()
+        slug_m = re.search(r'github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$', remote)
+        if slug_m:
+            slug = f'{slug_m.group(1)}/{slug_m.group(2)}'
+    return slug
+
+
 def _probe_run(run_id):
-    """Round-27 F27-OPS-01: refuse to cite a run that is not a CI run at HEAD."""
-    import subprocess as _sp
+    """Round-27 F27-OPS-01 probe, strengthened round-28 F28-PERF-05 to mirror
+    the gate's run verification: databaseId equality, CI workflow, headSha at
+    HEAD, and at least one Test job with every Test job concluded success."""
+    _args = ['gh', 'run', 'view', str(run_id), '--json', 'databaseId,headSha,workflowName,jobs']
+    _slug = _repo_slug()
+    if _slug:
+        _args += ['--repo', _slug]
     try:
-        _probe = _sp.run(['gh', 'run', 'view', str(run_id), '--repo', 'BIMSoftwareDev/crystal.ui',
-                          '--json', 'workflowName,headSha'], capture_output=True, text=True)
+        _probe = subprocess.run(_args, capture_output=True, text=True)
     except OSError:
         raise SystemExit('error: gh not found on PATH - the PERF re-record run id is probed with gh before anything is written (round-27 F27-OPS-01)')
-    _wf = _sha = ''
+    _data = {}
     if _probe.returncode == 0:
         try:
             _data = json.loads(_probe.stdout)
-            _wf, _sha = str(_data.get('workflowName', '')), str(_data.get('headSha', ''))
         except ValueError:
-            pass
+            _data = {}
+    _wf = str(_data.get('workflowName', ''))
     if 'CI' not in _wf:
         raise SystemExit(f'error: run {run_id} is not a CI run (workflowName={_wf!r}); re-record from the CI run at HEAD (round-27 F27-OPS-01)')
-    _head = _sp.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    _head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    _sha = str(_data.get('headSha', ''))
     if not _head or _sha.lower() != _head.lower():
         raise SystemExit(f'error: run {run_id} headSha {_sha} != HEAD {_head} - re-record from the CI run at HEAD (round-27 F27-OPS-01)')
+    if _data.get('databaseId') != int(run_id):
+        raise SystemExit(f'error: run {run_id} databaseId {_data.get("databaseId")} != the requested run id - re-record from the CI run at HEAD (round-28 F28-PERF-05)')
+    _test_jobs = [j for j in (_data.get('jobs') or []) if str(j.get('name', '')).startswith('Test (')]
+    if not _test_jobs or not all(str(j.get('conclusion', '')).lower() == 'success' for j in _test_jobs):
+        raise SystemExit(f'error: run {run_id} Test jobs are not all green ({[(j.get("name"), j.get("conclusion")) for j in _test_jobs]}); the gate refuses a recording whose Test leg failed (round-28 F28-PERF-05)')
 
 
 def main():

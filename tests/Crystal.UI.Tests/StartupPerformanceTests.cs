@@ -19,9 +19,9 @@ namespace Crystal.UI.Tests;
 
 /// <summary>
 /// Cold start budget: parsing Icons.json (2.9 MB after trimming) and building the theme.
-/// Every measurement warms up first (untimed) and then takes the minimum of three timed runs —
+/// Every measurement warms up first (untimed) and then takes the minimum of three timed runs (theme switch: five timed reps after a discarded settle rep) —
 /// a single stopwatch reading on a shared runner measures the loudest neighbour, not the library
-/// (round-6 F6-QA-12, F6-PERF-04). The theme measurement clears the per-thread shared-dictionary
+/// (round-6 F6-QA-12, F6-PERF-04). The theme measurement clears the process-wide shared-dictionary (round-16 F16-ARCH-05)
 /// cache before each timed build (F6-PERF-05), so the XAML parse the first theme in a process
 /// pays is measured, whatever ran before it.
 /// Budgets are set from the values recorded in <c>docs/PERF.md</c> (windows-2025) with a wide
@@ -34,7 +34,7 @@ namespace Crystal.UI.Tests;
 /// cards 24 MB, theme switch 6 MB; TreeView absent-pending settle: 250 ms charter assert (750 ms rerun-guidance ceiling).
 /// The window budget is relative with an absolute cap (round-6 F6-QA-03, F6-PERF-02, retuned
 /// round-9 F9-PERF-01): a window must cost less than half of the theme build measured in the same
-/// run AND less than ThemeBudget/4 (50/87/50 ms), so a window that secretly rebuilt the theme
+/// run AND less than ThemeBudget/4 (87 ms = ThemeBudgetMs/4 on net10), so a window that secretly rebuilt the theme
 /// fails on every framework while a fast runner cannot flake on a near-zero floor. The window timing is ApplyTemplate plus a Measure/Arrange pass —
 /// not a real Show/render, whose layered-window price stays unmeasured (docs/PERF.md).
 /// The actual milliseconds go to the test output and to one <c>startup-perf-*.md</c> file per

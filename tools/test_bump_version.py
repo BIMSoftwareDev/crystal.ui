@@ -1451,6 +1451,59 @@ class CheckEndToEndTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Assembly-size drift', result.stdout + result.stderr)
 
+    def test_perf_floor_quote_second_in_section_fails(self):
+        # Round-28 F28-PERF-06: the floor quote anchors to the coverage-floors
+        # section - a later raised-to value inside it is no longer the floor.
+        def mutate(text):
+            _old = 'raised to 64.0 % at the slice 23-B re-record'
+            assert _old in text
+            return text.replace(_old, _old + ' and raised to 99.0 % later', 1)
+        result = self._perf_case('perffloorquote', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('coverage-floor drift', result.stdout + result.stderr)
+
+    def test_perf_cache_entries_duplicate_fails(self):
+        # Round-28 F28-PERF-06: the snapshot-cache entry count anchors exactly once.
+        def mutate(text):
+            _old = '(hit-refresh, 64 entries)'
+            assert text.count(_old) == 1, text.count(_old)
+            return text.replace(_old, _old + ' ' + _old, 1)
+        result = self._perf_case('perfcache2x', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('snapshot-cache entry count drift', result.stdout + result.stderr)
+
+    def test_perf_watch_token_duplicate_fails(self):
+        # Round-28 F28-PERF-06: the durable watch token anchors exactly once.
+        def mutate(text):
+            _old = 'durable state round-25 F25-PERF-01: watch: clear'
+            assert text.count(_old) == 1, text.count(_old)
+            return text.replace(_old, _old + '; ' + _old, 1)
+        result = self._perf_case('perfwatch2x', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('watch token must match exactly once', result.stdout + result.stderr)
+
+    def test_perf_run_citation_duplicate_fails(self):
+        # Round-28 F28-PERF-06: the opening run citation anchors exactly once.
+        def mutate(text):
+            _new, _n = re.subn(r'run `(\d{6,})`', r'run `\1` run `\1`', text, count=1)
+            assert _n == 1
+            return _new
+        result = self._perf_case('perfrun2x', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('run citation must match exactly once', result.stdout + result.stderr)
+
+    def test_pin_only_reorder_is_not_pin_only(self):
+        # Round-28 F28-PERF-08: the pin-only comparison is ordered - swapped
+        # lines are a measurement change, only semver bumps ride free.
+        _orig = bv._diff_lines
+        try:
+            bv._diff_lines = lambda recorded, path: ['-Foo();', '-Bar();', '+Bar();', '+Foo();']
+            self.assertFalse(bv._pin_only_changed('deadbeef', 'src/Crystal.UI.Demo/Views/CardView.xaml'))
+            bv._diff_lines = lambda recorded, path: ['-<Version>2.3.9</Version>', '+<Version>2.3.10</Version>']
+            self.assertTrue(bv._pin_only_changed('deadbeef', 'src/Crystal.UI/Crystal.UI.csproj'))
+        finally:
+            bv._diff_lines = _orig
+
     def test_card_golden_ancestry_pre_bump_harvest_fails_e2e(self):
         # Round-28 F28-QA-07: goldens committed before the announcement change redden
         # --check on the ancestry gate through the full subprocess path.

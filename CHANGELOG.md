@@ -12,6 +12,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 - Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53197025187 at `30424f1` (slice 28-C commit `30424f1`; slice PERF CI run 53198263387 FULL).
 - Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
 
+- Tag `v2.3.12` points at `218901a`, the post-bump card harvest commit on top of Release `73e56d7` and slice `30424f1` (card goldens and docs/3.png harvested from run 53199218054 at the bump commit, per the bump-first ordering; see AUDIT round28 section 5, 28-C entry); it was not moved after publication.
+
 ## [2.3.11] — 2027-01-01
 
 ### Changed

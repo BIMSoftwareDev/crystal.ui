@@ -31,7 +31,6 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Light);
-                SettleDemoView(name);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -68,7 +67,6 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Dark);
-                SettleDemoView(name);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -104,7 +102,6 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.HighContrast);
-                SettleDemoView(name);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -135,7 +132,6 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, variant, 480);
-                SettleDemoView(name);
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -149,20 +145,6 @@ public class DemoViewGoldenTests
             VisualBaseline.FolderDir("views-narrow"),
             name.ToLowerInvariant() + "-narrow" + (variant == CrystalThemeVariant.Dark ? "-dark" : string.Empty),
             png!);
-    }
-
-    /// <summary>Round-27 F27-QA-01 settle discipline: drain Background-priority
-    /// realization (templates, virtualization, deferred bindings) before rendering,
-    /// mirroring the shell goldens. The Actionbar, ScrollViewer and Snackbar demo
-    /// pockets carry time-based content (transient messages, fading scrollbars):
-    /// pumping advanced it by a wall-clock-variable amount and flipped those
-    /// goldens between runs 53142374310 and 53142843400, so they render at t=0
-    /// exactly as before this slice (see the drift ledger in
-    /// docs/EXECUTED-COVERAGE.md).</summary>
-    private static void SettleDemoView(string name)
-    {
-        if (name is not ("Actionbar" or "ScrollViewer" or "Snackbar"))
-            StaRunner.PumpBackgroundPasses(2);
     }
 
     [Fact]

@@ -34,10 +34,10 @@ The golden matrix deliberately leaves these pockets unrendered rather than payin
 
 Every harvested golden refresh records pocket drifts that were left uncopied, with disposition and expiry version below; a copied drift needs no ledger row.
 
-- `shell/mainwindow-dark`: 424 differing pixels in the theme-toggle corner in run 53121854139, left uncopied at 666bf4c. Disposition: demo-view settle waits landed in slice 27-A; re-run proof at the slice CI run. Expires at 2.4.0.
+- `shell/mainwindow-dark`: 424 differing pixels in the theme-toggle corner in run 53121854139, left uncopied at 666bf4c. Disposition: a background-pump settle trial in slice 27-A was reverted after runs 53142374310, 53142843400 and 53143427333 showed pumping destabilizes time-based and virtualized demo pockets (DataGrid flipped 43309 differing pixels between the last two runs); the identical 424-pixel shell drift persisted unchanged in run 53143427333. Expires at 2.4.0.
 - `views/input` and `views-dark/input`: 40 differing pixels in run 53121854139, left uncopied. Disposition: superseded by the F27-UXW-02 text change and its harvest in slice 27-A. Expires at 2.4.0.
 
-- `views/actionbar`, `views/scrollviewer`, `views/snackbar` (every theme): time-based demo content renders at t=0 without settle passes; background pumping advanced the animations by variable amounts in runs 53142374310 and 53142843400 (Actionbar 2068 differing pixels, Snackbar dark 6017). Expires at 2.4.0.
+- Demo-view settle trial (reverted in slice 27-A): two background passes before rendering changed 13 views in run 53142374310, flipped Actionbar/ScrollViewer/Snackbar between runs 53142374310 and 53142843400 (2068/1711/6017 differing pixels), and flipped DataGrid between runs 53142843400 and 53143427333 (43309 differing pixels) - detached-root rendering plus time-based demo content makes pumped cycles wall-clock-variable, so demo views render at t=0 exactly as before the slice. Expires at 2.4.0.
 
 ### Snapshot-only triage (round-22 F22-ARCH-06)
 

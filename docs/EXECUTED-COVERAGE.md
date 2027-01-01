@@ -124,7 +124,6 @@ ExpanderTogglePlacement
 FirstValidationErrorConverter
 FocusVisual
 Fonts
-GroupBoxAssist
 GroupBoxHeaderCornerRadiusConverter
 IModalHost
 ISnackbarMessageQueue
@@ -194,7 +193,6 @@ TagSize
 TextBlockAssist
 TextBoxSize
 TextBoxState
-TextVisibilityConverter
 ToolTipAlignment
 ToolTipMaxWidthResolverConverter
 ToolTipObjectResolverConverter

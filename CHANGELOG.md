@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.12] — 2027-01-01
+
+### Changed
+
+- Performance records now read every budget, tree shape and sentence shape from one shared parser, so the gate and the recorder cannot drift apart on a comment line; the recording probe also mirrors the gate run checks (same run id, same head, green Test jobs) before a single number is rewritten, and the caveat now states the theme-switch five-rep minimum and the report-only triples it previously omitted (round-28 F28-PERF-01, F28-PERF-02, F28-PERF-03, F28-PERF-04, F28-PERF-05, F28-PERF-06, F28-PERF-08, F28-PERF-09, F28-ARCH-02, F28-ARCH-04, F28-ARCH-05).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53197025187 at `30424f1` (slice 28-C commit `30424f1`; slice PERF CI run 53198263387 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.11] — 2027-01-01
 
 ### Changed

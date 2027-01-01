@@ -79,14 +79,25 @@ public sealed class VisualThemeRestoreInventoryTests
         // scope boundary cannot silently grow (the rationale stays no golden risk).
         var inScopeRoot = new HashSet<string>(StringComparer.Ordinal) { "StartupPerformanceTests.cs", "VisualRegressionTests.cs" };
         var outOfScopeThemed = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests"), "*.cs"))
+        var themedRoot = Path.Combine(root, "tests", "Crystal.UI.Tests");
+        foreach (var file in Directory.EnumerateFiles(themedRoot, "*.cs", SearchOption.AllDirectories))
         {
-            var name = Path.GetFileName(file);
-            if (inScopeRoot.Contains(name))
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            // Round-28 F28-QA-04: the census walks the whole root tree recursively
+            // (a themed Helpers/*.cs can no longer escape it), keyed by path
+            // relative to the test root; the Visual subtree keeps its own exact
+            // census above, so it stays out of this out-of-scope list.
+            var relative = Path.GetRelativePath(themedRoot, file).Replace('\\', '/');
+            if (relative.StartsWith("Visual/", StringComparison.Ordinal) || inScopeRoot.Contains(relative))
                 continue;
             var text = File.ReadAllText(file);
             if (ContainsThemeCall(text))
-                outOfScopeThemed.Add(name);
+                outOfScopeThemed.Add(relative);
         }
 
         outOfScopeThemed.Sort(StringComparer.Ordinal);
@@ -129,6 +140,7 @@ public sealed class VisualThemeRestoreInventoryTests
         // Round-25 F25-QA-03: a newline (or CRLF) before the '(' must not evade the detector.
         Assert.True(ContainsBareStaRun("StaRunner.Run\n(() => { });"));
         Assert.True(ContainsBareStaRun("StaRunner.Run\r\n(() => { });"));
+        Assert.Equal(2, CountBareStaRuns("StaRunner.Run\n(() => { }); StaRunner.Run (x);"));
 
         var root = RepoRoot();
         var files = Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests", "Visual"), "*.cs", SearchOption.AllDirectories)
@@ -157,12 +169,15 @@ public sealed class VisualThemeRestoreInventoryTests
         // is a ratchet ceiling (343 after the StartupPerformanceTests conversion) -
         // a new unbounded call site must adopt RunVisual/RunWithTimeout instead.
         var bareRunCount = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests"), "*.cs"))
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "tests", "Crystal.UI.Tests"), "*.cs", SearchOption.AllDirectories)
+            .Where(candidate => !candidate.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                .Any(segment => segment is "bin" or "obj")))
         {
-            bareRunCount += CountOccurrences(StripCommentsAndStrings(File.ReadAllText(file)), "StaRunner.Run(");
+            bareRunCount += CountBareStaRuns(File.ReadAllText(file));
         }
+
         Assert.True(bareRunCount <= 343,
-            $"Bare StaRunner.Run( census grew to {bareRunCount} in the root test files - convert the new call site to RunVisual/RunWithTimeout instead (round-27 F27-QA-07)");
+            $"Bare StaRunner.Run( census grew to {bareRunCount} in the recursive root test tree - convert the new call site to RunVisual/RunWithTimeout instead (round-27 F27-QA-07; round-28 F28-QA-04: whitespace-tolerant probe, recursive scope)");
 
         // Round-25 F25-QA-03: the wrapper body itself is pinned - RunVisual must
         // delegate to the 30 s RunWithTimeout, not degrade to the unbounded Run.
@@ -240,26 +255,38 @@ public sealed class VisualThemeRestoreInventoryTests
     /// <summary>True when the comment/string-stripped text calls StaRunner.Run( directly
     /// (not RunVisual/RunWithTimeout). Visual golden facts must use RunVisual so a hang
     /// fails loud with a named timeout instead of stalling the leg (round-24 F24-QA-04).</summary>
-    internal static bool ContainsBareStaRun(string source)
+    internal static bool ContainsBareStaRun(string source) => CountBareStaRuns(source) > 0;
+
+    /// <summary>Round-28 F28-QA-04: counts direct StaRunner.Run( call sites through
+    /// the same whitespace-tolerant, comment/string-stripped probe as the Visual
+    /// detector, so the bare census cannot be evaded by formatting (a newline or
+    /// spaces before the parenthesis counts exactly like the tight form).</summary>
+    internal static int CountBareStaRuns(string source)
     {
         var text = StripCommentsAndStrings(source);
+        var count = 0;
         var index = 0;
         while (index < text.Length)
         {
             var at = text.IndexOf("StaRunner.Run", index, StringComparison.Ordinal);
             if (at < 0)
-                return false;
+                break;
 
             var probe = at + "StaRunner.Run".Length;
             while (probe < text.Length && (text[probe] == ' ' || text[probe] == '\t' || text[probe] == '\r' || text[probe] == '\n'))
                 probe++;
             if (probe < text.Length && text[probe] == '(')
-                return true;
-
-            index = at + "StaRunner.Run".Length;
+            {
+                count++;
+                index = probe + 1;
+            }
+            else
+            {
+                index = at + "StaRunner.Run".Length;
+            }
         }
 
-        return false;
+        return count;
     }
 
     /// <summary>True when the comment/string-stripped text calls SetTheme or UseTheme,

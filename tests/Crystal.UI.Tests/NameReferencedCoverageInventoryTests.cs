@@ -94,12 +94,18 @@ public class NameReferencedCoverageInventoryTests
         // files live under templates/), and host-only code must not mask snapshot-only
         // surface if that ever changes.
         var texts = Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => Path.GetFileName(file) != "PublicApiSnapshotTests.cs" &&
-                           Path.GetFileName(file) != "NameReferencedCoverageInventoryTests.cs" &&
-                           !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                               .Any(segment => segment is "bin" or "obj") &&
-                           !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                               .Any(segment => segment == "Crystal.UI.TemplateHost"))
+            .Where(file =>
+            {
+                // Round-28 F28-QA-06: exclusions are repo-relative paths, not any
+                // file that happens to share a name or a path segment somewhere in
+                // the tree; bin/obj segments stay excluded as build output.
+                var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
+                return relative != "tests/Crystal.UI.Tests/PublicApiSnapshotTests.cs" &&
+                       relative != "tests/Crystal.UI.Tests/NameReferencedCoverageInventoryTests.cs" &&
+                       !relative.StartsWith("tests/Crystal.UI.TemplateHost/", StringComparison.Ordinal) &&
+                       !file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                           .Any(segment => segment is "bin" or "obj");
+            })
             .Select(file => StripCommentsAndStrings(File.ReadAllText(file)));
         var blob = string.Join("\n", texts);
 
@@ -162,6 +168,176 @@ public class NameReferencedCoverageInventoryTests
             Assert.Contains(name, computed);
         foreach (var pure in new[] { "DialogClosedEventHandler", "DialogClosingEventHandler", "DialogOpenedEventHandler", "DialogLevelType", "DialogHostControlOptions", "CrystalWindowBannerOptions" })
             Assert.DoesNotContain(pure, behavioral);
+        // Round-28 F28-QA-06: the three triage categories are pinned as explicit
+        // lists, so reclassifying a type between kinds (behavioral <-> shape-only)
+        // fails here even when the counts, the identity list and the sum stay green.
+        var expectedBehavioral = new[]
+        {
+            "BooleanConverter",
+            "CoalesceValueConverter",
+            "ContentToElementVerticalAlignmentConverter",
+            "CornerRadiusOffsetConverter",
+            "CrystalTabControl",
+            "CrystalTabControlAutomationPeer",
+            "CrystalWindowCommands",
+            "CrystalWindowCommandsItem",
+            "DataGridValueToVisibilityConverter",
+            "DialogHostOpenDialogCommandDataContextSource",
+            "DialogSession",
+            "ElevationMarginConverter",
+            "ExpanderHeaderCornerRadiusConverter",
+            "FirstValidationErrorConverter",
+            "GroupBoxHeaderCornerRadiusConverter",
+            "IModalHost",
+            "ISnackbarMessageQueue",
+            "InverseBooleanToVisibilityConverter",
+            "ListViewAssist",
+            "ListViewItemAssist",
+            "OverscrollBehavior",
+            "PasswordBoxAssist",
+            "ResizeGripAssist",
+            "ScrollViewerAssist",
+            "SnackbarMessageTypeConverter",
+            "TextBlockAssist",
+            "ToolTipMaxWidthResolverConverter",
+            "ToolTipObjectResolverConverter",
+            "TransitionAssist",
+            "TreeItemsCollapseDecorator",
+            "ValidationAssist",
+            "VerticalAlignmentConverter"
+        };
+        Assert.True(behavioral.SequenceEqual(expectedBehavioral, StringComparer.Ordinal),
+            $"Triage drift: behavioral candidate list differs from the pinned list. Only in doc: [{string.Join(", ", behavioral.Except(expectedBehavioral).Take(20))}]. Only pinned: [{string.Join(", ", expectedBehavioral.Except(behavioral).Take(20))}]");
+        var expectedEventArgs = new[]
+        {
+            "BannerClosingEventArgs",
+            "DialogClosedEventArgs",
+            "DialogClosingEventArgs",
+            "DialogOpenedEventArgs",
+            "DrawerClosedEventArgs",
+            "DrawerClosingEventArgs",
+            "DrawerOpenedEventArgs",
+            "NavigationItemSelectedEventArgs",
+            "SnackbarMessageEventArgs",
+            "TabItemClosedEventArgs",
+            "TabItemClosingEventArgs",
+            "TagClosingEventArgs",
+            "TreeViewItemCheckedChangedEventArgs",
+            "WillSelectNavigationItemEventArgs"
+        };
+        var computedEventArgs = computed.Where(n => n.EndsWith("EventArgs", StringComparison.Ordinal)).ToArray();
+        Assert.True(computedEventArgs.SequenceEqual(expectedEventArgs, StringComparer.Ordinal),
+            $"Triage drift: event-args list differs from the pinned list. Only computed: [{string.Join(", ", computedEventArgs.Except(expectedEventArgs).Take(20))}]. Only pinned: [{string.Join(", ", expectedEventArgs.Except(computedEventArgs).Take(20))}]");
+        var expectedShapeOnly = new[]
+        {
+            "AcceptButtonType",
+            "ActionbarAutomationPeer",
+            "Arc",
+            "BadgePlacementMode",
+            "BannerClosingEventHandler",
+            "BannerColor",
+            "BannerLayout",
+            "BannerSize",
+            "BannerVariant",
+            "BaseNavigationItem",
+            "Bottom",
+            "CheckBoxContentPlacement",
+            "CheckBoxSize",
+            "ComboBoxSize",
+            "ComboBoxState",
+            "CrystalButtonSize",
+            "CrystalDisplayPaletteColor",
+            "CrystalProgressSize",
+            "CrystalProgressVariant",
+            "CrystalTabSize",
+            "CrystalTabVariant",
+            "CrystalTreeSize",
+            "CrystalTreeVariant",
+            "CrystalWindowBannerOptions",
+            "DataGridDensity",
+            "DataGridHeaderPanel",
+            "DialogClosedEventHandler",
+            "DialogClosingEventHandler",
+            "DialogHostControlOptions",
+            "DialogLevelType",
+            "DialogOpenedEventHandler",
+            "DisplayPaletteBrushExtension",
+            "DividerHeaderPlacement",
+            "DividerLine",
+            "DividerLineStyle",
+            "Easings",
+            "ExpanderHeaderToggleButton",
+            "ExpanderToggleKind",
+            "ExpanderTogglePlacement",
+            "FocusVisual",
+            "Fonts",
+            "LabelPlacement",
+            "ListSortDirectionIndicator",
+            "MathOperation",
+            "NavigationItemSelectedCallback",
+            "NavigationItemSelectedEventHandler",
+            "NotSelectableNavigationItem",
+            "PackIconContainerColor",
+            "PackIconContainerShape",
+            "PackIconContainerSize",
+            "PackIconContainerSurface",
+            "PackIconContainerVariant",
+            "PackIconExtension",
+            "PackIconFlipOrientation",
+            "PackIconImageExtension",
+            "PackIconKindExtensions",
+            "Paddings",
+            "Palette",
+            "PaletteBrushExtension",
+            "PopupBoxPlacementMode",
+            "PopupEx",
+            "PopupOffsetAxis",
+            "PropertyChangeNotifier",
+            "RadioButtonContentPlacement",
+            "RadioButtonSize",
+            "ResizableTextBox",
+            "ResizeDirection",
+            "ResizeGripCorner",
+            "ResizeGripDirection",
+            "ResizeGripMode",
+            "ResizeGripSize",
+            "ResizeGripVariant",
+            "Right",
+            "ScrollBarPlacement",
+            "SecondLevelNavigationItem",
+            "Shadows",
+            "Sizes",
+            "SnackbarActionButtonPlacementMode",
+            "SnackbarAppearance",
+            "SnackbarHelper",
+            "SnackbarMessageEventHandler",
+            "SnackbarOptions",
+            "SnackbarPlacement",
+            "SnackbarSlideDirection",
+            "Snackbars",
+            "Spacing",
+            "Strokes",
+            "TabCloseButtonDisplay",
+            "TabItemExAutomationPeer",
+            "TagClosingEventHandler",
+            "TagSize",
+            "TextBoxSize",
+            "TextBoxState",
+            "ToolTipAlignment",
+            "ToolTipPlacement",
+            "ToolTipTimings",
+            "ToolTipVariant",
+            "TreeTrailingContentDisplay",
+            "WillSelectNavigationItemCallbackAsync",
+            "WillSelectNavigationItemEventHandler"
+        };
+        var computedShapeOnly = computed
+            .Where(n => !expectedBehavioral.Contains(n) && !n.EndsWith("EventArgs", StringComparison.Ordinal))
+            .OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.True(computedShapeOnly.SequenceEqual(expectedShapeOnly, StringComparer.Ordinal),
+            $"Triage drift: shape-only list differs from the pinned list. Only computed: [{string.Join(", ", computedShapeOnly.Except(expectedShapeOnly).Take(20))}]. Only pinned: [{string.Join(", ", expectedShapeOnly.Except(computedShapeOnly).Take(20))}]");
+        Assert.True(int.Parse(triage.Groups[2].Value) == expectedShapeOnly.Length,
+            $"Triage drift: doc quotes {triage.Groups[2].Value} other shape-only types, pinned list carries {expectedShapeOnly.Length}");
         Assert.NotEmpty(computed);
     }
 

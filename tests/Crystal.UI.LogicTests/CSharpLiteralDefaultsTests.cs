@@ -53,6 +53,48 @@ public sealed class CSharpLiteralDefaultsTests
         Assert.Equal("250", byName["Slow"]);
         Assert.Equal("800", byName["Long"]);
         Assert.Equal("2000", byName["ProgressIndeterminate"]);
+
+        // Round-28 F28-DSGN-01: the Crystal.ToolTip.* timing tokens are pinned
+        // against the ApplyDefaultServiceTimings parameter defaults (150/100/12000),
+        // so retuning either source alone fails here instead of silently splitting
+        // theme-driven tooltips from no-arg host-configured ones.
+        var tooltipTimings = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<sys:Int32 x:Key=\"Crystal\\.ToolTip\\.(InitialShowDelay|BetweenShowDelay|ShowDuration)\">(\\d+)</sys:Int32>"))
+        {
+            tooltipTimings[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        Assert.Equal(3, tooltipTimings.Count);
+        Assert.Equal("150", tooltipTimings["InitialShowDelay"]);
+        Assert.Equal("100", tooltipTimings["BetweenShowDelay"]);
+        Assert.Equal("12000", tooltipTimings["ShowDuration"]);
+        var assist = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Crystal.UI", "Controls", "ToolTipAssist.Properties.cs"));
+        var serviceDefaults = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(assist, "int (initialShowDelay|betweenShowDelay|showDuration) = (\\d+)"))
+        {
+            serviceDefaults[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        Assert.Equal(3, serviceDefaults.Count);
+        Assert.Equal(tooltipTimings["InitialShowDelay"], serviceDefaults["initialShowDelay"]);
+        Assert.Equal(tooltipTimings["BetweenShowDelay"], serviceDefaults["betweenShowDelay"]);
+        Assert.Equal(tooltipTimings["ShowDuration"], serviceDefaults["showDuration"]);
+
+        // Round-28 F28-DSGN-02: the easing tokens are pinned by element type and
+        // EasingMode (count 5), so a curve retune cannot silently rename the feel
+        // of every storyboard that consumes the token (end-state goldens cannot see it).
+        var easings = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<(CubicEase|SineEase|QuadraticEase) x:Key=\"Crystal\\.Easing\\.([A-Za-z]+)\" EasingMode=\"([A-Za-z]+)\""))
+        {
+            easings[match.Groups[2].Value] = match.Groups[1].Value + "/" + match.Groups[3].Value;
+        }
+
+        Assert.Equal(5, easings.Count);
+        Assert.Equal("CubicEase/EaseOut", easings["Standard"]);
+        Assert.Equal("SineEase/EaseOut", easings["Decelerate"]);
+        Assert.Equal("CubicEase/EaseIn", easings["Accelerate"]);
+        Assert.Equal("CubicEase/EaseOut", easings["SmartHint"]);
+        Assert.Equal("QuadraticEase/EaseOut", easings["Quadratic"]);
     }
 
     [Fact]

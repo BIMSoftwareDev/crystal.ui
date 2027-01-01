@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
@@ -63,16 +64,30 @@ internal static class StaRunner
     public static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
     {
         var frame = new DispatcherFrame();
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var timedOut = 0;
+        // Round-28 F28-QA-04: a watchdog thread owns the 15 s wall clock and the
+        // loop only polls its flag between frames, so the budget no longer depends
+        // on cooperative deadline checks inside the pumped callbacks themselves.
+        using var watchdog = new Timer(
+            _ =>
+            {
+                Interlocked.Exchange(ref timedOut, 1);
+                dispatcher.BeginInvoke(DispatcherPriority.Normal, () => frame.Continue = false);
+            },
+            null,
+            TimeSpan.FromSeconds(15),
+            Timeout.InfiniteTimeSpan);
         var deadline = DateTime.UtcNow.AddSeconds(15);
-        for (var i = 0; i < 5000 && !condition() && DateTime.UtcNow < deadline; i++)
+        for (var i = 0; i < 5000 && !condition() && Volatile.Read(ref timedOut) == 0 && DateTime.UtcNow < deadline; i++)
         {
-            Dispatcher.CurrentDispatcher.BeginInvoke(
+            dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
                 () => frame.Continue = false);
             Dispatcher.PushFrame(frame);
             frame.Continue = true;
             if (!condition())
-                System.Threading.Thread.Sleep(5);
+                Thread.Sleep(5);
         }
 
         Assert.True(condition(), state is null ? because : $"{because} [{state()}]");
@@ -83,51 +98,84 @@ internal static class StaRunner
     public static void PumpFrames(int count)
     {
         var frame = new DispatcherFrame();
+        var dispatcher = Dispatcher.CurrentDispatcher;
         var remaining = count;
-        var timedOut = false;
-        var deadline = DateTime.UtcNow.AddSeconds(15);
+        var timedOut = 0;
+        var completed = 0;
+        // Round-28 F28-QA-04: the 15 s budget is owned by a watchdog thread (the
+        // Task.WhenAny shape RunWithTimeout already uses), not by a deadline
+        // re-read inside Tick, which a wedged Background callback never reaches.
+        using var watchdog = new Timer(
+            _ =>
+            {
+                if (Volatile.Read(ref completed) != 0)
+                    return;
+                Interlocked.Exchange(ref timedOut, 1);
+                dispatcher.BeginInvoke(DispatcherPriority.Normal, () => frame.Continue = false);
+            },
+            null,
+            TimeSpan.FromSeconds(15),
+            Timeout.InfiniteTimeSpan);
         void Tick()
         {
-            if (DateTime.UtcNow > deadline)
-            {
-                timedOut = true;
-                frame.Continue = false;
-                return;
-            }
-
             if (--remaining <= 0)
             {
+                Interlocked.Exchange(ref completed, 1);
                 frame.Continue = false;
                 return;
             }
 
-            Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+            dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
         }
 
-        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
+        dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(Tick));
         Dispatcher.PushFrame(frame);
-        Assert.True(!timedOut && remaining <= 0,
-            "PumpFrames did not drain within its 15 s wall-clock budget (round-27 F27-QA-07)");
+        Interlocked.Exchange(ref completed, 1);
+        Assert.True(timedOut == 0 && remaining <= 0,
+            "PumpFrames did not drain within its 15 s watchdog budget (round-27 F27-QA-07; round-28 F28-QA-04)");
     }
 
     /// <summary>Pumps a fixed number of Background passes, optionally acting after each pass
     /// (round-19 F19-QA-03: the one shared implementation).</summary>
     public static void PumpBackgroundPasses(int passes, Action? afterPass = null)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        for (var i = 0; i < passes && DateTime.UtcNow <= deadline; i++)
+        var dispatcher = Dispatcher.CurrentDispatcher;
+        var timedOut = 0;
+        var completed = 0;
+        DispatcherFrame? currentFrame = null;
+        // Round-28 F28-QA-04: watchdog-owned 15 s budget (see PumpFrames); the loop
+        // polls the flag between passes instead of only before each PushFrame.
+        using var watchdog = new Timer(
+            _ =>
+            {
+                if (Volatile.Read(ref completed) != 0)
+                    return;
+                Interlocked.Exchange(ref timedOut, 1);
+                var frame = Volatile.Read(ref currentFrame);
+                if (frame is not null)
+                    dispatcher.BeginInvoke(DispatcherPriority.Normal, () => frame.Continue = false);
+            },
+            null,
+            TimeSpan.FromSeconds(15),
+            Timeout.InfiniteTimeSpan);
+        for (var i = 0; i < passes && Volatile.Read(ref timedOut) == 0; i++)
         {
             var frame = new DispatcherFrame();
-            Dispatcher.CurrentDispatcher.BeginInvoke(
+            Volatile.Write(ref currentFrame, frame);
+            dispatcher.BeginInvoke(
                 DispatcherPriority.Background,
                 () => frame.Continue = false);
             Dispatcher.PushFrame(frame);
+            Volatile.Write(ref currentFrame, null);
+            if (Volatile.Read(ref timedOut) != 0)
+                break;
             frame.Continue = true;
             afterPass?.Invoke();
         }
 
-        Assert.True(DateTime.UtcNow <= deadline,
-            "PumpBackgroundPasses exceeded its 15 s wall-clock budget (round-27 F27-QA-07)");
+        Interlocked.Exchange(ref completed, 1);
+        Assert.True(timedOut == 0,
+            "PumpBackgroundPasses exceeded its 15 s watchdog budget (round-27 F27-QA-07; round-28 F28-QA-04)");
     }
 
     private static Dispatcher Start()

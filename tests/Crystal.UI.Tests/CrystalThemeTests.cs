@@ -58,6 +58,16 @@ public class CrystalThemeTests
             Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Actionbar]));
             Assert.Equal(8 * 1.4, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.ActionbarValue]), 6);
 
+            // Round-28 F28-DSGN-03: at base 20 (md 16, lg 20) the caps bind, so an
+            // upward cap retune that the base-8 table above cannot see fails here.
+            var capped = new CrystalTheme(CrystalThemeVariant.Light, baseRadius: 20, includeControls: false);
+            Assert.Equal(new CornerRadius(10), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.ButtonXs]));
+            Assert.Equal(new CornerRadius(12), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.ButtonSm]));
+            Assert.Equal(new CornerRadius(15), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.ButtonRingCompact]));
+            Assert.Equal(new CornerRadius(8), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.TagSm]));
+            Assert.Equal(new CornerRadius(10), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.Tag]));
+            Assert.Equal(new CornerRadius(13), Assert.IsType<CornerRadius>(capped[CrystalThemeKeys.Radius.TagRing]));
+
             // The default base itself is pinned at 6 (the 8.4 consts and the 12.0
             // literals hang on that value; changing DefaultBaseRadius must fail here).
             var defaults = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);

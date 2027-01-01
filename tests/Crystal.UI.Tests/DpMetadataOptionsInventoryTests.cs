@@ -406,6 +406,104 @@ public class DpMetadataOptionsInventoryTests
         return result.ToString();
     }
 
+    // Round-28 F28-CMP-04: fail-closed coerce-slot classification for the metadata
+    // call inside one registration block. Unambiguous coerce slots (the 3-arg
+    // PropertyMetadata coerce slot; the FrameworkPropertyMetadata slot after the
+    // changed callback, with or without options) must hold a named Coerce*
+    // method group or an explicit null: a lambda or any other expression there is
+    // uncaptured. The ambiguous 2-arg slot (changed callback or coerce) only
+    // fails when the lambda cannot be a changed callback, i.e. it never touches
+    // the DependencyPropertyChangedEventArgs members (NewValue/OldValue/
+    // PropertyName) the checked-in changed lambdas use.
+    private static void CollectUncapturedCoerce(string block, string fileName, string? propertyName, int at, List<string> uncaptured)
+    {
+        var match = Regex.Match(block, @"(FrameworkPropertyMetadata|PropertyMetadata)\s*\(");
+        if (!match.Success)
+        {
+            return;
+        }
+
+        var open = block.IndexOf('(', match.Index);
+        var depth = 0;
+        var end = -1;
+        for (var i = open; i < block.Length; i++)
+        {
+            if (block[i] == '(')
+            {
+                depth++;
+            }
+            else if (block[i] == ')' && --depth == 0)
+            {
+                end = i;
+                break;
+            }
+        }
+
+        if (end < 0)
+        {
+            return;
+        }
+
+        var call = block.Substring(match.Index, end - match.Index + 1);
+        var arguments = SplitTopLevelArguments(call)
+            .Select(argument => argument.Trim().TrimEnd(')').Trim())
+            .ToArray();
+        var isFramework = match.Groups[1].Value.StartsWith("Framework", StringComparison.Ordinal);
+        int? coerceIndex = null;
+        int? ambiguousIndex = null;
+        if (!isFramework)
+        {
+            if (arguments.Length == 2)
+            {
+                ambiguousIndex = 1;
+            }
+            else if (arguments.Length >= 3)
+            {
+                coerceIndex = 2;
+            }
+        }
+        else if (arguments.Length >= 2 && arguments[1].Contains("FrameworkPropertyMetadataOptions"))
+        {
+            if (arguments.Length >= 4)
+            {
+                coerceIndex = 3;
+            }
+        }
+        else if (arguments.Length == 2)
+        {
+            ambiguousIndex = 1;
+        }
+        else if (arguments.Length == 3)
+        {
+            coerceIndex = 2;
+        }
+        else if (arguments.Length >= 4)
+        {
+            coerceIndex = 2;
+        }
+
+        var label = fileName + ":" + (propertyName ?? "?") + " @" + at;
+        if (coerceIndex is not null && coerceIndex.Value < arguments.Length)
+        {
+            var argument = arguments[coerceIndex.Value];
+            if (argument != "null" && !Regex.IsMatch(argument, @"^(?:[A-Za-z0-9_]+\.)?Coerce[A-Za-z0-9]+$"))
+            {
+                uncaptured.Add(label + " coerce=<" + argument + ">");
+            }
+        }
+        else if (ambiguousIndex is not null && ambiguousIndex.Value < arguments.Length)
+        {
+            var argument = arguments[ambiguousIndex.Value];
+            if (argument.Contains("=>")
+                && !argument.Contains(".NewValue")
+                && !argument.Contains(".OldValue")
+                && !argument.Contains(".PropertyName"))
+            {
+                uncaptured.Add(label + " ambiguous-lambda=<" + argument + ">");
+            }
+        }
+    }
+
     // Splits a Register call block on its top-level commas (round-25 F25-CMP-04), so
     // the validator slot can be told apart from lambdas nested inside the metadata.
     private static List<string> SplitTopLevelArguments(string block)
@@ -675,9 +773,15 @@ public class DpMetadataOptionsInventoryTests
         // method group passed as the coerce argument of a registration (Register blocks
         // plus the PopupBox ToolTipService IsEnabled override), keyed like the validate
         // list, and rejects any Coerce token the capture did not account for.
+        // Round-28 F28-CMP-04: the coerce argument slot itself is classified
+        // fail-closed (CollectUncapturedCoerce below), so a lambda or any other
+        // non-method-group expression in a coerce slot - Register or
+        // OverrideMetadata - fails here instead of passing silently, and the
+        // OverrideMetadata orphan scan runs before its miss bail-out.
         var srcDir = Path.Combine(RepoPaths.Root, "src", "Crystal.UI");
         var found = new List<string>();
         var orphanCoerce = new List<string>();
+        var uncapturedCoerce = new List<string>();
         foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
         {
             if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
@@ -738,6 +842,8 @@ public class DpMetadataOptionsInventoryTests
                         orphanCoerce.Add(Path.GetFileName(file) + ":" + token.Value + " @" + match.Index);
                     }
                 }
+
+                CollectUncapturedCoerce(block, Path.GetFileName(file), propertyName, match.Index, uncapturedCoerce);
             }
 
             foreach (Match match in Regex.Matches(text, @"([A-Za-z0-9_.]+)\.OverrideMetadata\s*\("))
@@ -765,24 +871,30 @@ public class DpMetadataOptionsInventoryTests
 
                 var block = text.Substring(open, end - open + 1);
                 var coerce = Regex.Match(block, @",\s*(?:[A-Za-z0-9_]+\.)?(Coerce[A-Za-z0-9]+)\s*\)");
-                if (!coerce.Success)
-                {
-                    continue;
-                }
-
                 var owner = match.Groups[1].Value;
                 var lastSegment = owner.Substring(owner.LastIndexOf('.') + 1);
                 var propertyName = lastSegment.EndsWith("Property", StringComparison.Ordinal)
                     ? lastSegment.Substring(0, lastSegment.Length - "Property".Length)
                     : lastSegment;
-                found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + coerce.Groups[1].Value);
+                // Round-28 F28-CMP-04: orphan scan and coerce-slot classification
+                // run before the miss bail-out, so a non-matching OverrideMetadata
+                // coerce (delegate creation, a coerce that is not the last metadata
+                // argument, a lambda) fails closed instead of passing silently.
                 foreach (Match token in Regex.Matches(block, @"Coerce[A-Z][A-Za-z0-9]*"))
                 {
-                    if (coerce.Groups[1].Value != token.Value)
+                    if (!coerce.Success || coerce.Groups[1].Value != token.Value)
                     {
                         orphanCoerce.Add(Path.GetFileName(file) + ":" + token.Value + " @" + match.Index);
                     }
                 }
+
+                CollectUncapturedCoerce(block, Path.GetFileName(file), propertyName, match.Index, uncapturedCoerce);
+                if (!coerce.Success)
+                {
+                    continue;
+                }
+
+                found.Add(Path.GetFileName(file) + ":" + propertyName + "=" + coerce.Groups[1].Value);
             }
         }
 
@@ -812,5 +924,7 @@ public class DpMetadataOptionsInventoryTests
         Assert.Equal(expected, found);
         Assert.True(orphanCoerce.Count == 0,
             "Register-block Coerce tokens the inventory did not capture: " + string.Join(", ", orphanCoerce));
+        Assert.True(uncapturedCoerce.Count == 0,
+            "Coerce-slot expressions that are not named Coerce* method groups (lambda or other non-method-group forms): " + string.Join(", ", uncapturedCoerce));
     }
 }

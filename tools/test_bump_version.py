@@ -997,6 +997,12 @@ class CheckEndToEndTests(unittest.TestCase):
         _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace('flaky\t2.4.0\t', 'flaky\t2.5.0\t'), encoding='utf-8')
         if _tree_version != '2.4.0':
             subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), '2.4.0'], cwd=dest, check=True, capture_output=True, text=True)
+        # Simulate the card golden refresh a real train lands with its announcement bump
+        # (round-26 F26-UXW-01 gate): the fixture cannot render WPF, so each baseline and
+        # docs/3.png gains a trailing byte (docs/3.png/views parity is preserved).
+        for _rel in bv.CARD_GOLDEN_PATHS:
+            _golden = dest / _rel
+            _golden.write_bytes(_golden.read_bytes() + b'\n')
         (dest / 'docs/releases/2.4.0.md').write_text('Fixture human summary for the end-to-end checker tests, deliberately longer than forty characters.\n', encoding='utf-8')
         cls._git(dest, 'add', '-A')
         cls._git(dest, 'commit', '-m', 'fixture 2.4.0')

@@ -594,6 +594,7 @@ public class DpMetadataOptionsInventoryTests
             "Divider.Properties.cs:LineThickness=IsValidNonNegativeDouble",
             "DividerPanel.cs:EdgeLineLength=IsValidNonNegativeDouble",
             "DividerPanel.cs:HeaderGap=IsValidNonNegativeDouble",
+            "DividerPanel.cs:Inset=IsValidThickness",
             "DrawerHost.Properties.cs:CloseDuration=IsValidDuration",
             "DrawerHost.Properties.cs:OpenDuration=IsValidDuration",
             "ExpanderAssist.Description.cs:DescriptionFontSize=IsValidFontSize",

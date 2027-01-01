@@ -376,11 +376,12 @@ public class FiniteValidationTests
         var horizontal = PopupShadowOffsetConverter.Horizontal;
         var vertical = PopupShadowOffsetConverter.Vertical;
         // Round-26 F26-CMP-01: non-finite parameters (double or parsed string) collapse to 0.
-        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.NaN, CultureInfo.InvariantCulture));
-        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.PositiveInfinity, CultureInfo.InvariantCulture));
-        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "Infinity", CultureInfo.InvariantCulture));
-        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "NaN", CultureInfo.InvariantCulture));
-        // Finite parameters still offset: -inset + extra (double and numeric string).
+        Assert.Equal(-2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.NaN, CultureInfo.InvariantCulture));
+        Assert.Equal(-2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.PositiveInfinity, CultureInfo.InvariantCulture));
+        Assert.Equal(-2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "Infinity", CultureInfo.InvariantCulture));
+        Assert.Equal(-2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "NaN", CultureInfo.InvariantCulture));
+        // Finite parameters still offset: -inset + extra (double and numeric string); a collapsed
+        // non-finite parameter above leaves -inset + 0 = -2 for the inset-2 margin.
         Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), 4.0, CultureInfo.InvariantCulture));
         Assert.Equal(6.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "8", CultureInfo.InvariantCulture));
         // Non-finite margin components collapse to a 0 inset; the parameter still applies.

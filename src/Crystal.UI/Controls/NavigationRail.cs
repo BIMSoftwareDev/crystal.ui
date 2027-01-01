@@ -16,8 +16,10 @@ namespace Crystal.UI.Controls
     /// <summary>Vertical navigation rail: a narrow <c>SideNavigation</c> whose items are <c>FirstLevelNavigationItem</c> entries shown as icons.</summary>
     public class NavigationRail : SideNavigation
     {
-        // Round-23 F23-ARCH-06: synthesized-name state lives in the base class
-        // (internal _side* members); the rail delegates to it instead of duplicating it.
+        // Round-23 F23-ARCH-06: synthesized-name state lives in the base class;
+        // the rail delegates to it through the protected PruneSideSubscriptions /
+        // AdoptPresetSelection helpers over the base's private _side* state
+        // (round-27 F27-ARCH-05) instead of duplicating the sequence.
 
         /// <summary>
         /// Fills the items control with the given first level navigation items, tracks their
@@ -53,54 +55,11 @@ namespace Crystal.UI.Controls
 
             NavigationItemsControl.ItemsSource = navigationItems;
 
-            // Prune rail subscriptions/names for items the replacement dropped (round-13
-            // F13-CMP-07): removed items must not stay subscribed (or referenced) for the
-            // control's lifetime.
-            var currentItems = new HashSet<INavigationItem>(navigationItems);
-            foreach (var observed in _sideObservedItems.ToList())
-            {
-                if (!currentItems.Contains(observed))
-                {
-                    if (observed is INotifyPropertyChanged notifyingItem)
-                    {
-                        notifyingItem.PropertyChanged -= OnSideItemPropertyChanged;
-                    }
-
-                    _sideObservedItems.Remove(observed);
-                }
-            }
-
-            // Positional generic names embed the item count, so a changed set re-synthesizes
-            // every name on the apply pass below instead of keeping stale numbering.
-            _sideSynthesizedItems.Clear();
+            PruneSideSubscriptions(navigationItems);
 
             TrackItems(new List<INavigationItem>(navigationItems));
 
-            foreach (var navigationItem in navigationItems)
-            {
-                if (!navigationItem.IsSelectable && navigationItem.IsSelected)
-                {
-                    navigationItem.IsSelected = false;
-                }
-            }
-
-            // Same preset adoption as the base class (round-14 F14-CMP-03): a SelectedItem
-            // bound before Items must survive InitItems instead of being replaced by the
-            // first IsSelected item (or cleared) on every collection change.
-            INavigationItem? adopted = null;
-            if (SelectedItem is { IsSelectable: true } preset &&
-                navigationItems.Any(item => ReferenceEquals(item, preset)))
-            {
-                preset.IsSelected = true;
-                adopted = preset;
-            }
-
-            var previousSelection = SelectedItem;
-            SelectedItem = adopted ?? navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
-            if (SelectedItem is null && previousSelection is not null)
-            {
-                System.Diagnostics.Trace.TraceWarning($"Crystal.UI: clearing the NavigationRail selection '{previousSelection.GetType().Name}' because it is not a selectable item in the current items.");
-            }
+            AdoptPresetSelection(navigationItems);
 
             // Hooking triggers the synthesized-name pass inside the base hook
             // (round-26 F26-ARCH-06), so the rail needs no manual pass call even

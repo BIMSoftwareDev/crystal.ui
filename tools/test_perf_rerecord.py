@@ -96,7 +96,7 @@ class ValidateMeasurementsTests(unittest.TestCase):
                           / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
 
     def test_happy_path_returns_headrooms_and_no_warnings(self):
-        H, set_budget, pumped_watch, watch_raised, warnings = \
+        H, set_budget, pumped_watch, watch_raised, warnings, _watch_state = \
             rr._validate_measurements(synthetic_data(), self.tests_src)
         self.assertTrue(H['icons'].endswith(chr(215)), H)
         self.assertGreater(set_budget, 0)
@@ -115,7 +115,7 @@ class ValidateMeasurementsTests(unittest.TestCase):
         # SetTheme reps over the sub-budget trip the watch (2+ in a direction)
         # but the recorder surfaces them as warnings, not offenders: the pumped
         # minima (switch) stay under budget and settheme values stay low.
-        H, _sb, _pw, raised, warnings = rr._validate_measurements(
+        H, _sb, _pw, raised, warnings, _watch_state = rr._validate_measurements(
             synthetic_data(set_reps=hot), self.tests_src)
         self.assertTrue(raised)
         self.assertTrue(any('F24-PERF-01 watch' in w for w in warnings), warnings)
@@ -178,10 +178,10 @@ class RenderPerfTests(unittest.TestCase):
     def _render(self, root):
         tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests'
                      / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
-        H, set_budget, pumped_watch, _raised, _w = rr._validate_measurements(synthetic_data(), tests_src)
+        H, set_budget, pumped_watch, _raised, _w, _watch_state = rr._validate_measurements(synthetic_data(), tests_src)
         with unittest.mock.patch.object(rr, 'ROOT', root):
             return rr._render_perf(synthetic_data(), H, tests_src, [70.0], [50.0],
-                                   set_budget, pumped_watch, False,
+                                   set_budget, pumped_watch, 'watch: clear',
                                    'the test recording', '2027-01-01', '12345678901')
 
     def test_render_updates_only_the_anchored_recording_sentence(self):

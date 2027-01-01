@@ -22,7 +22,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
   re-checked 2026-12-31 — both fork flat-containers still answer 404 while upstream `Crystal.UI`
   1.0.0 is live; this bullet closes on the first successful publish (round-19 F19-UP-01).
 - **Credit stays.** `LICENSE.txt` opens with the upstream author's MIT notice (andreev777), completed with the fork contributors in `LICENSE.txt` itself (fork line added 2026-12-17; completion basis recorded in `NOTICE.md` 2026-12-28 — the two records previously disagreed on the date, round-20 F20-UP-04); `NOTICE.md` lists the third-party assets (fonts, Lucide icons).
-- **Last checked 2027-01-01 (re-verified by ls-remote and a widened fetch):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift (0 commits behind; 912 ahead at the `de391da` recount), and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
+- **Last checked 2027-01-01 (re-verified by ls-remote and a widened fetch):** upstream `HEAD`/`main` still at `db199fad3ea3` (the `upstream-v1.0.0` baseline) — zero drift (0 commits behind; ahead-count — anchored recount above), and no upstream tag or `Crystal.UI` nuget version beyond upstream 1.0.0 was found.
 - **Upstream `Latest` anomaly (round-19 F19-UP-02):** upstream's single GitHub Release `1.0.0`
   carries tagName `Latest` pointing at `a6ff86f` "Initial commit" — 10 commits behind the pinned
   base `db199fa`. Never sync from `Latest`: the baseline is the pinned commit `db199fa` (tag
@@ -45,7 +45,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
    pinning commands - the fetch-refspec config write below and this push-proof; round-22 F22-UP-03
    re-pinned this very checkout that way, and `git remote -v` there now shows the placeholder
    push url): `git remote set-url --push upstream https://invalid.invalid/upstream-push-disabled`
-   (a non-routable placeholder) so a stray push can never land upstream. Pin the widened fetch refspec in config as the first of the two commands (a fetch argument alone materializes refs for that run but persists nothing for a pre-existing narrow remote): `git config remote.upstream.fetch '+refs/heads/*:refs/remotes/upstream/*'`.
+   (a non-routable placeholder) so a stray push can never land upstream. Pin the widened fetch refspec in config (a fetch argument alone materializes refs for that run but persists nothing for a pre-existing narrow remote): `git config --replace-all remote.upstream.fetch '+refs/heads/*:refs/remotes/upstream/*'`.
    Review any `LICENSE.txt` delta explicitly before syncing (attribution terms ride along with code).
 2. Cherry-pick only isolated fixes, one at a time, onto `develop` (never directly onto `main`),
    first passing a target-framework/LangVersion compatibility check (a revived upstream fix
@@ -56,7 +56,7 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 3. After a sync lands, move the baseline tag deliberately (record the sync in `CHANGELOG.md` and
    the audit progress first), then recreate it annotated and force-push the move (record the sync in the commit message):
    `git tag -d upstream-v1.0.0 && git tag -a upstream-v1.0.0 <new-base> -m "Upstream baseline: <upstream-ref> (<short-sha>)" && git push -f origin upstream-v1.0.0`.
-   Verify the move landed before continuing: `git ls-remote origin "refs/tags/upstream-v1.0.0^{}"` must print exactly one peeled line whose sha equals `<new-base>` — a rejected or interrupted force-push otherwise leaves the local baseline tag silently diverged from `origin` and the next sync diffs against the wrong base (round-20 F20-UP-07). The tag move lands in the same change as the "last checked" recount above: recompute the divergence numbers in the rules and last-checked bullets against `<new-base>` (anchor = the then-current fork commit) in that same docs update, so the printed counts never describe the old baseline after the tag moves.
+   Verify the move landed before continuing: `git ls-remote origin "refs/tags/upstream-v1.0.0^{}"` must print exactly one peeled line whose sha equals `<new-base>` — a rejected or interrupted force-push otherwise leaves the local baseline tag silently diverged from `origin` and the next sync diffs against the wrong base (round-20 F20-UP-07). The tag move lands in the same change as the "last checked" recount above: recompute the divergence numbers in the rules and last-checked bullets against `<new-base>` (anchor = the then-current fork commit — the tag/parent tree when the recount lands in the ship-log, so HEAD reads +1) in that same docs update, so the printed counts never describe the old baseline after the tag moves.
    An annotated tag keeps a peeled-ref audit trail a lightweight move loses.
 
 Fork PRs #3 and #4 to upstream were opened during the early rounds and withdrawn/closed without

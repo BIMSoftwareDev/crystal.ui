@@ -25,6 +25,9 @@ import datetime
 import json
 import os
 import pathlib
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import perf_consts
 import re
 import shutil
 import subprocess
@@ -494,60 +497,41 @@ def _type_obsolete_payloads(text: str) -> dict:
     return payloads
 
 
-def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
-    """Classify a public-API snapshot diff (round-15 F15-PM-01/F15-PM-02).
+def _obsolete_transition(name: str, old_payload: str, new_payload: str):
+    """One obsolete payload change (round-21 F21-CON-01; extracted round-27
+    F27-ARCH-03): returns (error-flip reason or None, counts as a deprecated
+    transition). Flipping the error flag on is breaking; a message reword or
+    an error downgrade counts as a deprecated transition."""
+    old_err = _obsolete_is_error(old_payload)
+    new_err = _obsolete_is_error(new_payload)
+    reason = None
+    if new_err and not old_err:
+        reason = f"obsolete error flip on {name}: [Obsolete(error: true)] turns consumer warnings into compile errors (round-21 F21-CON-01)"
+    counts = _obsolete_message(old_payload) != _obsolete_message(new_payload) or (old_err and not new_err)
+    return reason, counts
 
-    Breaking: a member/type removal, any header token removal, a header token
-    addition that is not a qualified (dotted) type name (sealing, abstract-izing,
-    kind or constraint changes), a member added to an interface, or an abstract
-    member added to an abstract type. Pure [Obsolete] transitions (added, removed
-    or reworded with membership unchanged) are not breaking; they are counted in
-    deprecated_transitions so the caller can require a Deprecated entry.
-    Pure interface additions (dotted tokens landing in the implements segment) stay
-    legal; dotted gains in the base/where/kind segments are breaking (F16-PM-06).
-    Additions and newly deprecated names are reported for the level-vs-diff and
-    Deprecated-entry gates (F16-PM-04/F16-PM-05).
-    Round-21 F21-CON-01/02/04: obsolete payloads compare per member/type (an
-    error-flag flip to true is breaking; a message reword or an error
-    downgrade counts as a deprecated transition), [dp:]/[attr:] segment
-    appearance, disappearance and retargeting are all reported additions, and
-    header punctuation (array rank, variance, nested '+' names) participates
-    in the token comparison. Conservative false positives stay deliberate
-    (F21-CON-08): unsealing, visibility widening and generic-parameter
-    renames classify as breaking; see docs/SEMVER.md.
-    """
-    old_h, old_m = _parse_snapshot(old_text)
-    new_h, new_m = _parse_snapshot(new_text)
-    reasons = []
-    removed_names = []
-    removed_lines = []
-    additions = []
-    deprecated_names = []
 
-    def _collect(lhs, lines):
-        for line in lines:
-            stripped = _strip_obsolete(line)
-            removed_lines.append(stripped)
-            removed_names.append(_member_name(stripped, lhs))
 
+def _segment_changes(old_map, new_map):
+    """Yield (key, label) for [dp:]/[attr:] segment appearances, disappearances
+    and retargets between two stripped-line -> payload maps (round-27
+    F27-ARCH-03: the one shared loop for member and type segment payloads)."""
+    for key, new_payload in new_map.items():
+        old_payload = old_map.get(key)
+        if old_payload is None or old_payload == new_payload:
+            continue
+        label = "retargeted" if old_payload and new_payload else ("appeared" if new_payload else "disappeared")
+        yield key, label
+
+
+
+def _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text):
+    """Type/member [Obsolete] transitions (round-27 F27-ARCH-03 extraction):
+    returns (deprecated count, deprecated names, error-flip reasons) in the
+    original scan order."""
     deprecated = 0
-
-    def _note_obsolete_change(name: str, old_payload: str, new_payload: str) -> None:
-        """Payload change on a member/type obsolete on both sides (round-21 F21-CON-01).
-
-        Flipping the error flag on is a compile break for consumers and is
-        breaking; a message reword or an error downgrade counts as a
-        deprecated transition so the Deprecated-entry gate fires.
-        """
-        nonlocal deprecated
-        old_err = _obsolete_is_error(old_payload)
-        new_err = _obsolete_is_error(new_payload)
-        if new_err and not old_err:
-            reasons.append(f"obsolete error flip on {name}: [Obsolete(error: true)] turns consumer warnings into compile errors (round-21 F21-CON-01)")
-        if _obsolete_message(old_payload) != _obsolete_message(new_payload) or (old_err and not new_err):
-            deprecated += 1
-            deprecated_names.append(name)
-
+    deprecated_names = []
+    reasons = []
     _old_type_obs = _type_obsolete_payloads(old_text)
     _new_type_obs = _type_obsolete_payloads(new_text)
     for lhs in old_h:
@@ -559,7 +543,12 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             deprecated += 1
             deprecated_names.append(lhs)
         elif _old_pay and _new_pay and _old_pay != _new_pay:
-            _note_obsolete_change(lhs, _old_pay, _new_pay)
+            _reason, _counts = _obsolete_transition(lhs, _old_pay, _new_pay)
+            if _reason:
+                reasons.append(_reason)
+            if _counts:
+                deprecated += 1
+                deprecated_names.append(lhs)
         # Obsolete removal (payload gone) stays silent in the classifier: the
         # 2.0-removals inventory-lift gate owns naming an un-obsoleted member.
         _old_by_key = {}
@@ -580,10 +569,32 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             elif _old_live and _new_live and _old_live != _new_live:
                 for _o, _n in zip(_old_live, _new_live):
                     if _o != _n:
-                        _note_obsolete_change(_member_name(_key, lhs), _o, _n)
+                        _reason, _counts = _obsolete_transition(_member_name(_key, lhs), _o, _n)
+                        if _reason:
+                            reasons.append(_reason)
+                        if _counts:
+                            deprecated += 1
+                            deprecated_names.append(_member_name(_key, lhs))
                 if len(_new_live) > len(_old_live):
                     deprecated += len(_new_live) - len(_old_live)
                     deprecated_names.extend([_member_name(_key, lhs)] * (len(_new_live) - len(_old_live)))
+
+    return deprecated, deprecated_names, reasons
+
+
+def _member_removals(old_m, new_m):
+    """Type/member removals (round-27 F27-ARCH-03 extraction): returns
+    (reasons, removed_names, removed_lines); the removed-members count
+    insertion stays in the caller, which owns the combined reasons order."""
+    reasons = []
+    removed_names = []
+    removed_lines = []
+
+    def _collect(lhs, lines):
+        for line in lines:
+            stripped = _strip_obsolete(line)
+            removed_lines.append(stripped)
+            removed_names.append(_member_name(stripped, lhs))
 
     for lhs, lines in old_m.items():
         if lhs not in new_m:
@@ -595,8 +606,14 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             gone = (Counter(_strip_obsolete(l) for l in lines)
                     - Counter(_strip_obsolete(l) for l in new_m[lhs])).elements()
             _collect(lhs, list(gone))
-    if removed_lines and not any(r.startswith("type removed") for r in reasons):
-        reasons.insert(0, f"removed members: {len(removed_lines)}")
+    return reasons, removed_names, removed_lines
+
+
+def _member_additions(old_h, new_h, old_m, new_m):
+    """New types, segment appearances and added members (round-27
+    F27-ARCH-03 extraction): returns (additions, reasons)."""
+    additions = []
+    reasons = []
 
     for lhs in new_m:
         if lhs not in old_m:
@@ -609,11 +626,7 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             _old_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
         for _line in new_m[lhs]:
             _new_seg.setdefault(_strip_obsolete(_line), _segment_payload(_line))
-        for _stripped, _new_payload in _new_seg.items():
-            _old_payload = _old_seg.get(_stripped)
-            if _old_payload is None or _old_payload == _new_payload:
-                continue
-            _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
+        for _stripped, _seg_label in _segment_changes(_old_seg, _new_seg):
             additions.append(_member_name(_stripped, lhs) + f" [dp/attr/gpa segment {_seg_label}]")
         if not added:
             continue
@@ -627,22 +640,34 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
             elif is_abstract and re.search(r"\babstract\b", line):
                 reasons.append(f"abstract member added to abstract type {lhs}: {line}")
 
-    def _lhs_payloads(text: str) -> dict:
-        _map = {}
-        for _line in text.splitlines():
-            if _line.startswith("type ") and " :: " in _line:
-                _lhs = _line.split(" :: ", 1)[0].strip()
-                if _lhs.startswith("type "):
-                    _lhs = _lhs[5:].strip()
-                _map.setdefault(_strip_obsolete(_lhs), _segment_payload(_lhs))
-        return _map
+    return additions, reasons
 
-    _old_lhs_seg, _new_lhs_seg = _lhs_payloads(old_text), _lhs_payloads(new_text)
-    for _lhs, _new_payload in _new_lhs_seg.items():
-        _old_payload = _old_lhs_seg.get(_lhs)
-        if _old_payload is None or _old_payload == _new_payload:
-            continue
-        _seg_label = "retargeted" if _old_payload and _new_payload else ("appeared" if _new_payload else "disappeared")
+
+def _lhs_segment_payloads(text: str) -> dict:
+    """Stripped type lhs -> [dp:]/[attr:]/[gpa:] segment payload of the raw lhs
+    (round-27 F27-ARCH-03 extraction of the former nested scan): the parsed
+    header keys strip every segment, so the payload survives only on the raw
+    lhs text."""
+    _map = {}
+    for _line in text.splitlines():
+        if _line.startswith("type ") and " :: " in _line:
+            _lhs = _line.split(" :: ", 1)[0].strip()
+            if _lhs.startswith("type "):
+                _lhs = _lhs[5:].strip()
+            _map.setdefault(_strip_obsolete(_lhs), _segment_payload(_lhs))
+    return _map
+
+
+def _header_diff(old_h, new_h, old_text, new_text):
+    """Type segment appearances + header token diffs (round-27 F27-ARCH-03
+    extraction): returns (reasons, sealed, additions) through the shared
+    _segment_changes loop."""
+    reasons = []
+    sealed = []
+    additions = []
+    _old_lhs_seg = _lhs_segment_payloads(old_text)
+    _new_lhs_seg = _lhs_segment_payloads(new_text)
+    for _lhs, _seg_label in _segment_changes(_old_lhs_seg, _new_lhs_seg):
         additions.append(f"{_lhs} [dp/attr/gpa segment {_seg_label}]")
 
     sealed = []
@@ -681,6 +706,43 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
                     bad_gain.add(token)
         if bad_gain:
             reasons.append(f"header tokens added for {lhs} (not a pure interface addition): {', '.join(sorted(bad_gain))}")
+
+    return reasons, sealed, additions
+
+def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
+    """Classify a public-API snapshot diff (round-15 F15-PM-01/F15-PM-02).
+
+    Breaking: a member/type removal, any header token removal, a header token
+    addition that is not a qualified (dotted) type name (sealing, abstract-izing,
+    kind or constraint changes), a member added to an interface, or an abstract
+    member added to an abstract type. Pure [Obsolete] transitions (added, removed
+    or reworded with membership unchanged) are not breaking; they are counted in
+    deprecated_transitions so the caller can require a Deprecated entry.
+    Pure interface additions (dotted tokens landing in the implements segment) stay
+    legal; dotted gains in the base/where/kind segments are breaking (F16-PM-06).
+    Additions and newly deprecated names are reported for the level-vs-diff and
+    Deprecated-entry gates (F16-PM-04/F16-PM-05).
+    Round-21 F21-CON-01/02/04: obsolete payloads compare per member/type (an
+    error-flag flip to true is breaking; a message reword or an error
+    downgrade counts as a deprecated transition), [dp:]/[attr:] segment
+    appearance, disappearance and retargeting are all reported additions, and
+    header punctuation (array rank, variance, nested '+' names) participates
+    in the token comparison. Conservative false positives stay deliberate
+    (F21-CON-08): unsealing, visibility widening and generic-parameter
+    renames classify as breaking; see docs/SEMVER.md.
+    """
+    old_h, old_m = _parse_snapshot(old_text)
+    new_h, new_m = _parse_snapshot(new_text)
+    deprecated, deprecated_names, reasons = _obsolete_transitions(old_h, new_h, old_m, new_m, old_text, new_text)
+    _removal_reasons, removed_names, removed_lines = _member_removals(old_m, new_m)
+    reasons.extend(_removal_reasons)
+    if removed_lines and not any(r.startswith("type removed") for r in reasons):
+        reasons.insert(0, f"removed members: {len(removed_lines)}")
+    additions, _addition_reasons = _member_additions(old_h, new_h, old_m, new_m)
+    reasons.extend(_addition_reasons)
+    _header_reasons, sealed, _header_additions = _header_diff(old_h, new_h, old_text, new_text)
+    reasons.extend(_header_reasons)
+    additions.extend(_header_additions)
 
     return {
         "breaking": bool(reasons),
@@ -1668,19 +1730,24 @@ def _ci_tripped_in_test_jobs(recorded):
     return False
 
 
-def _perf_ci_problems(recorded, changed) -> None:
+def _perf_ci_problems(recorded) -> list:
     """CI test/coverage step-line currency (round-26 F26-ARCH-02 extraction
-    from _perf_currency_problems): appends the ci.yml marker to changed
-    when a measurement-defining line moved inside the test/gates jobs."""
+    from _perf_currency_problems; round-27 F27-ARCH-01 return-list contract):
+    returns the ci.yml marker list (0 or 1 entries) when a
+    measurement-defining line moved inside the test/gates jobs."""
     if _ci_tripped_in_test_jobs(recorded):
-        changed.append(".github/workflows/ci.yml (test/coverage step lines)")
+        return [".github/workflows/ci.yml (test/coverage step lines)"]
+    return []
 
 
-def _perf_rep_problems(perf, problems, notes, recorded, changed) -> None:
+def _perf_rep_problems(perf, recorded, changed) -> tuple[list, list]:
     """Recorded-segment integrity + rep lists + counts sentence + PERF run
     verification (round-26 F26-ARCH-02 extraction from
-    _perf_currency_problems): appends to the shared ordered problems list;
-    exact strings and order preserved, currency-changed block last."""
+    _perf_currency_problems; round-27 F27-ARCH-01 return-list contract):
+    returns (problems, notes); exact strings and order preserved,
+    currency-changed block last."""
+    problems = []
+    notes = []
     # Round-25 F25-PERF-04: the prose numbers inside the recorded segments must
     # agree with each other - rep-list minima/maxima vs the quoted minima and
     # worst-of-reps, the fresh segment medians+ranges shape, and the counts
@@ -1755,15 +1822,17 @@ def _perf_rep_problems(perf, problems, notes, recorded, changed) -> None:
         for line in changed[:10]:
             problems.append(f"  {line}")
         problems.append("re-record the table from the latest CI run's startup-perf summaries (see docs/PERF.md and docs/RELEASE.md)")
+    return problems, notes
 
 
-def _perf_currency_problems(perf, problems, notes) -> None:
+def _perf_currency_problems(perf) -> tuple[list, list]:
     """Recording citation + diff currency (round-25 F25-ARCH-02 split of
     _perf_problems; round-26 F26-ARCH-02: the CI-range tripped check and the
     recorded-segment/rep/run-verification tail are _perf_ci_problems and
-    _perf_rep_problems): appends to the shared ordered problems list; waiver
-    notes return through the notes list and print in _perf_problems before
-    check() prints the problems."""
+    _perf_rep_problems; round-27 F27-ARCH-01 return-list contract): returns
+    (problems, notes); check() prints the notes before the problems."""
+    problems = []
+    notes = []
     # PERF.md must cite the CI run and commit its table was recorded from (round-9 F9-PERF-01),
     # and the citation must be current (round-11 F11-PERF-01, widened in round 12 F12-PERF-02):
     # if any MEASUREMENT INPUT changed since the recording commit — library sources, the test
@@ -1812,7 +1881,7 @@ def _perf_currency_problems(perf, problems, notes) -> None:
                             changed.append(name)
                     elif name.endswith(".csproj") and not _pin_only_changed(recorded, name):
                         changed.append(name)
-            _perf_ci_problems(recorded, changed)
+            changed.extend(_perf_ci_problems(recorded))
             if perf.count("first-ever HighContrast") != 1:
                 problems.append(f"docs/PERF.md recording line carries {perf.count('first-ever HighContrast')} first-ever HighContrast segments, expected exactly 1 (round-21 F21-PERF-01): the recorder replaces the segment, it never appends beside it")
             if perf.count("Allocation probe spreads at") != 1:
@@ -1827,24 +1896,32 @@ def _perf_currency_problems(perf, problems, notes) -> None:
                 problems.append(f"docs/PERF.md pumped-reps segments: {perf.count('pumped reps recorded at')}, expected exactly 1 (round-23 F23-PERF-01): the recorder replaces the segment, it never appends")
             if perf.count("first window in a fresh process") != 1:
                 problems.append(f"docs/PERF.md fresh-process segments: {perf.count('first window in a fresh process')}, expected exactly 1 (round-23 F23-PERF-02): the recorder replaces the segment, it never appends")
-            _perf_rep_problems(perf, problems, notes, recorded, changed)
+            _rep_problems, _rep_notes = _perf_rep_problems(perf, recorded, changed)
+            problems.extend(_rep_problems)
+            notes.extend(_rep_notes)
+    return problems, notes
 
 
-def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
-    """Budgets column vs test constants (round-25 F25-ARCH-02 split); returns
-    (_theme_budgets, _ceilings, _window_share) for the headroom sub-phase."""
-    # The Budgets column must agree with the constants the tests assert (round-12
-    # F12-PERF-02): nothing previously checked the two sides against each other.
+def _perf_cell_ints(perf, marker):
+    rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
+    if len(rows) != 1:
+        return []
+    cells = rows[0].split("|")
+    if len(cells) <= 3:
+        return []
+    return [int(x) for x in re.findall(r"\d+", cells[3])]
 
-    def _perf_cell_ints(marker):
-        rows = [line for line in perf.splitlines() if line.strip().startswith("|") and marker in line]
-        if len(rows) != 1:
-            return []
-        cells = rows[0].split("|")
-        if len(cells) <= 3:
-            return []
-        return [int(x) for x in re.findall(r"\d+", cells[3])]
 
+def _perf_lists2(perf, label_pat):
+    _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
+    return [[float(v) for v in _g.split(', ')] for _g in _m.groups()] if _m else None
+
+
+def _perf_ms_budget_problems(perf, _budget_const) -> list:
+    """Millisecond budget table vs test constants, treeview absent ceiling
+    and the SetTheme-only sub-budget anchor (round-27 F27-ARCH-02 split of
+    _perf_budget_problems; exact strings and order preserved)."""
+    problems = []
     for _label, _const_name, _marker in [
         ("icons budget", "IconBudgetMs", "Icons.json` parsed"),
         ("card creation budget", "CardCreationBudgetMs", "constructed + first rendered"),
@@ -1858,12 +1935,12 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         ("treeview cascade budget", "TreeViewCascadeBudgetMs", "TreeView checkbox cascade on realized tree"),
     ]:
         _expected = _budget_const(_const_name)
-        _cell = _perf_cell_ints(_marker)
+        _cell = _perf_cell_ints(perf, _marker)
         if _expected is None or not _cell or _cell[0] != _expected:
             problems.append(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const_name}={_expected}, PERF table={_cell[:1] or None} — keep the table and the test constants in sync")
 
     _tree_absent = _budget_const("TreeViewAbsentBudgetMs")
-    _tree_cell = _perf_cell_ints("610-node tree, armed/quiescent")
+    _tree_cell = _perf_cell_ints(perf, "610-node tree, armed/quiescent")
     if _tree_absent is None or len(_tree_cell) < 2 or _tree_cell[1] != _tree_absent:
         problems.append(f"docs/PERF.md treeview absent ceiling drift: StartupPerformanceTests.TreeViewAbsentBudgetMs={_tree_absent}, PERF table cell={_tree_cell or None} \u2014 keep the table and the test constants in sync (round-17 F17-PERF-03)")
 
@@ -1874,6 +1951,13 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         f"SetTheme-only minima vs the {_sub_budget} ms sub-budget" in _line for _line in perf.splitlines())
     if _sub_budget is None or not _sub_budget_anchored:
         problems.append(f"docs/PERF.md theme-switch sub-budget drift: StartupPerformanceTests.ThemeSwitchSetThemeBudgetMs={_sub_budget}, PERF.md lacks the segment phrase 'SetTheme-only minima vs the {_sub_budget} ms sub-budget' - keep the table and the test constants in sync")
+    return problems
+
+
+def _perf_alloc_budget_problems(perf, _budget_const) -> list:
+    """Allocation budget rows vs test constants (round-27 F27-ARCH-02 split
+    of _perf_budget_problems; exact strings and order preserved)."""
+    problems = []
     for _alloc_label, _alloc_const, _alloc_marker in [
         ("icons", "IconAllocBudgetMb", "Icons parse"),
         ("theme", "ThemeAllocBudgetMb", "Theme build (cache cleared)"),
@@ -1890,6 +1974,15 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
             problems.append(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
 
+    return problems
+
+
+def _perf_window_problems(perf, _perf_tests, _budget_const):
+    """Theme budget, icon-index budget and the window share/ceiling the table
+    quotes (round-27 F27-ARCH-02 split of _perf_budget_problems): returns
+    (problems, (_theme_budgets, _ceilings, _window_share)) for the fresh and
+    headroom sub-phases; exact strings and order preserved."""
+    problems = []
     _theme_m = re.search(r"ThemeBudgetMs => (\d+);", _perf_tests)
     _theme_row = _single_matching_line(perf, "control styles built")
     _theme_cell_m = re.search(r"\| (\d+) ms \|", _theme_row)
@@ -1918,6 +2011,14 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         problems.append(f"docs/PERF.md window budget drift: StartupPerformanceTests.WindowShareOfTheme={_window_share}, PERF table share/ceiling={_share_m.groups() if _share_m else None}/{_ceiling_m.groups() if _ceiling_m else None}, expected ceilings {_ceilings} \u2014 keep the table and the test constants in sync")
 
 
+    return problems, (_theme_budgets, _ceilings, _window_share)
+
+
+def _perf_fresh_problems(perf, _budget_const, _theme_budgets) -> list:
+    """Fresh-process budgets/watch token/pumped minima/Dark-HC recording line
+    (round-27 F27-ARCH-02 split of _perf_budget_problems; exact strings and
+    order preserved)."""
+    problems = []
     # Round-26 F26-PERF-01/02/03: fresh budgets bind both PERF quotes and the
     # recorded medians/ranges; the watch token recomputes from the rep lists;
     # pumped table minima and recording-line Dark/HC values cross-check.
@@ -1944,11 +2045,8 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
             _rngs = [float(_fresh_m.group(i)) for i in range(5, 9)]
             if any(_meds[i] >= _fresh_budgets[i] for i in range(4)) or any(_rngs[i] > _fresh_budgets[i] for i in range(4)):
                 problems.append(f"docs/PERF.md fresh medians/ranges vs Fresh*BudgetMs: medians {_meds}, ranges {_rngs}, budgets {_fresh_budgets} (round-26 F26-PERF-01)")
-    def _lists2(label_pat):
-        _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
-        return [[float(v) for v in _g.split(', ')] for _g in _m.groups()] if _m else None
-    _set2 = _lists2(r"SetTheme reps recorded at [^:]+:")
-    _pumped2 = _lists2(r"pumped reps recorded at [^:]+:")
+    _set2 = _perf_lists2(perf, r"SetTheme reps recorded at [^:]+:")
+    _pumped2 = _perf_lists2(perf, r"pumped reps recorded at [^:]+:")
     _sub2 = _budget_const("ThemeSwitchSetThemeBudgetMs")
     _sw2 = _budget_const("ThemeSwitchBudgetMs")
     if _set2 and _pumped2 and _sub2 and _sw2:
@@ -1985,10 +2083,12 @@ def _perf_budget_problems(perf, _perf_tests, problems, _budget_const):
         problems.append("docs/PERF.md recording-line Dark/HC values missing (round-26 F26-PERF-03)")
     elif _theme_budgets and (float(_dark_m.group(1)) >= _theme_budgets[0] or float(_dark_m.group(2)) >= _theme_budgets[0]):
         problems.append(f"docs/PERF.md recording-line Dark/HC builds {_dark_m.groups()} not under ThemeBudgetMs={_theme_budgets[0]} (round-26 F26-PERF-03)")
-    return _theme_budgets, _ceilings, _window_share
+    return problems
 
-def _perf_floor_problems(perf, problems) -> None:
-    """Coverage floors + margin honesty (round-25 F25-ARCH-02 split)."""
+def _perf_floor_problems(perf) -> list:
+    """Coverage floors + margin honesty (round-25 F25-ARCH-02 split;
+    round-27 F27-ARCH-01 return-list contract)."""
+    problems = []
     # Coverage floors quoted in PERF.md must equal the gates step's $floors (F13-PERF-01):
     # the harvest carve-out exempts floors edits from the currency guard, so without this
     # agreement a lowered floor would leave the PERF paragraph silently stale.
@@ -2051,10 +2151,13 @@ def _perf_floor_problems(perf, problems) -> None:
     _cache_c = re.search(r"MaxCachedSnapshots = (\d+)", _cache_src)
     if not _cache_q or not _cache_c or _cache_q.group(1) != _cache_c.group(1):
         problems.append(f"docs/PERF.md snapshot-cache entry count drift (round-27 F27-PERF-06): quoted {_cache_q.group(1) if _cache_q else None}, MaxCachedSnapshots constant {_cache_c.group(1) if _cache_c else None}")
+    return problems
 
 
-def _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share) -> None:
-    """Headroom recomputation (round-25 F25-ARCH-02 split)."""
+def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _window_share) -> list:
+    """Headroom recomputation (round-25 F25-ARCH-02 split; round-27 F27-ARCH-01
+    return-list contract)."""
+    problems = []
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
@@ -2136,14 +2239,15 @@ def _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceil
             problems.append(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
         elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
             pass
+    return problems
 
-def _perf_problems() -> list:
+def _perf_problems() -> tuple[list, list]:
     """PERF.md recording citation, currency, budgets, floors, golden topology and
     headroom recomputation (round-23 F23-ARCH-01 phase extraction from check();
-    round-25 F25-ARCH-02 split into currency/budget/floor/headroom sub-phases
-    sharing one ordered problems list - exact strings and order preserved;
-    waiver notes return through the notes list and print here, before check()
-    prints the problems): returns the exact problem strings check() prints."""
+    round-25 F25-ARCH-02 split into currency/budget/floor/headroom sub-phases;
+    round-27 F27-ARCH-01/02: every sub-phase returns its list and this phase
+    returns (problems, notes) in the original order - exact strings and order
+    preserved; check() prints the notes before the problems."""
     problems = []
     notes = []
     perf = (ROOT / "docs" / "PERF.md").read_text(encoding="utf-8-sig")
@@ -2153,18 +2257,22 @@ def _perf_problems() -> list:
         # Anchored to the const declaration itself (round-15 F15-PERF-04): a bare
         # "{name} = N" search also matches usages and locals, so a drifted or
         # duplicated constant could silently read the wrong number.
-        found = re.findall(rf"\bconst\s+(?:long|int)\s+{re.escape(name)}\s*=\s*([\d_]+)\s*;", _perf_tests)
+        found = perf_consts.budget_const_values(_perf_tests, name)
         if len(found) != 1:
             problems.append(f"StartupPerformanceTests.cs: expected exactly one const declaration for {name}, found {len(found)} (F15-PERF-04)")
             return None
         return int(found[0].replace("_", ""))
 
-    _perf_currency_problems(perf, problems, notes)
-    _emit_notes(notes)
-    _theme_budgets, _ceilings, _window_share = _perf_budget_problems(perf, _perf_tests, problems, _budget_const)
-    _perf_floor_problems(perf, problems)
-    _perf_headroom_problems(perf, problems, _budget_const, _theme_budgets, _ceilings, _window_share)
-    return problems
+    _currency_problems, notes = _perf_currency_problems(perf)
+    problems.extend(_currency_problems)
+    problems.extend(_perf_ms_budget_problems(perf, _budget_const))
+    problems.extend(_perf_alloc_budget_problems(perf, _budget_const))
+    _window_problems, (_theme_budgets, _ceilings, _window_share) = _perf_window_problems(perf, _perf_tests, _budget_const)
+    problems.extend(_window_problems)
+    problems.extend(_perf_fresh_problems(perf, _budget_const, _theme_budgets))
+    problems.extend(_perf_floor_problems(perf))
+    problems.extend(_perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _window_share))
+    return problems, notes
 def _errata_key_problems(_version, _prev_tag, _removed_keys, _section, _heading_re) -> list:
     """Removed-theme-key errata naming + dead-token conditions (round-25 F25-ARCH-03 split)."""
     problems = []
@@ -2386,13 +2494,14 @@ def _announcement_golden_problems(prev_tag):
     return _card_ancestry_problems(prev_tag)
 
 
-def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
+def _snapshot_problems(distinct, changelog, migration_current_bullet) -> tuple[list, list]:
     """Breaking-change classification problems (round-24 F24-ARCH-01 extraction
     from check()): the snapshot/theme diff consumption formerly inline in check(),
     in the original print order. Round-25 F25-ARCH-03: the errata-naming,
     deprecated-transition and 2.0-inventory gates are separate helpers below
     (exact strings and order preserved); the unclassified-snapshot waiver note
-    returns through the phase notes list and emits via _emit_notes just before return."""
+    returns through the phase notes list (round-27 F27-ARCH-01 uniform phase
+    contract: check() is the only printer)."""
     problems = []
     notes = []
 
@@ -2452,8 +2561,7 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> list:
             notes.append("note: card-golden refresh gate also skipped by CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 waiver (round-27 F27-QA-08)")
         else:
             problems.append(f"snapshot classification check could not run: no reachable previous vX.Y.Z tag or its {_snap_path} is unavailable (F14-PM-02) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT=1 to waive explicitly")
-    _emit_notes(notes)
-    return problems
+    return problems, notes
 
 def _migration_problems(changelog, distinct):
     """MIGRATION walkthrough gate (round-25 F25-ARCH-01 extraction from check()):
@@ -2587,45 +2695,11 @@ def _version_problems(found, distinct) -> list:
     return problems
 
 
-def check() -> int:
-    found = versions()
-    distinct = sorted(set(found.values()))
-    ok = True
-
-    for _problem in _version_problems(found, distinct):
-        print(_problem)
-        ok = False
-
-    # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
-    # an entry for every released version from the pinned floor onward (round-11 F11-PM-03,
-    # floor pinned in round 12 F12-DOCS-06, hardened round-15 F15-PM-08): bullets are parsed
-    # only under that heading, must be newest-first with a minimum content length, and the
-    # required set is the union of CHANGELOG sections and merged v-tags (deleting a section
-    # together with its bullet no longer deletes the requirement). The floor is the constant
-    # 1.3.0 (the first walkthrough bullet), NOT derived from the file itself. Versions below
-    # 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
-    changelog = CHANGELOG.read_text(encoding="utf-8-sig")
-    _migration_problems_list, _migration_current_bullet = _migration_problems(changelog, distinct)
-    for _problem in _migration_problems_list:
-        print(_problem)
-        ok = False
-
-    # Forgiven-gate review stamps (round-23 F23-ARCH-01 extraction): _stamp_problems
-    # returns (problems, notes); notes emit through the single channel (round-26
-    # F26-ARCH-04) before the problems print, as the phase-internal print did.
-    _stamp_problems_list, _stamp_notes = _stamp_problems(distinct)
-    _emit_notes(_stamp_notes)
-    for _problem in _stamp_problems_list:
-        print(_problem)
-        ok = False
-
-    for _problem in _gate_totals_problems(ROOT):
-        print(_problem)
-        ok = False
-
-    # Flaky exemptions expire at their until-version train (round-22 F22-QA-01):
-    # the ci.yml gates parser only extracts the class field, so without this check
-    # an expired row would keep silently exempting a class forever.
+def _flaky_expiry_phase(distinct, changelog) -> list:
+    """Flaky exemptions expiry gate (round-27 F27-ARCH-01 extraction from
+    check()): an expired coverage-allowlist row would otherwise keep silently
+    exempting a class forever (round-22 F22-QA-01). Returns problem strings."""
+    problems = []
     _allowlist_path = ROOT / ".github" / "coverage-allowlist.txt"
     if distinct and _allowlist_path.exists():
         _prev_allow = None
@@ -2646,31 +2720,54 @@ def check() -> int:
         if _cands:
             _show = subprocess.run(["git", "show", f"{max(_cands)[1]}:.github/coverage-allowlist.txt"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
             _prev_allow = _show.stdout if _show.returncode == 0 else None
-        for _problem in _flaky_expiry_problems(
+        problems.extend(_flaky_expiry_problems(
                 _allowlist_path.read_text(encoding="utf-8-sig"), distinct[0],
-                section(changelog, f"## [{distinct[0]}]"), _prev_allow):
+                section(changelog, f"## [{distinct[0]}]"), _prev_allow))
+    return problems
+
+
+def check() -> int:
+    """Gate composition (round-27 F27-ARCH-01): one ordered phase table of
+    (name, callable) entries returning (problems, notes) uniformly; check()
+    is the only printer, emitting each phase's notes when the phase finishes
+    (before its problems, as the stamp/snapshot/perf phases always did)."""
+    found = versions()
+    distinct = sorted(set(found.values()))
+    ok = True
+
+    changelog = CHANGELOG.read_text(encoding="utf-8-sig")
+    _migration_current_bullet = None
+
+    def _migration_phase() -> tuple[list, list]:
+        nonlocal _migration_current_bullet
+        _problems, _migration_current_bullet = _migration_problems(changelog, distinct)
+        return _problems, []
+
+    # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
+    # an entry for every released version from the pinned floor onward (round-11 F11-PM-03,
+    # floor pinned in round 12 F12-DOCS-06, hardened round-15 F15-PM-08): bullets are parsed
+    # only under that heading, must be newest-first with a minimum content length, and the
+    # required set is the union of CHANGELOG sections and merged v-tags (deleting a section
+    # together with its bullet no longer deletes the requirement). The floor is the constant
+    # 1.3.0 (the first walkthrough bullet), NOT derived from the file itself. Versions below
+    # 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
+    phases = [
+        ("version", lambda: (_version_problems(found, distinct), [])),
+        ("migration", _migration_phase),
+        ("stamp", lambda: _stamp_problems(distinct)),
+        ("gate totals", lambda: (_gate_totals_problems(ROOT), [])),
+        ("flaky expiry", lambda: (_flaky_expiry_phase(distinct, changelog), [])),
+        ("support window", lambda: (_support_window_problems(datetime.date.today()), [])),
+        ("changelog", lambda: (_changelog_problems(changelog, distinct), [])),
+        ("snapshot", lambda: _snapshot_problems(distinct, changelog, _migration_current_bullet)),
+        ("perf", _perf_problems),
+    ]
+    for _phase_name, _phase in phases:
+        _problems, _notes = _phase()
+        _emit_notes(_notes)
+        for _problem in _problems:
             print(_problem)
             ok = False
-
-    # Final-1.x support window (round-25 F25-PM-04): after 2027-03-29 the living
-    # docs must stop promising final-1.x security fixes.
-    for _problem in _support_window_problems(datetime.date.today()):
-        print(_problem)
-        ok = False
-
-    for _problem in _changelog_problems(changelog, distinct):
-        print(_problem)
-        ok = False
-
-    # Snapshot classification (round-24 F24-ARCH-01 extraction): _snapshot_problems.
-    for _problem in _snapshot_problems(distinct, changelog, _migration_current_bullet):
-        print(_problem)
-        ok = False
-
-    # PERF verification (round-23 F23-ARCH-01 extraction): _perf_problems.
-    for _problem in _perf_problems():
-        print(_problem)
-        ok = False
 
     if ok:
         print(f"version {distinct[0]} agrees in the library, the template package and the template pin")

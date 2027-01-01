@@ -29,6 +29,14 @@ public sealed class DocsIndexTests
             }
             Assert.Contains("](" + name + ")", index);
         }
+
+        // Round-27 F27-DOCS-03: the tooling list in the same index names every
+        // tools/*.py helper, so a new tool cannot land unindexed either.
+        var toolsDir = Path.Combine(RepoRoot(), "tools");
+        foreach (var tool in Directory.GetFiles(toolsDir, "*.py"))
+        {
+            Assert.Contains(Path.GetFileName(tool), index);
+        }
     }
 
     private static string RepoRoot()

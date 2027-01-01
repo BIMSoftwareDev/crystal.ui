@@ -303,7 +303,7 @@ def pinned_golden_total(repo_root):
     return sum(counts.values()) if counts else None
 
 
-def main(argv=None):
+def _parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--run", help="CI run id (required with --download; printed for the PERF re-record hint)")
     parser.add_argument("--artifacts", default="artifacts",
@@ -327,15 +327,15 @@ def main(argv=None):
     parser.add_argument("--golden-substr", action="append",
                         help="selective goldens mode: copy only actuals whose relative path contains any given substring (repeatable); differing skipped actuals are reported (round-27 F27-QA-06)")
     args = parser.parse_args(argv)
-    _verified_run = None
-    out = sys.stdout
-    artifacts = Path(args.artifacts)
-    root = Path(args.repo_root)
+    return args
 
+
+def _download_verified(args, artifacts, root, out):
+    _verified_run = None
     if args.download:
         if not args.run:
             out.write("error: --download needs --run\n")
-            return 2
+            return _verified_run, 2
         _expected_sha = None
         try:
             _expected_sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
@@ -344,30 +344,34 @@ def main(argv=None):
             _expected_sha = None
         if not _expected_sha:
             out.write(f"error: cannot resolve HEAD under {root} - --download refused (round-27 F27-OPS-01)\n")
-            return 2
+            return _verified_run, 2
         _verified_run = download_leg(args.run, artifacts, args.repo, _expected_sha)
 
+    return _verified_run, None
+
+
+def _collect_and_report(args, artifacts, root, out):
     trx = find_trx(artifacts, "net10")
     if trx is None:
         out.write(f"error: no TRX under {artifacts / 'test-results-net10'} - download the artifact first\n")
-        return 2
+        return False, 2
     try:
         actual = extract_test_names(trx)
     except (ET.ParseError, OSError) as ex:
         out.write(f"error: cannot parse {trx}: {ex}\n")
-        return 2
+        return False, 2
     # Round-27 F27-QA-06: duplicate/counters integrity refuses before any pin write;
     # failed results alone do not refuse (golden legs are legitimately red).
     _problems = trx_problems(trx)
     if _problems:
         out.write(f"error: TRX integrity problems in {trx}: {'; '.join(_problems)} - refused before any pin write (round-27 F27-QA-06)\n")
-        return 2
+        return False, 2
     logic_trx = Path(args.logic_trx) if args.logic_trx else find_trx(artifacts, "logic")
     if args.write_names and logic_trx is None:
         out.write("error: --write-names needs a LogicTests TRX (--logic-trx or "
                   f"{artifacts / 'test-results-logic'}) - the logic leg would silently stay stale "
                   "(round-23 F23-QA-04)\n")
-        return 2
+        return False, 2
     _added, _removed = report_leg("net10", actual, root / ".github" / "test-names" / "test-results-net10.txt",
                root / ".github" / "workflows" / "ci.yml", args.write_names, out)
     diffs = bool(_added or _removed)
@@ -377,15 +381,19 @@ def main(argv=None):
             logic_actual = extract_test_names(logic_trx)
         except (ET.ParseError, OSError) as ex:
             out.write(f"error: cannot parse {logic_trx}: {ex}\n")
-            return 2
+            return diffs, 2
         _lproblems = trx_problems(logic_trx)
         if _lproblems:
             out.write(f"error: TRX integrity problems in {logic_trx}: {'; '.join(_lproblems)} - refused before any pin write (round-27 F27-QA-06)\n")
-            return 2
+            return diffs, 2
         _ladded, _lremoved = report_leg("logic", logic_actual, root / ".github" / "test-names" / "test-results-logic.txt",
                    root / ".github" / "workflows" / "ci.yml", args.write_names, out)
         diffs = diffs or bool(_ladded or _lremoved)
 
+    return diffs, None
+
+
+def _harvest_snapshot(args, artifacts, root, out):
     snapshot = find_snapshot_actual(artifacts)
     if snapshot is not None:
         out.write(f"snapshot actual: {snapshot}\n")
@@ -395,6 +403,9 @@ def main(argv=None):
             had_bom = copy_snapshot(snapshot, dest)
             out.write(f"  copied to {dest} (BOM kept: {had_bom})\n")
 
+
+
+def _harvest_goldens(args, artifacts, root, out):
     if args.copy_goldens:
         if not (artifacts / "actual-goldens").is_dir():
             out.write(f"error: no actual-goldens under {artifacts} - --copy-goldens needs the downloaded net10 artifact\n")
@@ -421,6 +432,24 @@ def main(argv=None):
             out.write(f"error: golden total mismatch (round-25 F25-QA-02): baselines-on-disk={on_disk} baselines-copied={len(baselines_copied)} pinned={pinned} - the baseline tree drifted from BaselineInventoryTests.PinnedCounts\n")
             return 2
 
+    return None
+
+
+def main(argv=None):
+    args = _parse_args(argv)
+    out = sys.stdout
+    artifacts = Path(args.artifacts)
+    root = Path(args.repo_root)
+    _verified_run, _err = _download_verified(args, artifacts, root, out)
+    if _err is not None:
+        return _err
+    diffs, _err = _collect_and_report(args, artifacts, root, out)
+    if _err is not None:
+        return _err
+    _harvest_snapshot(args, artifacts, root, out)
+    _err = _harvest_goldens(args, artifacts, root, out)
+    if _err is not None:
+        return _err
     # Round-27 F27-OPS-01: hint only for a probe-verified run id, never the raw CLI value.
     if _verified_run:
         out.write(f"PERF re-record (same run): python3 tools/perf_rerecord.py --run {_verified_run} "
@@ -429,6 +458,8 @@ def main(argv=None):
         out.write("error: pinned name lists differ from the TRX sets - rerun with --write-names to rewrite them deliberately (round-23 F23-QA-04)\n")
         return 2
     return 0
+
+
 
 
 if __name__ == "__main__":

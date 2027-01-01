@@ -6,21 +6,19 @@ tools/test_verify_release_assets.py instead of first running at dispatch time. C
 argv[1] is the version; release-assets.tsv and artifacts/ are read from the current directory.
 """
 from __future__ import annotations
+import hashlib, json, pathlib, sys, zipfile
 
 
-def main() -> int:
-    import hashlib, json, pathlib, sys, zipfile
-    # Round-26 F26-CON-05: every check below is an assert; under -O/-OO they compile
-    # away and a corrupt fixture would print "assets verified" - refuse to run.
-    if not __debug__:
-        raise SystemExit("verify_release_assets.py must run without -O/-OO (its publish checks are asserts)")
-    version = sys.argv[1]
-    expected = {
+def _expected_assets(version):
+    return {
         f"BIMSoftwareDev.Crystal.UI.{version}.nupkg",
         f"BIMSoftwareDev.Crystal.UI.{version}.snupkg",
         f"BIMSoftwareDev.Crystal.UI.Templates.{version}.nupkg",
         f"Crystal.UI-{version}-sbom.cdx.json",
     }
+
+
+def _read_digests(expected):
     digests = {}
     for line in open('release-assets.tsv'):
         name, _, digest = line.rstrip('\n').partition('\t')
@@ -28,15 +26,26 @@ def main() -> int:
         assert digest.startswith('sha256:') and len(digest) == 71 and all(c in '0123456789abcdef' for c in digest[7:]), f"release asset {name} has no SHA-256 digest in the release record (got {digest!r})"
         digests[name] = digest.removeprefix('sha256:')
     assert set(digests) == expected, f"asset set mismatch (floor >= v2.0.0; keep in sync with ci.yml's release step): extra={sorted(set(digests)-expected)} missing={sorted(expected-set(digests))}"
+    return digests
+
+
+def _check_downloaded(expected, digests):
     for name in sorted(expected):
         p = pathlib.Path('artifacts') / name
         assert p.is_file(), f"missing downloaded asset {name}"
         actual = hashlib.sha256(p.read_bytes()).hexdigest()
         assert actual == digests[name], f"SHA-256 mismatch for {name} (release record {digests[name]}, downloaded {actual})"
+
+
+def _load_sbom(version):
     # The SBOM file hashes must match the downloaded packages byte for byte.
     sbom = json.loads((pathlib.Path('artifacts') / f'Crystal.UI-{version}-sbom.cdx.json').read_text(encoding='utf-8'))
     assert sbom.get('bomFormat') == 'CycloneDX' and sbom.get('specVersion') == '1.5', f"SBOM format {sbom.get('bomFormat')!r}/{sbom.get('specVersion')!r} != CycloneDX 1.5 (F26-CON-02)"
     assert sbom.get('version') == 1, f"SBOM document version {sbom.get('version')!r} != 1 (F27-CON-04)"
+    return sbom
+
+
+def _sbom_file_hashes(sbom, digests):
     files = {}
     seen_refs = set()
     for c in sbom.get('components', []):
@@ -56,6 +65,9 @@ def main() -> int:
         if name.endswith('.cdx.json'):
             continue
         assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
+
+
+def _check_third_party(sbom, by_ref):
     third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
     expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
     assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
@@ -76,7 +88,6 @@ def main() -> int:
         'third-party/comfortaa-font': ('Comfortaa Project Authors',),
         'third-party/geist-mono-font': ('Geist Project Authors',),
     }
-    by_ref = {c.get('bom-ref'): c for c in sbom.get('components', [])}
     for ref, expected_ids in expected_licences.items():
         comp = by_ref[ref]
         ids = {(e.get('license') or {}).get('id') for e in comp.get('licenses', [])}
@@ -105,12 +116,14 @@ def main() -> int:
         _purl = str(_comp.get('purl') or '')
         _lucide_ok = _ref != 'third-party/lucide-icons' or _purl == f"pkg:generic/lucide-icons@{_comp.get('version')}"
         assert _comp.get('type') == 'library' and _comp.get('name') == _exp_name and _purl.startswith(_exp_purl_prefix) and _lucide_ok and bool(_comp.get('version')) and _supplier.get('type') == 'organization' and _supplier.get('name') == _exp_supplier, f"SBOM third-party component {_ref} identity/type/name/version/purl/supplier {_comp!r} != library {_exp_name} {_exp_purl_prefix}... {_exp_supplier} (F27-CON-04)"
+    return expected_third_party
+
+
+def _check_first_party(sbom, by_ref, version, _library_ref, _templates_ref):
     # First-party licence pins (round-21 F21-OPS-06/F21-UP-03): the library and the metadata
     # root derive from the packed nuspec expression (single id OR one compound expression);
     # Templates carries the packed Templates nuspec licence. A dropped first-party licence
     # must fail verification, not ride the generation-time derivation silently.
-    _library_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui@{version}"
-    _templates_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{version}"
     _first_party = {
         'root-component': sbom.get('metadata', {}).get('component', {}) or None,
         _library_ref: by_ref.get(_library_ref),
@@ -124,6 +137,9 @@ def main() -> int:
             assert (_ids == {'MIT'} and not _exprs) or _exprs == {'MIT'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT (F21-UP-03)"
         else:
             assert (_ids == {'MIT', 'ISC', 'OFL-1.1'} and not _exprs) or _exprs == {'MIT AND ISC AND OFL-1.1'}, f"SBOM component {_ref} licences ids={sorted(str(i) for i in _ids)} expressions={sorted(_exprs)} != expected MIT AND ISC AND OFL-1.1 (F21-UP-03)"
+
+
+def _check_identities(sbom, by_ref, version, _library_ref, _templates_ref):
     # SBOM identity pins (round-26 F26-CON-02): the graph refs are pinned above; the
     # document identities ci generated (root, library, Templates, Nice nodes) pin here.
     _root_comp = sbom.get('metadata', {}).get('component', {}) or {}
@@ -141,6 +157,9 @@ def main() -> int:
         _rid, _rver = _ref[len('pkg:nuget/'):].rsplit('@', 1)
         _nids = {(e.get('license') or {}).get('id') for e in _comp.get('licenses', [])}
         assert _comp.get('type') == 'library' and _comp.get('name') == _nice_names.get(_rid) and str(_comp.get('version')) == _rver and _comp.get('purl') == _ref and _nids == {'MIT'}, f"SBOM Nice component {_ref} identity/licences {_comp!r} != library {_nice_names.get(_rid)} {_rver} MIT (F26-CON-02, F27-CON-01)"
+
+
+def _check_graph(sbom, by_ref, _library_ref, _templates_ref, expected_third_party):
     # Generated-graph shape pins (round-22 F22-OPS-09): generation pins this shape in
     # ci.yml; the publish gate asserts it too, so an attenuated SBOM cannot ride through.
     _nice = sorted(r for r in by_ref if str(r).startswith('pkg:nuget/nice3point.'))
@@ -156,9 +175,15 @@ def main() -> int:
     # their sum - an inserted component or dependency entry cannot ride through.
     assert len(sbom.get('components', [])) == 13, f"SBOM components {len(sbom.get('components', []))} != 13 (3 files + 4 third-party + library + Templates + 4 Nice3point) (F24-CON-02)"
     assert len(sbom.get('dependencies', [])) == 2 and set(_deps) == {_library_ref, _templates_ref}, f"SBOM dependency entries {sorted(str(r) for r in _deps)} != library + Templates (F24-CON-02)"
+
+
+def _check_artifacts_inventory(expected):
     # Round-26 F26-CON-03: the directory the push glob consumes is inventoried exactly.
     _on_disk = sorted(p.name for p in pathlib.Path('artifacts').iterdir())  # Round-27 F27-CON-03: directories count too, not only files
     assert _on_disk == sorted(expected), f"artifacts/ inventory {_on_disk} != expected exact set {sorted(expected)} (F26-CON-03)"
+
+
+def _check_packages():
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             with zipfile.ZipFile(path) as z:
@@ -183,8 +208,32 @@ def main() -> int:
         _missing_sat = [c for c in _cultures
                         if f'lib/net10.0-windows7.0/{c}/Crystal.UI.resources.dll' not in _names]
         assert not _missing_sat, f"{path} missing satellite resource assemblies {_missing_sat} (F23-I18N-01)"
+
+
+def main() -> int:
+    # Round-26 F26-CON-05: every check below is an assert; under -O/-OO they compile
+    # away and a corrupt fixture would print "assets verified" - refuse to run.
+    if not __debug__:
+        raise SystemExit("verify_release_assets.py must run without -O/-OO (its publish checks are asserts)")
+    version = sys.argv[1]
+    expected = _expected_assets(version)
+    digests = _read_digests(expected)
+    _check_downloaded(expected, digests)
+    sbom = _load_sbom(version)
+    by_ref = {c.get('bom-ref'): c for c in sbom.get('components', [])}
+    _sbom_file_hashes(sbom, digests)
+    expected_third_party = _check_third_party(sbom, by_ref)
+    _library_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui@{version}"
+    _templates_ref = f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{version}"
+    _check_first_party(sbom, by_ref, version, _library_ref, _templates_ref)
+    _check_identities(sbom, by_ref, version, _library_ref, _templates_ref)
+    _check_graph(sbom, by_ref, _library_ref, _templates_ref, expected_third_party)
+    _check_artifacts_inventory(expected)
+    _check_packages()
     print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
     return 0
+
+
 
 
 if __name__ == '__main__':

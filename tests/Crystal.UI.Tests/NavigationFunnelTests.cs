@@ -128,6 +128,15 @@ public class NavigationFunnelTests
         }
     }
 
+    // Round-27 F27-ARCH-05: _sideRetryScheduled is private base state now;
+    // the retry-schedule reset goes through reflection instead of a direct write.
+    private static void SetSideRetryScheduled(SideNavigation navigation, bool value)
+    {
+        var field = typeof(SideNavigation).GetField("_sideRetryScheduled", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        Assert.NotNull(field);
+        field!.SetValue(navigation, value);
+    }
+
     private static (Border Host, SideNavigation Navigation) Host(SideNavigation navigation)
     {
         // Deterministic theme first: implicit style lookup needs a CrystalTheme in
@@ -560,7 +569,7 @@ public class NavigationFunnelTests
                     // stays missing) while the realized item is found on every pass.
                     for (var i = 0; i < 30; i++)
                     {
-                        navigation._sideRetryScheduled = false;
+                        SetSideRetryScheduled(navigation, false);
                         navigation.ApplySynthesizedSideNames();
                     }
                 }
@@ -586,7 +595,7 @@ public class NavigationFunnelTests
                     navigation.Items = new object[] { realized, ghost, secondGhost };
                     for (var i = 0; i < 30; i++)
                     {
-                        navigation._sideRetryScheduled = false;
+                        SetSideRetryScheduled(navigation, false);
                         navigation.ApplySynthesizedSideNames();
                     }
                 }
@@ -631,7 +640,7 @@ public class NavigationFunnelTests
                     // stays missing) while the realized item is found on every pass.
                     for (var i = 0; i < 30; i++)
                     {
-                        rail._sideRetryScheduled = false;
+                        SetSideRetryScheduled(rail, false);
                         rail.ApplySynthesizedSideNames();
                     }
                 }

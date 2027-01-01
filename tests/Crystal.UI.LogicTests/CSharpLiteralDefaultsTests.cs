@@ -36,6 +36,23 @@ public sealed class CSharpLiteralDefaultsTests
         var found = Scan(@"PropertyMetadata\((new Duration\()?TimeSpan\.FromMilliseconds\((\d+)\)");
         found.Sort(StringComparer.Ordinal);
         Assert.Equal(ExpectedMotionDefaults, found);
+
+        // Round-27 F27-DSGN-01: the Crystal.Motion.* token values themselves are
+        // pinned next to the DP defaults they claim to equal (200 ms Normal,
+        // 250 ms Slow), so retuning a token is a conscious pin update here too.
+        var metrics = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Crystal.UI", "Themes", "Tokens", "Metrics.xaml"));
+        var byName = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<Duration x:Key=\"Crystal\\.Motion\\.([A-Za-z]+)\">0:0:([\\d.]+)</Duration>"))
+        {
+            byName[match.Groups[1].Value] = NormalizeMs(match.Groups[2].Value, true);
+        }
+        Assert.Equal(6, byName.Count);
+        Assert.Equal("80", byName["Instant"]);
+        Assert.Equal("100", byName["Fast"]);
+        Assert.Equal("200", byName["Normal"]);
+        Assert.Equal("250", byName["Slow"]);
+        Assert.Equal("800", byName["Long"]);
+        Assert.Equal("2000", byName["ProgressIndeterminate"]);
     }
 
     [Fact]

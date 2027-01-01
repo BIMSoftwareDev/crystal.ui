@@ -67,4 +67,13 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 - `tools/trim_icons.py` — the icon subset helper named in `REVIT-PLUGIN.md` and `PERF.md`;
 - `tools/gen_2_0_removals.py` — regenerates `2.0-REMOVALS.md` from the public-API snapshot (`bump_version.py --check` fails on drift);
 - `tools/test_bump_version.py` — unit tests for the release snapshot classifier (CI runs it in the pwsh-parse job);
-- `tools/bump_version.py` — the version bump of `RELEASE.md` (CI runs `--check`).
+- `tools/bump_version.py` — the version bump of `RELEASE.md` (CI runs `--check`);
+- `tools/perf_rerecord.py` — re-records the `PERF.md` coverage and budget sentences from a CI run;
+- `tools/harvest_ci.py` — harvests pinned test names and golden baselines from CI artifacts;
+- `tools/verify_release_assets.py` — verifies a GitHub Release asset set, digests and SBOM hashes;
+- `tools/perf_consts.py` — the shared anchored parser for the startup budget constants in the test sources;
+- `tools/extract_workflow_pwsh.py` — extracts the PowerShell blocks from the workflow files for replay checks;
+- `tools/test_perf_rerecord.py` — unit tests for the PERF recorder;
+- `tools/test_harvest_ci.py` — unit tests for the CI harvest tool;
+- `tools/test_verify_release_assets.py` — unit tests for the release-asset verifier;
+- `tools/test_workflow_bindings.py` — replays the extracted workflow blocks locally and in CI.

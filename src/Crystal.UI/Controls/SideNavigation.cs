@@ -34,31 +34,31 @@ namespace Crystal.UI.Controls
         // InitItems without calling base; the pass triggers from HookSideContainers
         // (round-26 F26-ARCH-06), before its same-control early return, so the rail
         // gets names from the hook alone and repeat inits stay idempotent.
-        internal ItemsControl? _sideHookedControl;
+        private ItemsControl? _sideHookedControl;
 
-        internal readonly HashSet<INavigationItem> _sideObservedItems = [];
+        private readonly HashSet<INavigationItem> _sideObservedItems = [];
 
         // Items whose toggle currently carries a side-synthesized automation name.
-        internal readonly HashSet<INavigationItem> _sideSynthesizedItems = [];
+        private readonly HashSet<INavigationItem> _sideSynthesizedItems = [];
 
-        internal bool _sideRetryScheduled;
+        private bool _sideRetryScheduled;
 
         // Advanced on every unload (round-19 F19-ARCH-04): a scheduled retry
         // captures the generation and applies only if no unload intervened.
-        internal int _sideRetryGeneration;
+        private int _sideRetryGeneration;
 
         // Bounded synthesized-name retry (round-15 F15-CMP-15): generations can lag
         // layout, but polling Background forever for a toggle that never realizes
         // (detached host, virtualized-away container) must stop and trace once.
         internal const int MaxSideNameRetries = 25;
 
-        internal int _sideRetryCount;
+        private int _sideRetryCount;
 
-        internal bool _sideRetryTracedMissingToggle;
+        private bool _sideRetryTracedMissingToggle;
 
         // Names this control applied itself, so authored toggle names are respected
         // while side-applied names may be superseded.
-        internal ConditionalWeakTable<ToggleButton, string> _sideAppliedNames = new();
+        private ConditionalWeakTable<ToggleButton, string> _sideAppliedNames = new();
 
         #region LabelFontSizeProperty
 
@@ -1198,10 +1198,23 @@ namespace Crystal.UI.Controls
 
             NavigationItemsControl.ItemsSource = navigationItems;
 
-            // Prune side name subscriptions for items the replacement dropped and forget
-            // synthesized names so positional numbering re-synthesizes for the new set
-            // (round-22 F22-A11Y-03; single mechanism in the base since round-23 F23-ARCH-06).
-            var currentSideItems = new HashSet<INavigationItem>(navigationItems);
+            PruneSideSubscriptions(navigationItems);
+
+            TrackItems(navigationItems);
+
+            AdoptPresetSelection(navigationItems);
+
+            // Hooking also triggers the synthesized-name pass (round-26
+            // F26-ARCH-06), so no separate base pass call remains here.
+            HookSideContainers();
+        }
+
+        /// <summary>Prunes side name subscriptions for items a replacement dropped and forgets
+        /// synthesized names so positional numbering re-synthesizes for the new set
+        /// (round-22 F22-A11Y-03; round-27 F27-ARCH-05 protected helper over the private state).</summary>
+        protected void PruneSideSubscriptions(IEnumerable<INavigationItem> currentItems)
+        {
+            var currentSideItems = new HashSet<INavigationItem>(currentItems);
             foreach (var observed in _sideObservedItems.ToList())
             {
                 if (!currentSideItems.Contains(observed))
@@ -1216,12 +1229,16 @@ namespace Crystal.UI.Controls
             }
 
             _sideSynthesizedItems.Clear();
+        }
 
-            TrackItems(navigationItems);
-
-            // Non-selectable items cannot hold the initial selection (round-12 F12-CMP-04):
-            // clear a stray IsSelected on them and adopt the first selectable selected item.
-            foreach (var item in navigationItems)
+        /// <summary>Adopts the initial selection for a replacement item set: non-selectable
+        /// items cannot hold it (round-12 F12-CMP-04); a preset SelectedItem bound before Items
+        /// wins when present and selectable (round-14 F14-CMP-03), otherwise the first selectable
+        /// selected item; a vanished selection is cleared with a trace warning.</summary>
+        protected void AdoptPresetSelection(IEnumerable<INavigationItem> navigationItems)
+        {
+            var items = navigationItems.ToList();
+            foreach (var item in items)
             {
                 if (!item.IsSelectable && item.IsSelected)
                 {
@@ -1229,20 +1246,16 @@ namespace Crystal.UI.Controls
                 }
             }
 
-            // A SelectedItem assigned before Items (the usual MVVM binding order) does not
-            // make its item IsSelected, so the IsSelected scan alone would silently drop it
-            // (round-14 F14-CMP-03). Adopt a present, selectable preset first; only a preset
-            // that is absent from the new list (or no longer selectable) is cleared, traced.
             INavigationItem? selectedItem = null;
             if (SelectedItem is { IsSelectable: true } preset &&
-                navigationItems.Any(item => ReferenceEquals(item, preset)))
+                items.Any(item => ReferenceEquals(item, preset)))
             {
                 preset.IsSelected = true;
                 selectedItem = preset;
             }
             else
             {
-                selectedItem = navigationItems.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
+                selectedItem = items.FirstOrDefault(item => item.IsSelectable && item.IsSelected);
             }
 
             if (selectedItem != null)
@@ -1261,10 +1274,6 @@ namespace Crystal.UI.Controls
 
                 SelectedItem = null;
             }
-
-            // Hooking also triggers the synthesized-name pass (round-26
-            // F26-ARCH-06), so no separate base pass call remains here.
-            HookSideContainers();
         }
 
         private ToggleButton? FindSideToggle(INavigationItem item)

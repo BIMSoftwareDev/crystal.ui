@@ -25,6 +25,9 @@ import re
 import json
 import subprocess
 import xml.etree.ElementTree as ET
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import perf_consts
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 X = chr(215)  # multiplication sign used by the PERF.md headroom cells
@@ -69,9 +72,10 @@ def grab(text, pattern):
 
 
 def budget_const(src, name):
-    m = re.search(rf'private const (?:long|int) {name} = ([\d_]+);', src)
-    assert m, name
-    return int(m.group(1).replace('_', ''))
+    try:
+        return perf_consts.budget_const(src, name)
+    except perf_consts.PerfConstError as exc:
+        raise AssertionError(str(exc)) from exc
 
 
 def scenario_text(artifacts, leg, key):
@@ -144,7 +148,7 @@ def collect(artifacts):
         _spreads = [float(x) for _t in (icons_text, th, ct, sw) for x in re.findall(r'spread ([\d.]+) MB', _t)]
         d['spread_max'] = max(_spreads) if _spreads else None
         data[leg] = d
-        print(leg, d)
+        print(f'{leg}: collected {len(d)} measurements')
     return data
 
 
@@ -237,9 +241,10 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
 
 def _validate_measurements(data, tests_src):
     """Budget/offender validation + watch state (round-26 F26-ARCH-05
-    extraction from main): returns (headrooms, set_budget, pumped_watch,
-    watch_raised, warnings); main prints warnings and headrooms in the
-    original order."""
+    extraction from main; round-27 F27-ARCH-04: the consecutive-raised
+    watch state and its warning live here too): returns (headrooms,
+    set_budget, pumped_watch, watch_raised, warnings, watch_state);
+    main prints warnings and headrooms in the original order."""
     theme_m = re.search(r'ThemeBudgetMs => (\d+);', tests_src)
     assert theme_m, 'ThemeBudgetMs property'
     theme_budgets = [int(theme_m.group(1))]
@@ -315,9 +320,21 @@ def _validate_measurements(data, tests_src):
         warnings.append(f'WARNING (round-24 F24-PERF-01 watch): SetTheme reps over the {_set_budget} ms sub-budget per direction: {_set_over}')
     if max(data['net10']['switch']) > _pumped_watch:
         warnings.append(f"WARNING (round-24 F24-PERF-01 watch): pumped minimum {max(data['net10']['switch'])} ms exceeds {_pumped_watch} ms (budget {budget_const(tests_src, 'ThemeSwitchBudgetMs')} ms)")
+    # Round-26 F26-PERF-02: previous state parses from the durable-state
+    # segment anchor in PERF.md itself, so the consecutive-raised state and
+    # its warning are computed here with the other watch warnings instead
+    # of printing inside the render tail (round-27 F27-ARCH-04).
+    _perf_text = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
+    _pwm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", _perf_text)
+    _prev_watch_raised = bool(_pwm and _pwm.group(1) == 'watch: raised')
+    _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
+                    if (_watch_raised and _prev_watch_raised)
+                    else ('watch: raised' if _watch_raised else 'watch: clear'))
+    if _watch_raised and _prev_watch_raised:
+        warnings.append('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     
-    return H, _set_budget, _pumped_watch, _watch_raised, warnings
+    return H, _set_budget, _pumped_watch, _watch_raised, warnings, _watch_state
 
 
 def _collect_coverage(artifacts):
@@ -339,51 +356,43 @@ def _collect_coverage(artifacts):
     return cov, branch_cov
 
 
-def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
-               _pumped_watch, _watch_raised, _label_arg, _date_arg, _run_id):
-    """PERF.md table/segment/coverage/count rendering (round-26
-    F26-ARCH-05 extraction from main): returns (text, bom, path, label,
-    date_str, counts, logic_count); main writes the file and prints."""
+def _find_line(lines, substr):
+    idx = [i for i, l in enumerate(lines) if substr in l]
+    assert len(idx) == 1, (substr, idx)
+    return idx[0]
+
+
+def _sub_in_line(lines, substr, pattern, repl):
+    i = _find_line(lines, substr)
+    l2, n = re.subn(pattern, repl, lines[i], count=1)
+    assert n == 1, (substr, pattern, lines[i][:120])
+    lines[i] = l2
+
+
+def _render_rows(lines, data, H, tests_src):
+    """Ms table rows + round-19 scenario rows (round-27 F27-ARCH-04 split
+    of _render_perf): mutates the PERF.md lines in place."""
     theme = [data[l]['theme'][0] for l in LEGS]
     window = _col(data, 'window')
-    full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
-                          capture_output=True, text=True).stdout.strip()
-    assert re.fullmatch(r'[0-9a-f]{40}', full), full
-
-    p = ROOT / 'docs' / 'PERF.md'
-    raw = p.read_bytes()
-    bom = raw.startswith(bytes([0xEF, 0xBB, 0xBF]))
-    lines = raw.decode('utf-8-sig').splitlines()
-
-    def find1(substr):
-        idx = [i for i, l in enumerate(lines) if substr in l]
-        assert len(idx) == 1, (substr, idx)
-        return idx[0]
-
-    def sub_in_line(substr, pattern, repl):
-        i = find1(substr)
-        l2, n = re.subn(pattern, repl, lines[i], count=1)
-        assert n == 1, (substr, pattern, lines[i][:120])
-        lines[i] = l2
 
     TRIPLE = r'\d+\.\d+ ms'
     PAIR = r'\d+\.\d+ ms / \d+\.\d+ ms'
     HRX = r'\d+\.\d+' + X
 
     def triple(label, vals, hrkey):
-        sub_in_line(label, TRIPLE, ' | '.join(f'{_f1a(v)} ms' for v in vals))
-        sub_in_line(label, HRX, H[hrkey])
+        _sub_in_line(lines, label, TRIPLE, ' | '.join(f'{_f1a(v)} ms' for v in vals))
+        _sub_in_line(lines, label, HRX, H[hrkey])
 
     triple('`Icons.json` parsed', _col(data, 'icons'), 'icons')
     triple('`CrystalTheme` + control styles built', theme, 'theme')
-    sub_in_line('A `CrystalWindow` created and templated', TRIPLE,
+    _sub_in_line(lines, 'A `CrystalWindow` created and templated', TRIPLE,
                 ' | '.join(f'{_f1(v)} ms' for v in window))
-    sub_in_line('A `CrystalWindow` created and templated', HRX, H['window'])
+    _sub_in_line(lines, 'A `CrystalWindow` created and templated', HRX, H['window'])
     triple('default (Medium) elevation: constructed + first rendered', _col(data, 'ccreate'), 'ccreate')
     triple('`Card`s resized', _col(data, 'cresize'), 'cresize')
-    sub_in_line('Theme switch Light', PAIR,
+    _sub_in_line(lines, 'Theme switch Light', PAIR,
                 f"{_f1a(data['net10']['switch'][0])} ms / {_f1a(data['net10']['switch'][1])} ms")
-    sub_in_line('Theme switch Light', HRX, H['switch'])
+    _sub_in_line(lines, 'Theme switch Light', HRX, H['switch'])
     triple('| Cache-cleared `PackIcon` geometry re-parse', _col(data, 'geo'), 'geo')
     triple('`CrystalWindow` Show + render tick + close', _col(data, 'show'), 'show')
     triple('TreeView absent pending selection settle', _col(data, 'tree'), 'tree')
@@ -404,7 +413,7 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
         if label in text_now:
             triple(label, _col(data, key), key)
     if missing:
-        i = find1('TreeView absent pending selection settle')
+        i = _find_line(lines, 'TreeView absent pending selection settle')
         fresh = []
         for label, key, hc, rowlabel in missing:
             vs = _col(data, key)
@@ -412,36 +421,35 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
                          f"| {budget_const(tests_src, hc)} ms | {H[key]} |")
         lines[i + 1:i + 1] = fresh
 
+
+
+def _render_allocs(lines, data, H, tests_src):
+    """Allocation table rows (round-27 F27-ARCH-04 split of _render_perf):
+    mutates the PERF.md lines in place."""
+    HRX = r'\d+\.\d+' + X
+
     MBPAIR = r'\d+\.\d+ MB'
 
     def allocs(label, v1, hrkey):
-        sub_in_line(label, MBPAIR, f'{_f1a(v1)} MB')
-        sub_in_line(label, HRX, H[hrkey])
+        _sub_in_line(lines, label, MBPAIR, f'{_f1a(v1)} MB')
+        _sub_in_line(lines, label, HRX, H[hrkey])
 
     allocs('| Icons parse |', data['net10']['icons_alloc'], 'a_icons')
     allocs('| Theme build (cache cleared) |', data['net10']['theme_alloc'][0], 'a_themeL')
     allocs('| Theme build Dark', data['net10']['theme_alloc'][1], 'a_themeD')
     if '| Theme build HighContrast (cache cleared) |' not in chr(10).join(lines):
-        _hdi = find1('| Theme build Dark')
+        _hdi = _find_line(lines, '| Theme build Dark')
         lines.insert(_hdi + 1, f"| Theme build HighContrast (cache cleared) | {_f1a(data['net10']['hc_alloc'])} MB | {budget_const(tests_src, 'ThemeAllocBudgetMb')} MB | {H['a_themeHC']} |")
     else:
         allocs('| Theme build HighContrast (cache cleared) |', data['net10']['hc_alloc'], 'a_themeHC')
     allocs('| 50 Cards create+resize |', data['net10']['cards_alloc'], 'a_cards')
     allocs('| Theme switch (one warm', data['net10']['switch_alloc'], 'a_switch')
 
-    t = chr(10).join(lines) + chr(10)
 
-    # Round-26 F26-PERF-02: previous state parses from the durable-state segment
-    # anchor, not a whole-file substring any stray prose mention could flip.
-    _pwm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", t)
-    _prev_watch_raised = bool(_pwm and _pwm.group(1) == 'watch: raised')
-    _watch_state = ('watch: raised (second consecutive raised recording - open a budget review)'
-                    if (_watch_raised and _prev_watch_raised)
-                    else ('watch: raised' if _watch_raised else 'watch: clear'))
-    if _watch_raised and _prev_watch_raised:
-        print('WARNING (round-25 F25-PERF-01 watch): two consecutive raised recordings - open a budget review (docs/PERF.md records the state)')
-    t, label, date_str = apply_segments(t, data, _label_arg, _date_arg, full, _run_id, _set_budget,
-                                        pumped_watch=_pumped_watch, watch_state=_watch_state)
+
+def _render_counts(t, cov, branch_cov, label):
+    """Coverage recording sentence + test-count sentence (round-27
+    F27-ARCH-04 split of _render_perf): returns (t, counts, logic_count)."""
     # Coverage sentence (round-27 F27-PERF-01): the recording sentence carries
     # both rates in one anchored shape and must match exactly once; the
     # paragraph's historical 1.10.0 quote has a different shape and is never
@@ -468,6 +476,30 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
     mm = cnt_matches[0]
     t = t[:mm.start()] + (f"({counts[0]} net10.0-windows "
                           f"at {short_label} recording, plus the plain-net10.0 LogicTests suite of {logic_count} cases") + t[mm.end():]
+    return t, counts, logic_count
+
+
+def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
+               _pumped_watch, _watch_state, _label_arg, _date_arg, _run_id):
+    """PERF.md table/segment/coverage/count rendering (round-26
+    F26-ARCH-05 extraction from main): returns (text, bom, path, label,
+    date_str, counts, logic_count); main writes the file and prints."""
+    full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+    assert re.fullmatch(r'[0-9a-f]{40}', full), full
+
+    p = ROOT / 'docs' / 'PERF.md'
+    raw = p.read_bytes()
+    bom = raw.startswith(bytes([0xEF, 0xBB, 0xBF]))
+    lines = raw.decode('utf-8-sig').splitlines()
+
+    _render_rows(lines, data, H, tests_src)
+    _render_allocs(lines, data, H, tests_src)
+
+    t = chr(10).join(lines) + chr(10)
+    t, label, date_str = apply_segments(t, data, _label_arg, _date_arg, full, _run_id, _set_budget,
+                                        pumped_watch=_pumped_watch, watch_state=_watch_state)
+    t, counts, logic_count = _render_counts(t, cov, branch_cov, label)
     return t, bom, p, label, date_str, counts, logic_count
 
 
@@ -506,7 +538,7 @@ def main():
 
     tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
     data = collect(args.artifacts)
-    H, _set_budget, _pumped_watch, _watch_raised, _warnings = _validate_measurements(data, tests_src)
+    H, _set_budget, _pumped_watch, _watch_raised, _warnings, _watch_state = _validate_measurements(data, tests_src)
     for _warning in _warnings:
         print(_warning)
     print('headrooms:', H)
@@ -514,7 +546,7 @@ def main():
 
     t, bom, p, label, date_str, counts, logic_count = _render_perf(
         data, H, tests_src, cov, branch_cov, _set_budget, _pumped_watch,
-        _watch_raised, args.label, args.date, args.run)
+        _watch_state, args.label, args.date, args.run)
     p.write_bytes(t.encode('utf-8-sig' if bom else 'utf-8'))
     print(f'PERF rewritten from run {args.run} ({label}, {date_str}); cov', cov, 'counts', counts, 'logic', logic_count)
 

@@ -21,6 +21,8 @@ permissions:
 
 concurrency:
   group: publish-${{ inputs.tag }}
+  # Never cancel a publish mid-push; same-tag dispatches queue behind the first.
+  cancel-in-progress: false
 
 jobs:
   publish:

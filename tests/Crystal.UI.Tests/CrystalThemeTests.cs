@@ -18,6 +18,51 @@ public class CrystalThemeTests
             Assert.Equal(new CornerRadius(8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Lg]));
             Assert.Equal(8 * 0.6, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.SmValue]), 6);
             Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Card]));
+
+            // Round-27 F27-DSGN-02: the full scale table at base 8 (sm 0.6, md 0.8,
+            // lg 1.0, xl 1.4, xl2 1.8, xl3 2.2, xl4 2.6), the caps and rings, the
+            // fixed PopupBox 24, and every component alias.
+            Assert.Equal(new CornerRadius(8 * 0.6), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Sm]));
+            Assert.Equal(new CornerRadius(8 * 0.8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Md]));
+            Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Xl]));
+            Assert.Equal(new CornerRadius(8 * 1.8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Xl2]));
+            Assert.Equal(new CornerRadius(8 * 2.2), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Xl3]));
+            Assert.Equal(new CornerRadius(8 * 2.6), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Xl4]));
+            Assert.Equal(8 * 0.8, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.MdValue]), 6);
+            Assert.Equal(8d, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.LgValue]), 6);
+            Assert.Equal(8 * 1.4, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.XlValue]), 6);
+            Assert.Equal(8 * 1.8, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.Xl2Value]), 6);
+            Assert.Equal(8 * 2.2, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.Xl3Value]), 6);
+            Assert.Equal(8 * 2.6, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.Xl4Value]), 6);
+            Assert.Equal(new CornerRadius(8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Control]));
+            Assert.Equal(8d, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.ControlValue]), 6);
+            Assert.Equal(8 * 1.4, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.CardValue]), 6);
+            Assert.Equal(new CornerRadius(8 * 1.8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Window]));
+            Assert.Equal(8 * 1.8, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.WindowValue]), 6);
+            Assert.Equal(new CornerRadius(24), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.PopupBox]));
+            Assert.Equal(24d, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.PopupBoxValue]), 6);
+            Assert.Equal(new CornerRadius(8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Button]));
+            Assert.Equal(new CornerRadius(Math.Min(8 * 0.8, 10)), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ButtonXs]));
+            Assert.Equal(new CornerRadius(Math.Min(8 * 0.8, 12)), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ButtonSm]));
+            Assert.Equal(new CornerRadius(8 + 3), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ButtonRing]));
+            Assert.Equal(new CornerRadius(Math.Min(8 * 0.8, 12) + 3), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ButtonRingCompact]));
+            Assert.Equal(new CornerRadius(8 * 0.8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ToolTip]));
+            Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.ToolTipRich]));
+            Assert.Equal(new CornerRadius(8 * 0.6), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Kbd]));
+            Assert.Equal(new CornerRadius(Math.Min(8 * 0.8, 8)), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.TagSm]));
+            Assert.Equal(new CornerRadius(Math.Min(8d, 10)), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Tag]));
+            Assert.Equal(new CornerRadius(Math.Min(8d, 10) + 3), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.TagRing]));
+            Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Popover]));
+            Assert.Equal(8 * 1.4, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.PopoverValue]), 6);
+            Assert.Equal(new CornerRadius(8 * 0.8), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.MenuItem]));
+            Assert.Equal(new CornerRadius(8 * 1.4), Assert.IsType<CornerRadius>(theme[CrystalThemeKeys.Radius.Actionbar]));
+            Assert.Equal(8 * 1.4, Assert.IsType<double>(theme[CrystalThemeKeys.Radius.ActionbarValue]), 6);
+
+            // The default base itself is pinned at 6 (the 8.4 consts and the 12.0
+            // literals hang on that value; changing DefaultBaseRadius must fail here).
+            var defaults = new CrystalTheme(CrystalThemeVariant.Light, includeControls: false);
+            Assert.Equal(6d, Assert.IsType<double>(defaults[CrystalThemeKeys.Radius.Base]));
+            Assert.Equal(CrystalTheme.DefaultBaseRadius, Assert.IsType<double>(defaults[CrystalThemeKeys.Radius.Base]));
         });
     }
 

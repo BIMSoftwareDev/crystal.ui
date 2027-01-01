@@ -4,6 +4,18 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.5] — 2027-01-01
+
+### Changed
+
+- The shared half-radius converter now collapses a non-finite offset (a NaN or Infinity double, or a parsed "NaN"/"Infinity" string parameter) to the neutral 0, matching its popup-shadow sibling; finite offsets are unchanged (round-27 F27-CMP-01).
+- `Divider.Inset` now fails at the setter for non-finite components, with the same finite-components rule (negatives still allowed) the panel twin has carried since round 26, so the wrapper getter can no longer disagree with the rendered inset (round-27 F27-CMP-02).
+- Helper-text whitespace now means "no helper text" on every input path: a whitespace-only string yields no screen-reader description on TextBox, PasswordBox and ComboBox, and the visual helper row collapses the same way, matching the CheckBox/RadioButton string assists (round-27 F27-CMP-03).
+- The dependency-property metadata inventory now also pins every coerce callback (19 registration sites, including the PopupBox tooltip override), so removing or retargeting one fails the metadata test instead of passing silently (round-27 F27-CMP-04).
+- Accessibility docs and pins: the focus-draw table now credits ComboBoxItem with both its highlight and its FocusVisual adorner, realized HelpText pins cover PasswordBox and ComboBox beside TextBox, and the screen-reader section plus the manual-pass checklist document the helper-text description (round-27 F27-A11Y-01, F27-A11Y-02, F27-A11Y-03).
+- Gates: net10 tests 850, LogicTests 103, classifier suite 113, verifier suite 33, harvest tool tests 27, workflow bindings 12 (5 skipped), recorder tests 16, coverage floor 64.0% against the 67.4% recording from run 53151673708 at `a35484b` (slice 27-C CI chain 53150581503 -> 53151193089 -> 53151673708 -> 53152143245 -> 53152673166 FULL, PERF re-recorded at this train).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.4] — 2027-01-01
 
 ### Changed

@@ -438,15 +438,25 @@ class HelperTests(unittest.TestCase):
         # Round-27 F27-I18N-01: colour/licenc word families gate too; US forms stay clean.
         _uk3 = bv._uk_spelling_problems({"docs/X.md": "coloured colouring\ncolor clean\n"})
         self.assertEqual(_uk3, ["docs/X.md:1"])
+        # Round-28 F28-I18N-01: the labell.. family and the neighbouring -is-/-ence
+        # stems gate; the en-US forms and 'priority' stay clean (prioritis, not priorit).
+        _uk4 = bv._uk_spelling_problems({"docs/X.md": "labelled labelling summarised utilised finalising maximising prioritising specialising characterised defence offence aluminium storeys cheques practising\nlabeled labeling summarized utilized finalizing maximizing prioritizing specializing characterized defense offense aluminum stories checks practicing priority\n"})
+        self.assertEqual(_uk4, ["docs/X.md:1"])
         self.assertEqual(bv._licence_spelling_problems({"NOTICE.md": "licenced software\nlicense licensed clean\n"}), ["NOTICE.md:1"])
 
     def test_living_doc_rels_pinned_and_present(self):
         # Round-27 F27-ARCH-06/F27-I18N-02: the tail is membership-pinned and every
         # rel exists (a missing rel fails _living_doc_problems instead of skipping).
-        _tail = {"README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md",
-                 "CODE_OF_CONDUCT.md", ".github/SUPPORT.md", ".github/pull_request_template.md",
-                 "templates/README.md", "templates/crystal-revit-plugin/README.md",
-                 "samples/CrystalClashRevitDemo/README.md"}
+        # Round-28 F28-I18N-03/F28-QA-05: the tail is glob-derived - root *.md minus
+        # CHANGELOG.md and the README satellites (dot and dash forms; README.md and
+        # README-nuget-eng.md stay), plus .github, templates and samples globs - so a
+        # new English doc joins instead of escaping. Both derivation mirrors must agree.
+        _tail = {p.name for p in bv.ROOT.glob("*.md") if p.name != "CHANGELOG.md"
+                 and not (p.name.startswith("README.") and p.name != "README.md")
+                 and not (p.name.startswith("README-") and p.name != "README-nuget-eng.md")}
+        _tail |= {f".github/{p.name}" for p in (bv.ROOT / ".github").glob("*.md")}
+        _tail |= {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / "templates").rglob("*.md")}
+        _tail |= {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / "samples").rglob("*.md")}
         _docs = {f"docs/{p.name}" for p in (bv.ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-")}
         self.assertEqual(set(bv._living_doc_rels()), _docs | _tail)
         for _rel in bv._living_doc_rels():
@@ -462,7 +472,7 @@ class HelperTests(unittest.TestCase):
             (_root / "README.md").write_text("net10.0-windows headline\n[![CI] badge\n2025.5 below the segment\n", encoding="utf-8")
             with _mock.patch.object(bv, "ROOT", _root):
                 _problems = "\n".join(bv._living_doc_problems())
-            self.assertIn("README.md:headline-2025.5-zero", _problems)
+            self.assertIn("README.md:headline-2025.5-count0", _problems)
 
     def test_living_doc_headline_and_topology_pins(self):
         # Round-25 F25-I18N-01/F25-DOCS-01/F25-CON-01: satellite headline token counts,
@@ -688,6 +698,10 @@ class HelperTests(unittest.TestCase):
         # not on an unrelated line elsewhere in the section.
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index.\n- The demo preset is 18.13.4.', '18.13.4'))
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked against the nuget.org flat-container.\n- notes: the demo stays 18.13.4', '18.13.4'))
+        # Round-28 F28-CON-09: phrase, source and version must cohabit ONE analyzer
+        # line; spread across two analyzer lines they no longer compose a pass.
+        self.assertFalse(bv._analyzer_record_ok('- Analyzer pin checked\n- Analyzer pin stays 18.13.4 nuget.org flat-container', '18.13.4'))
+        self.assertTrue(bv._analyzer_record_ok('- Analyzer pin checked.\n- Analyzer pin verified against the nuget.org flat-container, stays 18.13.4.', '18.13.4'))
         # Round-26 F26-CON-04: substring-bound versions and an empty pin fail closed.
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 18.13.45.', '18.13.4'))
         self.assertFalse(bv._analyzer_record_ok('- Analyzer pin verified against the nuget.org flat-container index, pin 118.13.4.', '18.13.4'))
@@ -1039,7 +1053,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -1107,6 +1121,12 @@ class CheckEndToEndTests(unittest.TestCase):
         # real train reaching an until-version must (round-22 F22-QA-01).
         _allow = dest / '.github/coverage-allowlist.txt'
         _allow.write_text(_allow.read_text(encoding='utf-8-sig').replace(f'flaky\t{_sim}\t', f'flaky\t{_next}\t'), encoding='utf-8')
+        # Round-28 F28-QA-02: a fixture train reaching a drift-ledger expiry
+        # dispositions it in the simulation (re-date to the next train with the
+        # fixture evidence), exactly like the flaky renewal above - otherwise
+        # the mechanical expiry gate fires on the valid fixture itself.
+        _ledger = dest / 'docs/EXECUTED-COVERAGE.md'
+        _ledger.write_text(_ledger.read_text(encoding='utf-8-sig').replace(f'Expires at {_sim}', f'Expires at {_next}'), encoding='utf-8')
         subprocess.run([sys.executable, str(dest / 'tools/bump_version.py'), _sim], cwd=dest, check=True, capture_output=True, text=True)
         # Simulate the card golden refresh a real train lands with its announcement bump
         # (round-26 F26-UXW-01 gate): the fixture cannot render WPF, so each baseline and
@@ -1271,6 +1291,25 @@ class CheckEndToEndTests(unittest.TestCase):
         out = result.stdout + result.stderr
         self.assertIn('docs/ZZ1919.md', out)
         self.assertIn('every leg', out)
+        # Round-28 F28-I18N-03: a brand-new root *.md joins the glob-derived tail
+        # and gates on UK spelling (CHANGELOG/satellites stay excluded).
+        root = self._case_copy('livingrootzz')
+        (root / 'ZZROOT1919.md').write_text('labelled in the new root doc\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('British spellings', out)
+        self.assertIn('ZZROOT1919.md', out)
+        # Round-28 F28-QA-02: a drift-ledger row expiring at the tree version fails
+        # until it is dispositioned.
+        root = self._case_copy('ledgerzz')
+        _tree = re.search(r'<Version>([^<]+)</Version>', (root / 'src' / 'Crystal.UI' / 'Crystal.UI.csproj').read_text(encoding='utf-8-sig')).group(1)
+        _ledger = root / 'docs' / 'EXECUTED-COVERAGE.md'
+        _ledger.write_text(re.sub(r'Expires at \d+\.\d+\.\d+', f'Expires at {_tree}', _ledger.read_text(encoding='utf-8-sig')), encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        out = result.stdout + result.stderr
+        self.assertIn('golden drift ledger row expired', out)
 
     def test_plural_leg_bans_cover_perf_executed_release(self):
         # Round-27 F27-DOCS-02/F27-QA-04: one phrase tuple over the three flagship

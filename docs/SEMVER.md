@@ -48,7 +48,7 @@ naming only the version does not disambiguate library vs template experience —
 file type. Theme XAML and test-only diffs that change rendered visuals are behavior changes — 1.8.1
 shipped new focus visuals for `ComboBoxItem`/`ListBox`/`GridViewColumnHeader` as a PATCH under a
 "guards/internal" label; under the forward rule above that was a MINOR. Before bumping a PATCH, ask
-whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR. Round-21 F21-PM-01 adds two further worked mislabels (tagged, not relabelled): 1.41.1's `ThemeManager.SetTheme` validation tightening (undefined variants now throw) and 1.41.4's template precedence/severity-rendering changes shipped as PATCH with no documented-behavior justification — validation tightenings and template precedence/generated-shape changes are MINOR unless the release notes name the documented behavior restored (see `docs/RELEASE.md` step 2).
+whether any rendered behavior, default, or observable state changes for existing code; if it does, bump MINOR. Round-21 F21-PM-01 adds two further worked mislabels (tagged, not relabeled): 1.41.1's `ThemeManager.SetTheme` validation tightening (undefined variants now throw) and 1.41.4's template precedence/severity-rendering changes shipped as PATCH with no documented-behavior justification — validation tightenings and template precedence/generated-shape changes are MINOR unless the release notes name the documented behavior restored (see `docs/RELEASE.md` step 2).
 
 Detector counts never label a train (round-20 F20-PM-05): the snapshot classifier's additions/removals are evidence for step 2 of `docs/RELEASE.md`, not the label itself — name the consumer-observable item(s) that justify the bump (1.39.0: rendered shadow masks and bounded geometry-cache memory; 1.40.0: generated template shape and emitted validation copy). The 1.39.0/1.40.0 records that cite classifier counts as the reason for their labels are superseded by this paragraph; the shipped labels stand.
 
@@ -76,9 +76,9 @@ until 2.0. All other `[Obsolete]` CLR members keep the removal-in-MAJOR promise 
 exception; the 1.18.0 alias removals are the recorded breach, not a precedent. The gate enforces conditions (a), (b) and (d) mechanically since round 21 (F21-CON-07): a prev-tag src scan must find the key unreferenced outside its definition and paired constant, the keys must be named in the `### Breaking (errata)`/`### Removed` bullets, and the release notes must name them or state the fail-fast consequence.
 
 **Sealing errata (1.21.0).** 1.21.0 sealed `SnackbarMessageQueue` and `DialogSession` in a
-MINOR — a labelled breaking change against the 1.x rule above. Sealing (removing
+MINOR — a labeled breaking change against the 1.x rule above. Sealing (removing
 subclassability) is a MAJOR trigger from now on: it needs `[Obsolete]` on the subclassing
-pattern first, or waits for 2.0. The 1.21.0 sealing was deliberate and labelled
+pattern first, or waits for 2.0. The 1.21.0 sealing was deliberate and labeled
 (`### Breaking changes` in CHANGELOG.md, migration note in MIGRATION.md) with composition as
 the migration path; it stands as errata, not as a standing exception, and is not a precedent
 by analogy.

@@ -209,13 +209,25 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None,
 
 def _living_doc_rels():
     """Living documentation set (round-26 F26-DOCS-05, completed round-27
-    F27-ARCH-06/F27-I18N-02): the English top-level docs/*.md by glob (audit
-    journals excluded), plus the pinned English root docs and template READMEs
-    below. Localized README satellites are excluded: the spelling and licence
-    gates are English-only. The tail is membership-pinned by test, and a missing
-    rel fails the living-doc gate instead of unenrolling silently."""
+    F27-ARCH-06/F27-I18N-02, glob-derived round-28 F28-I18N-03/F28-QA-05): the
+    English top-level docs/*.md by glob (audit journals excluded), plus the
+    English tail by glob - root *.md minus CHANGELOG.md and the README-*
+    satellites (README-nuget-eng.md stays), .github/*.md, templates/**/*.md
+    and samples/**/*.md. Localized README satellites are excluded: the
+    spelling and license gates are English-only. The derivation and its
+    exclusion list are membership-pinned by test, so a new English doc joins
+    the set automatically instead of escaping it."""
     docs = sorted(p.name for p in (ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-"))
-    return [f"docs/{name}" for name in docs] + ["README.md", "README-nuget-eng.md", "CONTRIBUTING.md", "SECURITY.md", "NOTICE.md", "CODE_OF_CONDUCT.md", ".github/SUPPORT.md", ".github/pull_request_template.md", "templates/README.md", "templates/crystal-revit-plugin/README.md", "samples/CrystalClashRevitDemo/README.md"]
+    root_tail = sorted(
+        p.name for p in ROOT.glob("*.md")
+        if p.name != "CHANGELOG.md"
+        and not (p.name.startswith("README.") and p.name != "README.md")
+        and not (p.name.startswith("README-") and p.name != "README-nuget-eng.md")
+    )
+    github_tail = sorted(f".github/{p.name}" for p in (ROOT / ".github").glob("*.md"))
+    templates_tail = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "templates").rglob("*.md"))
+    samples_tail = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "samples").rglob("*.md"))
+    return [f"docs/{name}" for name in docs] + root_tail + github_tail + templates_tail + samples_tail
 
 
 def _support_window_problems(today) -> list:
@@ -526,27 +538,30 @@ def _patch_justification_ok(section: str) -> bool:
 def _analyzer_record_ok(section: str, pin: str = "") -> bool:
     """Current-train analyzer-pin record (round-22 F22-PM-04): the section must
     record the pin check outcome. Shipped 2.0.1-2.0.3 sections used the
-    "verified" wording; both record forms satisfy the gate."""
-    if re.search(r"Analyzer pin (checked|verified)", section) is None:
-        return False
-    # Round-26 F26-PM-03: the record must name its source (flat-container /
-    # nuget.org) on the analyzer line itself, not somewhere in the section.
-    _record_lines = [_l for _l in section.splitlines() if "Analyzer pin" in _l]
-    if not any("flat-container" in _l or "nuget.org" in _l for _l in _record_lines):
-        return False
-    # Round-25 F25-CON-04, hardened round-26 F26-CON-04: a stated version must equal
-    # the props pin exactly (boundary-anchored, never a substring), and an empty pin
-    # (failed extraction) fails closed instead of downgrading to phrase-only.
+    "verified" wording; both record forms satisfy the gate. Round-28
+    F28-CON-09: one single analyzer line must carry the whole record -
+    the checked/verified phrase, the source (flat-container / nuget.org,
+    round-26 F26-PM-03) and the version (round-27 F27-CON-05) together;
+    fragments spread across lines no longer compose into a pass. A stated
+    version must equal the props pin exactly (boundary-anchored, round-25
+    F25-CON-04 / round-26 F26-CON-04), and an empty pin fails closed."""
     if not pin:
         return False
-    # Round-27 F27-CON-05: the version must live on an analyzer record line too -
-    # searching the whole section let an unrelated bullet carry the pin while the
-    # record line itself omitted or misstated it.
-    _record_text = '\n'.join(_record_lines)
-    _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", _record_text)
-    if _stays:
-        return _stays.group(1) == pin
-    return re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9]|\.[0-9])", _record_text) is not None
+    for _line in section.splitlines():
+        if "Analyzer pin" not in _line:
+            continue
+        if re.search(r"Analyzer pin (checked|verified)", _line) is None:
+            continue
+        if "flat-container" not in _line and "nuget.org" not in _line:
+            continue
+        _stays = re.search(r"stays\s+(\d+\.\d+\.\d+)", _line)
+        if _stays:
+            if _stays.group(1) == pin:
+                return True
+            continue
+        if re.search(r"(?<![0-9.])" + re.escape(pin) + r"(?![0-9]|\.[0-9])", _line) is not None:
+            return True
+    return False
 
 
 def _current_summary_ok(raw: bytes) -> bool:
@@ -783,7 +798,7 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
 
 
 _LICENCE_SPELLING_RE = re.compile(r"\blicenc\w+", re.I)  # Round-27 F27-I18N-01: licenced/licencing gate too
-_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colour\w*|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?)\b", re.I)
+_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colour\w*|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?|labell\w*|relabelled|relabelling|summaris\w*|utilis\w*|finalis\w*|maximis\w*|prioritis\w*|specialis\w*|characteris\w*|defenc\w*|offenc\w*|aluminium|storey\w*|cheque\w*|practis\w*)\b", re.I)  # Round-28 F28-I18N-01: labell + neighbouring families (prioritis, not priorit)
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -958,10 +973,16 @@ def _living_doc_problems() -> list:
     _en_text = _en_readme.read_text(encoding="utf-8-sig") if _en_readme.exists() else ""
     _en_tokens = {tok: _en_text.count(tok) for tok in ("net48", "Revit 2024", "net10.0-windows", "2025.5")}
     _en_headline = {tok: _en_text.split("[![CI]", 1)[0].count(tok) for tok in ("net10.0-windows", "2025.5")}
-    # Round-27 F27-QA-05: the English headline is the anchor, so it must itself be nonzero.
-    for _tok, _count in _en_headline.items():
-        if _count == 0:
-            _readme_bad.append(f"README.md:headline-{_tok}-zero")
+    # Round-28 F28-QA-05: the English headline counts are pinned as literals
+    # (1/1) in both implementations, so a coordinated EN + satellite removal
+    # cannot move every reference together; and the CI badge must occur
+    # exactly once per README before it bounds the headline segment.
+    _EN_HEADLINE_COUNTS = {"net10.0-windows": 1, "2025.5": 1}
+    for _tok, _expected in _EN_HEADLINE_COUNTS.items():
+        if _en_headline.get(_tok) != _expected:
+            _readme_bad.append(f"README.md:headline-{_tok}-count{_en_headline.get(_tok)}")
+    if _en_text.count("[![CI]") != 1:
+        _readme_bad.append("README.md:ci-badge-count")
     for _rp in sorted(ROOT.glob("README*.md")):
         _rt = _rp.read_text(encoding="utf-8-sig")
         for _bad in ("NET%20Framework-4.8", ".NET-8.0--windows", "-f net8.0-windows", "Framework 4.8"):
@@ -970,6 +991,8 @@ def _living_doc_problems() -> list:
         # Round-23 F23-DOCS-01: the ClashCheck screenshot alt must not claim the retired Revit 2024 host.
         if re.search(r'alt="[^"]*Revit 2024', _rt):
             _readme_bad.append(f"{_rp.name}:alt-Revit2024")
+        if _rt.count("[![CI]") != 1:
+            _readme_bad.append(f"{_rp.name}:ci-badge-count")
         # Round-26 F26-I18N-01: headline-segment token counts (pre-[![CI]) are pinned for
         # every README including the generated nuget file, not just net10.0-windows presence.
         _segment = _rt.split("[![CI]", 1)[0]
@@ -999,6 +1022,30 @@ def _living_doc_problems() -> list:
     _uk_problems = _uk_spelling_problems(_texts)
     if _uk_problems:
         problems.append(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
+    # Round-28 F28-QA-02: the golden drift ledger expiry is mechanical - a
+    # ledger row whose "Expires at X.Y.Z" version the tree version has reached
+    # fails until the row is dispositioned (harvest the drift and delete the
+    # row, or re-date it with evidence). Before the expiry version the rows
+    # stay green; the 2.4.0 train itself cannot carry them past.
+    _ledger = _texts.get("docs/EXECUTED-COVERAGE.md", "")
+    _ledger_at = _ledger.find("Golden drift ledger")
+    if _ledger_at >= 0:
+        _ledger_section = _ledger[_ledger_at:]
+        _ledger_end = _ledger_section.find("\n### ")
+        if _ledger_end >= 0:
+            _ledger_section = _ledger_section[:_ledger_end]
+        _tree_version = None
+        _csproj = ROOT / "src" / "Crystal.UI" / "Crystal.UI.csproj"
+        if _csproj.exists():
+            _vm = re.search(r"<Version>([^<]+)</Version>", _csproj.read_text(encoding="utf-8-sig"))
+            if _vm:
+                _tree_version = tuple(int(_part) for _part in _vm.group(1).strip().split(".")[:3])
+        if _tree_version is not None:
+            for _line in _ledger_section.splitlines():
+                for _em in re.finditer(r"Expires at (\d+)\.(\d+)\.(\d+)", _line):
+                    if _tree_version >= tuple(int(_g) for _g in _em.groups()):
+                        problems.append(f"golden drift ledger row expired at {_em.group(0)} in docs/EXECUTED-COVERAGE.md (round-28 F28-QA-02): harvest the drift and delete the row, or re-date it with evidence - tree version is {'.'.join(str(_p) for _p in _tree_version)}")
+                        break
     return problems
 
 

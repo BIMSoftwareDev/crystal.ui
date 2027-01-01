@@ -243,8 +243,13 @@ public class ReadmeLocalizationTests
         var englishHeadline = english.Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
         var headlineNet10 = CountOccurrences(englishHeadline, "net10.0-windows");
         var headline2025_5 = CountOccurrences(englishHeadline, "2025.5");
-        Assert.NotEqual(0, headlineNet10);
-        Assert.NotEqual(0, headline2025_5);
+        // Round-28 F28-QA-05: the English headline counts are pinned as literals
+        // (1/1) and the CI badge occurs exactly once per README before it bounds
+        // the segment - anchored here and in the bump gate alike, so a coordinated
+        // EN + satellite removal cannot move every reference together.
+        Assert.Equal(1, headlineNet10);
+        Assert.Equal(1, headline2025_5);
+        Assert.Equal(1, CountOccurrences(english, "[![CI]"));
 
         foreach (var translation in Translations())
         {
@@ -253,13 +258,15 @@ public class ReadmeLocalizationTests
             Assert.Equal(revit2024, CountOccurrences(text, "Revit 2024"));
             Assert.Equal(net10, CountOccurrences(text, "net10.0-windows"));
             Assert.Equal(revit2025_5, CountOccurrences(text, "2025.5"));
+            Assert.Equal(1, CountOccurrences(text, "[![CI]"));
             var headline = text.Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
             Assert.Equal(headlineNet10, CountOccurrences(headline, "net10.0-windows"));
             Assert.Equal(headline2025_5, CountOccurrences(headline, "2025.5"));
         }
 
-        var nugetHeadline = File.ReadAllText(Path.Combine(RepoPaths.Root, "README-nuget-eng.md"))
-            .Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
+        var nugetEnglish = File.ReadAllText(Path.Combine(RepoPaths.Root, "README-nuget-eng.md"));
+        Assert.Equal(1, CountOccurrences(nugetEnglish, "[![CI]"));
+        var nugetHeadline = nugetEnglish.Split(new[] { "[![CI]" }, StringSplitOptions.None)[0];
         Assert.Equal(headlineNet10, CountOccurrences(nugetHeadline, "net10.0-windows"));
         Assert.Equal(headline2025_5, CountOccurrences(nugetHeadline, "2025.5"));
     }

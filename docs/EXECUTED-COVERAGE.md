@@ -2,7 +2,7 @@
 
 Which public types of `Crystal.UI` are named by at least one test source outside comments
 and string literals, and which are guarded only by the public-API snapshot text
-(round-14 F14-QA-03, honestly relabelled round-15 F15-QA-02). This is a name-reference
+(round-14 F14-QA-03, honestly relabeled round-15 F15-QA-02). This is a name-reference
 scan, not executed coverage: a type counts as referenced when its simple name appears as a
 whole word in comment/string-stripped `tests/**/*.cs` text (the snapshot generator and
 this inventory's own guard are excluded), or, when simple names collide across the

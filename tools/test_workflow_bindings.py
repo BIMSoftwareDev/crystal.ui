@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import os
+import re
 import shutil
 import sys
 import subprocess
@@ -281,6 +282,32 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
         self.assertIn("SBOM Nice3point generated components", verifier_text)
         self.assertIn("SBOM library dependsOn", verifier_text)
         self.assertIn("SBOM Templates dependsOn", verifier_text)
+        # Round-28 F28-CON-08: the twin values are parsed and compared, not just
+        # substring-pinned - a one-sided edit to the cultures, the asset-name
+        # templates, the Nice versions, the third-party identity tuples or the
+        # file bom-ref form fails offline here instead of at publish dispatch.
+        _ci_cultures = re.findall(r"'([^']+)'", re.search(r"\$cultures = @\(([^)]*)\)", ci_text).group(1))
+        _verifier_cultures = re.findall(r"'([^']+)'", re.search(r"_cultures = \(([^)]*)\)", verifier_text).group(1))
+        self.assertEqual(_ci_cultures, _verifier_cultures)
+        _verifier_assets = set(re.findall(r'f"([^"]*\{version\}[^"]*)"', verifier_text.split("def _read_digests")[0]))
+        _ci_assets = {m.replace("$env:VERSION", "{version}").replace("$version", "{version}") for m in re.findall(r'"((?:BIMSoftwareDev|Crystal\.UI-)[^"]*\.(?:nupkg|snupkg|json))"', ci_text)}
+        self.assertEqual(_verifier_assets, _ci_assets)
+        _template_versions = set(re.findall(r"<RevitApiVersion>([^<]+)</RevitApiVersion>", ROOT.joinpath("templates/crystal-revit-plugin/CrystalRevitPlugin.csproj").read_text(encoding="utf-8-sig")))
+        _verifier_versions = set(re.search(r"_nice_versions == \{([^}]*)\}", verifier_text).group(1).replace("'", "").split(", "))
+        self.assertEqual(_template_versions, _verifier_versions)
+        _verifier_third = {ref: (name, supplier) for ref, name, _purl, supplier in re.findall(r"'(third-party/[^']+)': \(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)'\)", verifier_text)}
+        _ci_third = {}
+        for _m in re.finditer(r"'bom-ref' = '(third-party/[^']+)'", ci_text):
+            _seg = ci_text[_m.start():_m.start() + 900]
+            _ci_third[_m.group(1)] = (re.search(r"name = '([^']+)'", _seg).group(1), re.search(r"supplier = @\{ type = 'organization'; name = '([^']+)'", _seg).group(1))
+        self.assertEqual(_verifier_third, _ci_third)
+        _verifier_purl_stems = {ref: purl.split("@")[0] + "@" for ref, _name, purl, _supplier in re.findall(r"'(third-party/[^']+)': \(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)'\)", verifier_text)}
+        _ci_purl_stems = {}
+        for _ref in _verifier_third:
+            _at = ci_text.index(f"'bom-ref' = '{_ref}'")
+            _ci_purl_stems[_ref] = re.search(r'purl = "(pkg:generic/[^"]*?)@', ci_text[_at:_at + 900]).group(1) + "@"
+        self.assertEqual(_verifier_purl_stems, _ci_purl_stems)
+        self.assertEqual(re.findall(r"'bom-ref' = \"(file/[^\"]*)\"", ci_text), ["file/$($file.Name)"])
 
 
 def setUpModule():

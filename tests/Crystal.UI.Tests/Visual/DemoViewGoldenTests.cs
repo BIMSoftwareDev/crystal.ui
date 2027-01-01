@@ -31,6 +31,9 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Light);
+                // Round-28 F28-QA-02: renders at t=0 deliberately - the 27-A pump settle was
+                // reverted (64334fd) because pumping destabilizes time-based demo pockets;
+                // the evidenced decision lives in the drift ledger (docs/EXECUTED-COVERAGE.md).
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -67,6 +70,9 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.Dark);
+                // Round-28 F28-QA-02: renders at t=0 deliberately - the 27-A pump settle was
+                // reverted (64334fd) because pumping destabilizes time-based demo pockets;
+                // the evidenced decision lives in the drift ledger (docs/EXECUTED-COVERAGE.md).
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -102,6 +108,9 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, CrystalThemeVariant.HighContrast);
+                // Round-28 F28-QA-02: renders at t=0 deliberately - the 27-A pump settle was
+                // reverted (64334fd) because pumping destabilizes time-based demo pockets;
+                // the evidenced decision lives in the drift ledger (docs/EXECUTED-COVERAGE.md).
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }
@@ -132,6 +141,9 @@ public class DemoViewGoldenTests
             try
             {
                 var root = DemoViewScene.Build(name, variant, 480);
+                // Round-28 F28-QA-02: renders at t=0 deliberately - the 27-A pump settle was
+                // reverted (64334fd) because pumping destabilizes time-based demo pockets;
+                // the evidenced decision lives in the drift ledger (docs/EXECUTED-COVERAGE.md).
                 var bitmap = VisualTestHost.Render(root, 96);
                 png = VisualTestHost.EncodePng(bitmap);
             }

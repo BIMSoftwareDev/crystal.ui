@@ -343,6 +343,8 @@ def _render_perf(data, H, tests_src, cov, branch_cov, _set_budget,
     """PERF.md table/segment/coverage/count rendering (round-26
     F26-ARCH-05 extraction from main): returns (text, bom, path, label,
     date_str, counts, logic_count); main writes the file and prints."""
+    theme = [data[l]['theme'][0] for l in LEGS]
+    window = _col(data, 'window')
     full = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT,
                           capture_output=True, text=True).stdout.strip()
     assert re.fullmatch(r'[0-9a-f]{40}', full), full

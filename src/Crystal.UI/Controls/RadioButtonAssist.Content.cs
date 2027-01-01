@@ -45,7 +45,7 @@ namespace Crystal.UI.Controls
                 "HelperText",
                 typeof(string),
                 typeof(RadioButtonAssist),
-                new PropertyMetadata(null, OnHelperTextChanged, CoerceHelperText));
+                new PropertyMetadata(null, OnHelperTextChanged));
 
         /// <summary>
         /// Gets the helper text of the radio button.
@@ -70,16 +70,18 @@ namespace Crystal.UI.Controls
 
         private static void OnHelperTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
+            // Round-28 F28-A11Y-02: a whitespace-only helper string is stored as no
+            // helper text, so the direct AutomationProperties.HelpText setters in the
+            // templates forward null exactly like the input path forwards UnsetValue -
+            // with no DP-metadata or template change (PATCH surface stability).
+            if (e.NewValue is string text && string.IsNullOrWhiteSpace(text))
+            {
+                d.SetValue(HelperTextProperty, null);
+            }
             var hasText = !string.IsNullOrWhiteSpace(e.NewValue as string);
             d.SetValue(HasHelperTextPropertyKey, BooleanBoxes.Box(hasText));
         }
 
-        // Round-28 F28-A11Y-02: a whitespace-only helper string coerces to no helper
-        // text, so the direct AutomationProperties.HelpText setters in the templates
-        // forward null exactly like the input path forwards UnsetValue - without
-        // changing any template setter value (theme-key stability on PATCH trains).
-        private static object? CoerceHelperText(DependencyObject d, object? baseValue)
-            => baseValue is string text && string.IsNullOrWhiteSpace(text) ? null : baseValue;
 
         /// <summary>
         /// Identifies the attached property that holds the brush of the helper text.

@@ -53,16 +53,33 @@ namespace Crystal.UI.Converters
                 extra = d;
             }
             else if (parameter is string s &&
-                     double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
+                     FiniteDoubleParsing.TryParseFiniteString(s, CultureInfo.InvariantCulture, out var parsed))
             {
                 extra = parsed;
+            }
+
+            // Round-26 F26-CMP-01: a non-finite parameter (double.NaN/Infinity or a
+            // parsed "NaN"/"Infinity" string) collapses to the neutral 0 instead of
+            // propagating into the popup offset (the AddCornerRadiusConverter clamp
+            // of F25-CMP-05, against 0 here rather than a default radius increment).
+            if (!double.IsFinite(extra))
+            {
+                extra = 0.0;
             }
 
             if (value is not Thickness margin)
                 return extra;
 
             var shadowInset = Axis == PopupOffsetAxis.Horizontal ? margin.Left : margin.Top;
-            return -shadowInset + extra;
+            // A non-finite margin component collapses to a 0 inset instead of
+            // propagating NaN/Infinity into the popup offset.
+            if (!double.IsFinite(shadowInset))
+            {
+                shadowInset = 0.0;
+            }
+
+            var result = -shadowInset + extra;
+            return double.IsFinite(result) ? result : 0.0;
         }
 
         /// <summary>

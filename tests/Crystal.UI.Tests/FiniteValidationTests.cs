@@ -267,6 +267,23 @@ public class FiniteValidationTests
     }
 
     [Fact]
+    public void DividerPanel_inset_rejects_non_finite_components_but_allows_negative()
+    {
+        StaRunner.Run(() =>
+        {
+            var panel = new DividerPanel();
+            // Round-26 F26-CMP-03: NaN/Infinity components reject at set time instead of
+            // propagating through the Math.Max(0, ...) layout clamps into measure/arrange.
+            Assert.Throws<ArgumentException>(() => panel.Inset = new Thickness(double.NaN, 0, 0, 0));
+            Assert.Throws<ArgumentException>(() => panel.Inset = new Thickness(0, double.PositiveInfinity, 0, 0));
+            Assert.Throws<ArgumentException>(() => panel.Inset = new Thickness(0, 0, double.NegativeInfinity, 0));
+            Assert.Throws<ArgumentException>(() => panel.Inset = new Thickness(0, 0, 0, double.NaN));
+            panel.Inset = new Thickness(-1, 0, 0, 0);
+            Assert.Equal(new Thickness(-1, 0, 0, 0), panel.Inset);
+        });
+    }
+
+    [Fact]
     public void PopupBox_offsets_reject_non_finite_but_allow_negative()
     {
         StaRunner.Run(() =>
@@ -353,6 +370,26 @@ public class FiniteValidationTests
         Assert.Equal(blur * 2, converter.Convert(Elevation.Medium, typeof(double), null, CultureInfo.InvariantCulture));
         Assert.Equal(0, converter.Convert(Elevation.None, typeof(double), null, CultureInfo.InvariantCulture));
     }
+    [Fact]
+    public void PopupShadowOffsetConverter_collapses_non_finite_parameter_and_inset_to_zero()
+    {
+        var horizontal = PopupShadowOffsetConverter.Horizontal;
+        var vertical = PopupShadowOffsetConverter.Vertical;
+        // Round-26 F26-CMP-01: non-finite parameters (double or parsed string) collapse to 0.
+        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.NaN, CultureInfo.InvariantCulture));
+        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), double.PositiveInfinity, CultureInfo.InvariantCulture));
+        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "Infinity", CultureInfo.InvariantCulture));
+        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "NaN", CultureInfo.InvariantCulture));
+        // Finite parameters still offset: -inset + extra (double and numeric string).
+        Assert.Equal(2.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), 4.0, CultureInfo.InvariantCulture));
+        Assert.Equal(6.0, (double)horizontal.Convert(new Thickness(2, 0, 0, 0), typeof(double), "8", CultureInfo.InvariantCulture));
+        // Non-finite margin components collapse to a 0 inset; the parameter still applies.
+        Assert.Equal(4.0, (double)horizontal.Convert(new Thickness(double.NaN, 0, 0, 0), typeof(double), 4.0, CultureInfo.InvariantCulture));
+        Assert.Equal(4.0, (double)vertical.Convert(new Thickness(0, double.PositiveInfinity, 0, 0), typeof(double), 4.0, CultureInfo.InvariantCulture));
+        // No margin value: a non-finite parameter still collapses instead of propagating.
+        Assert.Equal(0.0, (double)horizontal.Convert(null, typeof(double), double.NaN, CultureInfo.InvariantCulture));
+    }
+
     [Fact]
     public void Snackbar_min_and_max_toast_width_reconcile_at_set_time()
     {

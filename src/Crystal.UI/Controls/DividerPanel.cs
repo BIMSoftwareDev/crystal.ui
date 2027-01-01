@@ -57,6 +57,16 @@ namespace Crystal.UI.Controls
             var v = (double)value;
             return !double.IsNaN(v) && !double.IsInfinity(v) && v >= 0.0;
         }
+
+        // Round-26 F26-CMP-03: Inset components feed measure/arrange through
+        // Math.Max(0, ...) clamps that propagate NaN; non-finite components reject
+        // at set time. Negatives stay allowed - consumers already clamp them.
+        private static bool IsValidThickness(object value)
+        {
+            var t = (Thickness)value;
+            return double.IsFinite(t.Left) && double.IsFinite(t.Top)
+                   && double.IsFinite(t.Right) && double.IsFinite(t.Bottom);
+        }
         /// <summary>Identifies the <c>HeaderGap</c> dependency property.</summary>
         public static readonly DependencyProperty HeaderGapProperty =
             DependencyProperty.Register(
@@ -101,7 +111,8 @@ namespace Crystal.UI.Controls
                 typeof(DividerPanel),
                 new FrameworkPropertyMetadata(
                     default(Thickness),
-                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange),
+                IsValidThickness);
 
         /// <summary>Gets or sets the margin kept free around the line inside the panel.</summary>
         public Thickness Inset

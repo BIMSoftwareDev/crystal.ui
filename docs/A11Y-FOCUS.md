@@ -44,6 +44,7 @@ localized host renames those controls in their own application. (Round-19 F19-A1
 | `Slider` | `PART_FocusRing` in the template, triggered by `IsKeyboardFocused` |
 | `ToggleButton` | `PART_FocusRing` in the template, triggered by `IsKeyboardFocused` |
 | `ListBox` item template | `PART_FocusRing` in the item template, triggered by `IsKeyboardFocused` |
+| `ListBox` (container) | `Crystal.ListBox.FocusVisualStyle` adorner |
 | `TextBox` | `IsKeyboardFocused`: `SurfaceBorder.BorderBrush` = `TextBoxAssist.FocusedBorderBrush`; with `ShowFocusRing` — `PART_FocusRing`; the `Success`/`Warning`/`Destructive` states change the ring color |
 | `PasswordBox` | like `TextBox` (`IsKeyboardFocusWithin`, `PART_FocusRing`, validation states) |
 | `DataGrid` cell (`DataGridCell`) | `IsKeyboardFocused`: `PART_CellBorder.BorderBrush` = `DataGridAssist.SelectedCellBorderBrush` |
@@ -51,6 +52,7 @@ localized host renames those controls in their own application. (Round-19 F19-A1
 | `Expander` header | `Crystal.Expander.Header.FocusVisual` |
 | `Tag` | `Crystal.Tag.FocusVisual` (the radius comes from `Tag.FocusRingCornerRadius` via an Adorner) |
 | `ListViewItem` | `Crystal.ListViewItem.FocusVisual` |
+| `GridViewColumnHeader` | `Crystal.GridViewColumnHeader.FocusVisualStyle` adorner |
 | `TabItem` | `Crystal.TabItem.FocusVisual` |
 | `Snackbar` action / close button | `Crystal.Snackbar.FocusVisual` |
 | `ScrollBar` (and its repeat-button and thumb parts), `Badge`, `Divider`, `PackIcon`, `ProgressBar`, `ProgressControl`, `DrawerHost`, `DialogHost`, `CrystalWindowCommands`, `DialogHosts` | not in the tab order (`IsTabStop`/`Focusable` = False) — they need no focus |

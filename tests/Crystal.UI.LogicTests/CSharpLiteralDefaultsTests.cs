@@ -52,8 +52,8 @@ public sealed class CSharpLiteralDefaultsTests
     {
         // Round-21 F21-DSGN-01: classified whole-src census of every numeric
         // TimeSpan.FromMilliseconds/FromSeconds literal. Kinds by file: DP-defaults
-        // (ProgressBarAssist, Snackbar.Animation, the DrawerHost static fields and
-        // the field-indirected ExpanderAssist default asserted below),
+        // (ProgressBarAssist, Snackbar.Animation and the DrawerHost static fields;
+        // Expander motion is XAML-token driven with no code DP-default),
         // token-fallbacks (Actionbar, ToolTipAssist, TreeItemsCollapseDecorator,
         // PopupBox.Placement), feedback-timers (CrystalDialogBase,
         // DialogHostControlBase.Template) and queue-timers (SnackbarMessageQueue*).
@@ -67,7 +67,10 @@ public sealed class CSharpLiteralDefaultsTests
         // the DrawerHost reversal ratio floor (Math.Max(0.25d, ...) inside FromTicks)
         // and the ToolTipAssist close-scale factor (TotalMilliseconds * 0.7).
         // Round-24 F24-DSGN-01 semantic retry intervals join the same census:
-        // bare-integer Task.Delay(20) and Thread.Sleep(20) clipboard retries.
+        // bare-integer Task.Delay(20) clipboard retry (round-26 F26-DSGN-01: the
+        // single ClipboardCopy policy site is the only Task.Delay(20) site since
+        // the dialog path delegated to it in F26-CMP-02; the Thread.Sleep kind
+        // below is retained as a zero-site forward guard).
         var root = Path.Combine(RepoRoot(), "src", "Crystal.UI");
         var found = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
@@ -231,7 +234,6 @@ public sealed class CSharpLiteralDefaultsTests
         "Actionbar.cs=220",
         "ClipboardCopy.cs=20",
         "CrystalDialogBase.cs=1500",
-        "CrystalDialogBase.cs=20",
         "DialogHostControlBase.Template.cs=1500",
         "DrawerHost.Animation.cs=0.25",
         "DrawerHost.Animation.cs=0.25",

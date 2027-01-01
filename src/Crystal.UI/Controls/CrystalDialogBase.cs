@@ -351,17 +351,11 @@ namespace Crystal.UI.Controls
 
         private static async Task<bool> TrySetClipboardTextAsync(string text)
         {
-            // One clipboard policy for the whole library (Internal.ClipboardCopy, F7-ARCH-09):
-            // retry while another process holds the clipboard, without blocking the UI thread.
-            for (var attempt = 0; attempt < 5; attempt++)
-            {
-                if (Internal.ClipboardCopy.TrySetOnce(text))
-                    return true;
-
-                await Task.Delay(20);
-            }
-
-            return false;
+            // One clipboard policy for the whole library (round-26 F26-CMP-02):
+            // delegates to Internal.ClipboardCopy, which retries between attempts
+            // only and traces a busy-clipboard failure (F25-CMP-03) instead of
+            // silently returning false here.
+            return await Internal.ClipboardCopy.TrySetWithRetryAsync(text);
         }
 
         #endregion Copy Text

@@ -3,6 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:controls="clr-namespace:Crystal.UI.Controls"
+                    xmlns:converters="clr-namespace:Crystal.UI.Converters"
                     mc:Ignorable="po">
 
     <ResourceDictionary.MergedDictionaries>
@@ -11,6 +12,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="Crystal.TextBox" TargetType="{x:Type TextBox}">
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding Path=(controls:TextBoxAssist.HelperText), RelativeSource={RelativeSource Self}, Converter={x:Static converters:HelperTextToHelpTextConverter.Instance}}" />
         <Setter Property="Background" Value="{DynamicResource Crystal.Brush.Background}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Crystal.Brush.Input}" />
         <Setter Property="BorderThickness" Value="{DynamicResource Crystal.BorderThickness}" />

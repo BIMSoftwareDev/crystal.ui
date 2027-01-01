@@ -4,8 +4,10 @@ using System.Reflection;
 using System.Xml.Linq;
 using Crystal.UI.Tests.Visual;
 using Crystal.UI.Theming;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows;
+using Crystal.UI.Controls;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -29,6 +31,30 @@ public class AccessibilityFocusTests
     private static readonly Regex _key = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
 
     private static bool Has(string text, string value) => text.IndexOf(value, StringComparison.Ordinal) >= 0;
+
+    [Fact]
+    public void Input_helper_text_string_propagates_to_automation_help_text()
+    {
+        StaRunner.Run(() =>
+        {
+            // Round-26 F26-A11Y-02: string helper text becomes the focused element's
+            // HelpText description (like CheckBox/RadioButton); element content does not.
+            VisualTestHost.UseTheme(new CrystalTheme(CrystalThemeVariant.Light, includeControls: true));
+            var textBox = new TextBox();
+            textBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.TextBox.Outline");
+            TextBoxAssist.SetHelperText(textBox, "Your name, as on the card");
+            var host = new Border { Width = 400, Height = 200, Child = textBox };
+            host.Measure(new Size(400, 200));
+            host.Arrange(new Rect(0, 0, 400, 200));
+            textBox.ApplyTemplate();
+
+            Assert.Equal("Your name, as on the card", AutomationProperties.GetHelpText(textBox));
+
+            TextBoxAssist.SetHelperText(textBox, new Border());
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(textBox)),
+                $"element helper content must not leak a type name into HelpText, got '{AutomationProperties.GetHelpText(textBox)}'");
+        });
+    }
 
     [Fact]
     public void No_tabbable_style_hides_the_focus_visual_without_own_focus_ring()

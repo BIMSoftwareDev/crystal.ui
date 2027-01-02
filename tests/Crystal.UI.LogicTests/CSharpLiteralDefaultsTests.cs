@@ -84,17 +84,122 @@ public sealed class CSharpLiteralDefaultsTests
         // EasingMode (count 5), so a curve retune cannot silently rename the feel
         // of every storyboard that consumes the token (end-state goldens cannot see it).
         var easings = new Dictionary<string, string>();
-        foreach (Match match in Regex.Matches(metrics, "<(CubicEase|SineEase|QuadraticEase) x:Key=\"Crystal\\.Easing\\.([A-Za-z]+)\" EasingMode=\"([A-Za-z]+)\""))
+        foreach (Match match in Regex.Matches(metrics, "<(CubicEase|SineEase|QuadraticEase) x:Key=\"Crystal\\.Easing\\.([A-Za-z]+)\" EasingMode=\"([A-Za-z]+)\" po:Freeze=\"([A-Za-z]+)\""))
         {
-            easings[match.Groups[2].Value] = match.Groups[1].Value + "/" + match.Groups[3].Value;
+            easings[match.Groups[2].Value] = match.Groups[1].Value + "/" + match.Groups[3].Value + "/" + match.Groups[4].Value;
         }
 
         Assert.Equal(5, easings.Count);
-        Assert.Equal("CubicEase/EaseOut", easings["Standard"]);
-        Assert.Equal("SineEase/EaseOut", easings["Decelerate"]);
-        Assert.Equal("CubicEase/EaseIn", easings["Accelerate"]);
-        Assert.Equal("CubicEase/EaseOut", easings["SmartHint"]);
-        Assert.Equal("QuadraticEase/EaseOut", easings["Quadratic"]);
+        Assert.Equal("CubicEase/EaseOut/True", easings["Standard"]);
+        Assert.Equal("SineEase/EaseOut/True", easings["Decelerate"]);
+        Assert.Equal("CubicEase/EaseIn/True", easings["Accelerate"]);
+        Assert.Equal("CubicEase/EaseOut/True", easings["SmartHint"]);
+        Assert.Equal("QuadraticEase/EaseOut/True", easings["Quadratic"]);
+        // freezing inside the pattern above pins po:Freeze="True" on all five easings
+        // (round-29 F29-DSGN-05): dropping the attribute stops the regex matching and
+        // the count assert above fails.
+
+        // Round-29 F29-DSGN-01/02/03/04: absolute token values pinned (existence,
+        // alias equalities and generated docs are not value pins - a groupwise
+        // retune that keeps Body=Button or a Spacing/Margin desync passed before).
+        var doubles = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<sys:Double x:Key=\"Crystal[.]([^\"]+)\">([^<]+)</sys:Double>"))
+        {
+            doubles[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        var thicknesses = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<Thickness x:Key=\"Crystal[.]([^\"]+)\">([^<]+)</Thickness>"))
+        {
+            thicknesses[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        void Pin(string key, string expected) => Assert.Equal(expected, doubles[key]);
+        void PinThickness(string key, string expected) => Assert.Equal(expected, thicknesses[key]);
+
+        // FontSize (14), FontWeight heading alias pinned by member text below.
+        Pin("FontSize.Caption", "12");
+        Pin("FontSize.Body", "13");
+        Pin("FontSize.Title", "15");
+        Pin("FontSize.Heading", "20");
+        Pin("FontSize.Button", "13");
+        Pin("FontSize.Button.Sm", "13");
+        Pin("FontSize.Button.Xs", "12");
+        Pin("FontSize.Kbd", "11");
+        Pin("FontSize.Badge", "11");
+        Pin("FontSize.Micro", "9.5");
+        Pin("FontSize.Xs", "11");
+        Pin("FontSize.Small", "14");
+        Pin("FontSize.Large", "16");
+        Pin("FontSize.Display", "30");
+        Assert.Contains("Crystal.FontWeight.Heading\" Member=\"FontWeights.SemiBold\"", metrics);
+        var weights = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<FontWeight x:Key=\"Crystal.FontWeight.([A-Za-z]+)\">([^<]+)</FontWeight>"))
+        {
+            weights[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        Assert.Equal("400", weights["Normal"]);
+        Assert.Equal("500", weights["Medium"]);
+        Assert.Equal("600", weights["SemiBold"]);
+        Assert.Equal("700", weights["Bold"]);
+        var families = new Dictionary<string, string>();
+        foreach (Match match in Regex.Matches(metrics, "<FontFamily x:Key=\"Crystal[.]([^\"]+)\">[^#]*#([^<]+)</FontFamily>"))
+        {
+            families[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        Assert.Equal("Inter", families["FontFamily.Sans"]);
+        Assert.Equal("Comfortaa", families["FontFamily.Heading"]);
+        Assert.Equal("Geist Mono", families["FontFamily.Mono"]);
+
+        // Spacing / ControlHeight / Icon.Size scales and the Margin mirror.
+        Pin("Spacing.Xs", "4");
+        Pin("Spacing.Sm", "8");
+        Pin("Spacing.Md", "12");
+        Pin("Spacing.Lg", "16");
+        Pin("Spacing.Xl", "24");
+        Pin("Spacing.Xxl", "32");
+        PinThickness("Margin.Xs", "4");
+        PinThickness("Margin.Sm", "8");
+        PinThickness("Margin.Md", "12");
+        PinThickness("Margin.Lg", "16");
+        PinThickness("Margin.Xl", "24");
+        foreach (var step in new[] { "Xs", "Sm", "Md", "Lg", "Xl" })
+        {
+            Assert.Equal(doubles["Spacing." + step], thicknesses["Margin." + step]);
+        }
+
+        Pin("ControlHeight.Xs", "24");
+        Pin("ControlHeight.Sm", "28");
+        Pin("ControlHeight.Md", "32");
+        Pin("ControlHeight.Lg", "36");
+        Pin("Icon.Size", "16");
+        Pin("Icon.Size.Sm", "14");
+        Pin("Icon.Size.Xs", "12");
+        Pin("Icon.Size.Xxs", "11");
+        Pin("Icon.Size.Lg", "20");
+        Pin("Icon.Size.Xl", "24");
+
+        // Micro geometry/visibility tokens.
+        PinThickness("BorderThickness", "1");
+        PinThickness("FocusRing.Thickness", "2");
+        Pin("Icon.StrokeThickness", "1.5");
+        Pin("Icon.StrokeThickness.Thin", "1");
+        Pin("Icon.StrokeThickness.Light", "1.35");
+        Pin("Icon.StrokeThickness.Medium", "1.4");
+        Pin("Icon.StrokeThickness.Strong", "1.6");
+        Pin("Icon.StrokeThickness.Bold", "1.75");
+        Pin("Icon.StrokeThickness.Heavy", "2");
+        Pin("Opacity.Disabled", "0.5");
+
+        // Singleton sizes.
+        Pin("ToolTip.MaxWidth", "320");
+        Pin("ToolTip.MaxWidth.Rich", "380");
+        Pin("Window.HeaderHeight", "53");
+        PinThickness("Window.HeaderPadding", "16,0,9,0");
+        Pin("Window.LogoSize", "24");
+        Pin("Menu.Popup.MinWidth", "168");
     }
 
     [Fact]

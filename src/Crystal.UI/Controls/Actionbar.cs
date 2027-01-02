@@ -244,7 +244,7 @@ namespace Crystal.UI.Controls
             if (SelectionCount > 0)
             {
                 var format = SelectionStringFormat;
-                formattedText = string.IsNullOrEmpty(format)
+                formattedText = string.IsNullOrWhiteSpace(format)
                     ? SelectionCount.ToString(CultureInfo.CurrentCulture)
                     : FormatSelectionText(format);
             }

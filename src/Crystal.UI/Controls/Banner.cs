@@ -398,7 +398,7 @@ namespace Crystal.UI.Controls
 
         private static void OnActionContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            d.SetValue(HasActionContentPropertyKey, BooleanBoxes.Box(e.NewValue is not null));
+            d.SetValue(HasActionContentPropertyKey, BooleanBoxes.Box(e.NewValue is string s ? !string.IsNullOrWhiteSpace(s) : e.NewValue is not null));
         }
 
         #endregion Action Slot Properties

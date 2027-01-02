@@ -304,6 +304,40 @@ public class Slice16ComponentTests
     // ---------- F16-CMP-01: Banner ----------
 
     [Fact]
+    public void Banner_and_snackbar_action_slots_collapse_whitespace_content()
+    {
+        StaRunner.RunVisual(() =>
+        {
+            // Round-29 F29-CMP-01: the action-slot twins share one predicate - a null,
+            // empty or whitespace-only string action content enables neither presenter,
+            // a non-blank string or any object does.
+            var banner = new Banner();
+            banner.ActionContent = "";
+            Assert.False(banner.HasActionContent);
+            banner.ActionContent = " ";
+            Assert.False(banner.HasActionContent);
+            banner.ActionContent = null;
+            Assert.False(banner.HasActionContent);
+            banner.ActionContent = "Retry";
+            Assert.True(banner.HasActionContent);
+            banner.ActionContent = new Border();
+            Assert.True(banner.HasActionContent);
+
+            var message = new SnackbarMessage();
+            message.ActionContent = "";
+            Assert.False(message.HasAction);
+            message.ActionContent = " ";
+            Assert.False(message.HasAction);
+            message.ActionContent = null;
+            Assert.False(message.HasAction);
+            message.ActionContent = "Retry";
+            Assert.True(message.HasAction);
+            message.ActionContent = new Border();
+            Assert.True(message.HasAction);
+        });
+    }
+
+    [Fact]
     public void Banner_throwing_Closing_handler_is_traced_and_close_completes()
     {
         StaRunner.Run(() =>

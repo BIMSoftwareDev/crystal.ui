@@ -240,6 +240,12 @@ public class Slice21NumericValidationTests
             var actionbar = new Actionbar { SelectionStringFormat = "{1}" };
             actionbar.SelectionCount = 2;
             Assert.Equal("Selected: 2", actionbar.FormattedSelectionText);
+            // Round-29 F29-CMP-02: a whitespace-only format takes the same plain-count
+            // fallback at the consumption site (the coerce stays null-only, so the
+            // localized default is NOT substituted here).
+            var whitespace = new Actionbar { SelectionStringFormat = " " };
+            whitespace.SelectionCount = 2;
+            Assert.Equal("2", whitespace.FormattedSelectionText);
         });
     }
 

@@ -448,14 +448,17 @@ public class ThemeTokenParityTests
         // exactly per scheme (colour, blur, direction, opacity, depth). Light and
         // Dark share the BlurRadius/ShadowDepth ladder and differ in colour and
         // opacity; HighContrast keeps the ladder with every opacity at zero.
+        // Round-29 F29-DSGN-05: RenderingBias and Freeze join the pinned string
+        // (and ShadowTable asserts the StaticResource colour wiring), so the
+        // pinned form covers every attribute of the four effects.
         Assert.Equal(
-            "#000000|Sm:4,270,0.05,1|Md:10,270,0.07,3|Lg:20,270,0.09,6|Xl:32,270,0.14,10",
+            "#000000|Sm:4,270,0.05,1,Performance,True|Md:10,270,0.07,3,Performance,True|Lg:20,270,0.09,6,Performance,True|Xl:32,270,0.14,10,Performance,True",
             ShadowTable("Schemes/Light.xaml"));
         Assert.Equal(
-            "#FFFFFF|Sm:4,270,0.10,1|Md:10,270,0.14,3|Lg:20,270,0.20,6|Xl:32,270,0.26,10",
+            "#FFFFFF|Sm:4,270,0.10,1,Performance,True|Md:10,270,0.14,3,Performance,True|Lg:20,270,0.20,6,Performance,True|Xl:32,270,0.26,10,Performance,True",
             ShadowTable("Schemes/Dark.xaml"));
         Assert.Equal(
-            "#000000|Sm:4,270,0,1|Md:10,270,0,3|Lg:20,270,0,6|Xl:32,270,0,10",
+            "#000000|Sm:4,270,0,1,Performance,True|Md:10,270,0,3,Performance,True|Lg:20,270,0,6,Performance,True|Xl:32,270,0,10,Performance,True",
             ShadowTable("Schemes/HighContrast.xaml"));
     }
 
@@ -470,7 +473,10 @@ public class ThemeTokenParityTests
                 .Single(e => e.Name.LocalName == "DropShadowEffect"
                     && e.Attribute(xamlNamespace + "Key")?.Value == "Crystal.Shadow." + name);
             string Attr(string localName) => element.Attributes().Single(a => a.Name.LocalName == localName).Value;
-            parts.Add(name + ":" + Attr("BlurRadius") + "," + Attr("Direction") + "," + Attr("Opacity") + "," + Attr("ShadowDepth"));
+            // Round-29 F29-DSGN-05: the colour wiring stays the shared-resource
+            // reference (never an inlined palette value), pinned per effect.
+            Assert.Equal("{StaticResource Crystal.Shadow.Color}", Attr("Color"));
+            parts.Add(name + ":" + Attr("BlurRadius") + "," + Attr("Direction") + "," + Attr("Opacity") + "," + Attr("ShadowDepth") + "," + Attr("RenderingBias") + "," + Attr("Freeze"));
         }
 
         return string.Join("|", parts);

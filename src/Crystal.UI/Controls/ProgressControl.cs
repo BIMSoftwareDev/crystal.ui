@@ -440,7 +440,7 @@ namespace Crystal.UI.Controls
             {
                 // Without a custom format the culture's own percent pattern (P0) applies,
                 // so tr-TR renders %50 rather than a literal trailing %.
-                DisplayPercentage = string.IsNullOrEmpty(PercentageStringFormat)
+                DisplayPercentage = string.IsNullOrWhiteSpace(PercentageStringFormat)
                     ? (percent / 100.0).ToString("P0", CultureInfo.CurrentCulture)
                     : FormatPercentage(percent);
             }

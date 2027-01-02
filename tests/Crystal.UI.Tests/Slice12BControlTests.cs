@@ -67,6 +67,21 @@ public class Slice12BControlTests
             control.Value = 50;
 
             Assert.False(string.IsNullOrEmpty(control.DisplayPercentage?.ToString()));
+
+            // Round-29 F29-CMP-02: a whitespace-only format takes the documented
+            // null/empty fallback (the culture percent pattern P0), not a blank label.
+            var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+                control.PercentageStringFormat = " ";
+                control.Value = 50;
+                Assert.Equal("50%", control.DisplayPercentage?.ToString());
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = previousCulture;
+            }
         });
     }
 

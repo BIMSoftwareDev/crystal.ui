@@ -415,6 +415,46 @@ public class DpMetadataOptionsInventoryTests
     // fails when the lambda cannot be a changed callback, i.e. it never touches
     // the DependencyPropertyChangedEventArgs members (NewValue/OldValue/
     // PropertyName) the checked-in changed lambdas use.
+    // Round-29 F29-CMP-03: the bare identifiers currently passed in the ambiguous
+    // 2-arg slot (changed-callback method groups; CoerceToolTipIsEnabled is the one
+    // pinned coerce that legitimately sits there via OverrideMetadata). Any other bare
+    // identifier in that slot — renamed coerce helpers included — fails the inventory
+    // until pinned here deliberately.
+    private static readonly HashSet<string> AllowedAmbiguousCallbackNames = new(StringComparer.Ordinal)
+    {
+        "CoerceToolTipIsEnabled", "ItemsChangedHandler", "ListSortDirectionPropertyChangedCallback",
+        "OnActionContentChanged", "OnAdditionalMessageChanged", "OnApplyColumnStylesChanged",
+        "OnAssistPropertyChanged", "OnAutoHideInWindowChanged", "OnAutoToolTipChanged",
+        "OnCancelButtonContentChanged", "OnCloseButtonCommandChanged", "OnCloseButtonCommandParameterChanged",
+        "OnCloseOnEscapeChanged", "OnColumnElementStyleChanged", "OnCommandChanged",
+        "OnCommandParameterChanged", "OnCornerGeometryFactorChanged", "OnCornerGeometryInvalidated",
+        "OnCornerPropertyChanged", "OnCounterChanged", "OnDescriptionChanged",
+        "OnDrawerSpecificOpenModeChanged", "OnEnableEditBoxAssistChanged", "OnEnablePillClipChanged",
+        "OnErrorTextChanged", "OnExpandedLeadingIconChanged", "OnFooterChanged",
+        "OnFormattingPropertyChanged", "OnGroupNameChanged", "OnHasIconChanged",
+        "OnHeaderActionChanged", "OnHeaderChanged", "OnHeaderHeightChanged",
+        "OnHelperTextChanged", "OnHideOnFocusChanged", "OnHintChanged",
+        "OnHintProxyChanged", "OnIconChanged", "OnIconForegroundChanged",
+        "OnIconKindChanged", "OnInteractivityFactorChanged", "OnIsActivePropertyChanged",
+        "OnIsAnimationEnabledChanged", "OnIsContentCachedChanged", "OnIsEmptyStateVisibleChanged",
+        "OnIsExpandedChanged", "OnIsManagedChanged", "OnIsMonitoringChanged",
+        "OnIsSearchEnabledChanged", "OnIsSmoothAnimationEnabledChanged", "OnIsWindowResizeSuppressedInternalChanged",
+        "OnKindChanged", "OnLayoutContentAffectingChanged", "OnLeadingIconChanged",
+        "OnLeftContentChanged", "OnMessageQueueChanged", "OnOpenModeChanged",
+        "OnOptionalBrushChanged", "OnPercentageSourceChanged", "OnPlacementPropertyChanged",
+        "OnPopupBoxContentChanged", "OnPopupModeChanged", "OnPositionPropertyChanged",
+        "OnPropertyChanged", "OnRightContentChanged", "OnScrollModeChanged",
+        "OnScrollingBehaviourChanged", "OnSearchConfigurationChanged", "OnShowNotFoundTextChanged",
+        "OnShowSeparatorsChanged", "OnSizeChanged", "OnSpinChanged",
+        "OnSpinParameterChanged", "OnStatusPropertiesChanged", "OnSupportHorizontalScrollChanged",
+        "OnSyncHeaderScrollChanged", "OnSyncHorizontalOffsetChanged", "OnSyncVerticalOffsetChanged",
+        "OnTargetChanged", "OnTextFieldCornerRadiusChanged", "OnTitleChanged",
+        "OnToggleAutomationNameChanged", "OnToggleContentChanged", "OnTrailingIconChanged",
+        "OnTransformParameterChanged", "OnUniformCornerRadiusChanged", "OnUseSmartPopupPlacementChanged",
+        "OnValueChanged", "OnWheelChainingChanged", "SelectedItemChangedHandler",
+        "UpdateLogicalChilds", "_presetChangedCallback", "_visualSyncCallback",
+    };
+
     private static void CollectUncapturedCoerce(string block, string fileName, string? propertyName, int at, List<string> uncaptured)
     {
         var match = Regex.Match(block, @"(FrameworkPropertyMetadata|PropertyMetadata)\s*\(");
@@ -500,6 +540,17 @@ public class DpMetadataOptionsInventoryTests
                 && !argument.Contains(".PropertyName"))
             {
                 uncaptured.Add(label + " ambiguous-lambda=<" + argument + ">");
+            }
+            else
+            {
+                // Round-29 F29-CMP-03: a bare identifier in the ambiguous slot that is
+                // not a pinned changed callback (a renamed coerce helper included)
+                // fails closed instead of passing silently.
+                var bare = Regex.Match(argument, @"^(?:[A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)$");
+                if (bare.Success && argument != "null" && !AllowedAmbiguousCallbackNames.Contains(bare.Groups[1].Value))
+                {
+                    uncaptured.Add(label + " ambiguous-callback=<" + argument + ">");
+                }
             }
         }
     }
@@ -898,6 +949,54 @@ public class DpMetadataOptionsInventoryTests
             }
         }
 
+        // Round-29 F29-CMP-03: every PropertyMetadata/FrameworkPropertyMetadata
+        // construction in src/Crystal.UI must sit inside a scanned registration
+        // block (Register*, OverrideMetadata or AddOwner), so metadata hoisted to
+        // a local variable cannot escape both the capture regex and the orphan scan.
+        var outsideBlocks = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                    .Any(segment => segment is "bin" or "obj"))
+            {
+                continue;
+            }
+
+            var containmentText = StripComments(File.ReadAllText(file));
+            var spans = new List<(int Start, int End)>();
+            foreach (Match match in Regex.Matches(containmentText, @"(?:Register(?:AttachedReadOnly|Attached|ReadOnly)?|OverrideMetadata|AddOwner)\s*\("))
+            {
+                var open = containmentText.IndexOf('(', match.Index + match.Length - 1);
+                var depth = 0;
+                var end = -1;
+                for (var i = open; i < containmentText.Length; i++)
+                {
+                    if (containmentText[i] == '(')
+                    {
+                        depth++;
+                    }
+                    else if (containmentText[i] == ')' && --depth == 0)
+                    {
+                        end = i;
+                        break;
+                    }
+                }
+
+                if (end >= 0)
+                {
+                    spans.Add((match.Index, end));
+                }
+            }
+
+            foreach (Match construction in Regex.Matches(containmentText, @"(?:FrameworkPropertyMetadata|PropertyMetadata)\s*\("))
+            {
+                if (!spans.Any(span => span.Start <= construction.Index && construction.Index <= span.End))
+                {
+                    outsideBlocks.Add(Path.GetFileName(file) + " @" + construction.Index);
+                }
+            }
+        }
+
         found.Sort(StringComparer.Ordinal);
         var expected = new[]
         {
@@ -926,5 +1025,7 @@ public class DpMetadataOptionsInventoryTests
             "Register-block Coerce tokens the inventory did not capture: " + string.Join(", ", orphanCoerce));
         Assert.True(uncapturedCoerce.Count == 0,
             "Coerce-slot expressions that are not named Coerce* method groups (lambda or other non-method-group forms): " + string.Join(", ", uncapturedCoerce));
+        Assert.True(outsideBlocks.Count == 0,
+            "PropertyMetadata constructions outside any Register/OverrideMetadata/AddOwner block (variable-hoisted metadata escapes the inventory): " + string.Join(", ", outsideBlocks));
     }
 }

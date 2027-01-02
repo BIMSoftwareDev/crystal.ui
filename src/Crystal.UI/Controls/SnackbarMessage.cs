@@ -423,7 +423,7 @@ namespace Crystal.UI.Controls
         private static void OnActionContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var message = (SnackbarMessage)d;
-            var hasAction = e.NewValue is string s ? !string.IsNullOrEmpty(s) : e.NewValue is not null;
+            var hasAction = e.NewValue is string s ? !string.IsNullOrWhiteSpace(s) : e.NewValue is not null;
             message.SetValue(_hasActionPropertyKey, hasAction);
             message.UpdateEffectiveActionPlacement();
         }

@@ -722,13 +722,13 @@ class HelperTests(unittest.TestCase):
             "_sh = '--' + 'ba' + 'sh'",
             "_out = pathlib.Path(_a[_a.index(_sh) + 1] if _sh in _a else _a[0])",
             "_ext = 'sh' if _sh in _a else 'ps1'",
-            "_n = 11 if _sh in _a else 42",
+            "_n = 12 if _sh in _a else 42",
             "for _i in range(_n): (_out / f'b{_i}.{_ext}').write_text('')",
             "",
         ]), encoding='utf-8')
         (_root / ".github" / "test-names" / "test-results-net10.txt").write_text("a\nb\nc\n", encoding='utf-8')
         _ci = _root / ".github" / "workflows" / "ci.yml"
-        _shell_pin_line = 'if [ "$count" -ne 11 ]; then\n'
+        _shell_pin_line = 'if [ "$count" -ne 12 ]; then\n'
         _valid = ("'test-results-net10' = 3\n"
                   "if ($files.Count -ne 42) { throw 'x' }\n" + _shell_pin_line +
                   "$expectedTotal = $expectedNames.Count\n")
@@ -1053,7 +1053,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/workflows/publish.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would

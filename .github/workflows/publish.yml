@@ -54,7 +54,7 @@ jobs:
             echo "::error::tag '$TAG' is not vX.Y.Z"
             exit 1
           fi
-          refs=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          refs=$(timeout 60 git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")
           if ! grep -qF "refs/tags/${TAG}^{}" <<<"$refs"; then
             echo "::error::tag $TAG is lightweight (no peeled ref) — create it with: git tag -a $TAG -m 'Crystal.UI <version>'"
             exit 1
@@ -65,7 +65,7 @@ jobs:
             echo "::error::peeled tag SHA $peeled != checked-out HEAD $head_sha"
             exit 1
           fi
-          git fetch origin main --quiet
+          timeout 60 git fetch origin main --quiet
           if ! git merge-base --is-ancestor "$peeled" origin/main; then
             echo "::error::the tag $TAG is not on main — only a release cut from main is published"
             exit 1
@@ -79,6 +79,19 @@ jobs:
             echo "::error::CHANGELOG has no dated [${TAG#v}] heading for tag $TAG"
             exit 1
           fi
+
+      - name: Refuse while the CI tag train for this tag is active (F29-OPS-02)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow CI --branch "$TAG" --json status --jq '[.[] | select(.status == "queued" or .status == "in_progress")] | length')
+          if [ "$active" != "0" ]; then
+            echo "::error::a CI run for tag $TAG is still active ($active queued/in-progress) - wait for the CI tag train to finish before manual publish (round-29 F29-OPS-02)"
+            exit 1
+          fi
+          echo "no active CI run for tag $TAG"
 
       - name: Version files check (tagged tree)
         run: python3 tools/bump_version.py --check

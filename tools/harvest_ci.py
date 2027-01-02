@@ -174,7 +174,9 @@ def download_leg(run, artifacts_dir, repo, expected_sha=None):
     repo_name = repo or "BIMSoftwareDev/crystal.ui"
     try:
         _probe = subprocess.run(["gh", "run", "view", str(run), "--repo", repo_name,
-                                 "--json", "workflowName,headSha"], capture_output=True, text=True)
+                                 "--json", "workflowName,headSha"], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("error: gh probe timed out after 60 seconds (round-29 F29-OPS-04)")
     except OSError:
         raise SystemExit("error: gh not found on PATH - install GitHub CLI or download the test-results-net10 artifact manually (round-27 F27-OPS-01)")
     _wf, _sha = "", ""
@@ -192,7 +194,7 @@ def download_leg(run, artifacts_dir, repo, expected_sha=None):
     leg_dir.mkdir(parents=True, exist_ok=True)
     command = ["gh", "run", "download", str(run), "--repo", repo_name,
                "-n", "test-results-net10", "-D", str(leg_dir)]
-    subprocess.run(command, check=True)
+    subprocess.run(command, check=True, timeout=60)
     return str(run)  # Round-27 F27-OPS-01: the probe-verified run id for the PERF hint
 
 

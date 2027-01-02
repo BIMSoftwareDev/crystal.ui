@@ -563,7 +563,9 @@ def _probe_run(run_id):
     if _slug:
         _args += ['--repo', _slug]
     try:
-        _probe = subprocess.run(_args, capture_output=True, text=True)
+        _probe = subprocess.run(_args, capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise SystemExit('error: gh probe timed out after 60 seconds - the PERF re-record run id is probed with gh before anything is written (round-29 F29-OPS-04)')
     except OSError:
         raise SystemExit('error: gh not found on PATH - the PERF re-record run id is probed with gh before anything is written (round-27 F27-OPS-01)')
     _data = {}

@@ -255,6 +255,43 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
     a pwsh step's exit code is only the last command's, so a bare verifier invocation
     followed by a passing bindings replay would mask a verifier regression."""
 
+    def test_workflow_concurrency_groups_pinned(self):
+        # Round-29 F29-OPS-03: the per-tag CI group (F28-OPS-03) and its
+        # workflow twins pin as exact strings, so a workflow tidy-up cannot
+        # silently revert the tag serialisation.
+        ci = ROOT.joinpath(".github/workflows/ci.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("group: ${{ startsWith(github.ref, 'refs/tags/') && format('ci-{0}', github.ref) || format('ci-{0}-{1}', github.event_name, github.ref) }}", ci)
+        self.assertIn("cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}", ci)
+        codeql = ROOT.joinpath(".github/workflows/codeql.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("group: codeql-${{ github.event_name }}-${{ github.ref }}", codeql)
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}", codeql)
+        locks = ROOT.joinpath(".github/workflows/gen-locks.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("group: gen-locks", locks)
+        self.assertIn("cancel-in-progress: false", locks)
+        publish = ROOT.joinpath(".github/workflows/publish.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("group: publish-${{ inputs.tag }}", publish)
+        self.assertIn("cancel-in-progress: false", publish)
+
+    def test_pwsh_parse_and_classifier_topology_pinned(self):
+        # Round-29 F29-OPS-01: the classifier suite runs in its own job with a
+        # 30-minute budget; pwsh-parse keeps the parse gate plus the four tool
+        # suites at 15 minutes, and the aggregator needs both.
+        lines = _read_lines(".github/workflows/ci.yml")
+        pwsh_at = lines.index("  pwsh-parse:")
+        classifier_at = lines.index("  classifier:")
+        build_test_at = lines.index("  build-test:")
+        self.assertLess(pwsh_at, classifier_at)
+        self.assertLess(classifier_at, build_test_at)
+        pwsh_segment = "\n".join(lines[pwsh_at:classifier_at])
+        self.assertIn("timeout-minutes: 15", pwsh_segment)
+        self.assertNotIn("test_bump_version.py", pwsh_segment)
+        classifier_segment = "\n".join(lines[classifier_at:build_test_at])
+        self.assertIn("timeout-minutes: 30", classifier_segment)
+        self.assertIn("run: python tools/test_bump_version.py", classifier_segment)
+        aggregator = "\n".join(lines[build_test_at:build_test_at + 16])
+        self.assertIn("needs: [build, logic, test, gates, smoke, pwsh-parse, classifier]", aggregator)
+        self.assertIn("needs.classifier.result", aggregator)
+
     def test_release_asset_step_runs_both_suites_under_invoke_checked(self):
         lines = _read_lines(".github/workflows/ci.yml")
         starts = [i for i, l in enumerate(lines) if "Release asset verifier and workflow binding replay tests" in l]

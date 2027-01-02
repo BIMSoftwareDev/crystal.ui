@@ -827,7 +827,7 @@ jobs:
   pwsh-parse:
     name: Workflow PowerShell parse
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -861,7 +861,7 @@ jobs:
           # Pinned count across every workflow file (globbed, round-18 F18-OPS-07; codeql.yml added
           # round-16 F16-OPS-06): a silently unextracted workflow (rename, drift) drops
           # blocks and must fail here.
-          # 42 = 41 + the pack-release exact-set assert step (round-19 F19-OPS-03); bash pin below is 11.
+          # 42 = 41 + the pack-release exact-set assert step (round-19 F19-OPS-03); bash pin below is 12 (round-29 F29-OPS-02 preflight step).
           if ($files.Count -ne 42) { throw "expected 42 pwsh run blocks across .github/workflows, got $($files.Count) - update the pin deliberately" }
           $failed = 0
           foreach ($file in $files) {
@@ -891,12 +891,8 @@ jobs:
           python tools/extract_workflow_pwsh.py --bash "$RUNNER_TEMP/bash-blocks" .github/workflows/*.yml
           count=$(find "$RUNNER_TEMP/bash-blocks" -name '*.sh' | wc -l)
           echo "extracted $count bash run block(s)"
-          if [ "$count" -ne 11 ]; then echo "::error::expected 11 bash run blocks across .github/workflows (incl. this gate step), got $count - update the pin deliberately"; exit 1; fi
+          if [ "$count" -ne 12 ]; then echo "::error::expected 12 bash run blocks across .github/workflows (incl. this gate step), got $count - update the pin deliberately"; exit 1; fi
           for f in "$RUNNER_TEMP"/bash-blocks/*.sh; do echo "bash -n $f"; bash -n "$f"; done
-
-      - name: Release classifier unit tests
-        shell: pwsh
-        run: python tools/test_bump_version.py
 
       - name: Release asset verifier and workflow binding replay tests
         shell: pwsh
@@ -914,9 +910,35 @@ jobs:
           Invoke-Checked { python tools/test_harvest_ci.py }
           Invoke-Checked { python tools/test_perf_rerecord.py }
 
+  # Split out of pwsh-parse in round-29 (F29-OPS-01): the classifier suite runs
+  # 8-10 minutes on Windows and clipped the pwsh-parse job's 10-minute timeout
+  # at its tail, masquerading as parse/infra failure. It runs as its own
+  # parallel job with a 30-minute budget; pwsh-parse keeps the parse gate plus
+  # the four tool suites at 15 minutes.
+  classifier:
+    name: Release classifier unit tests
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # end-to-end checker fixtures clone this history incl. tags (F17-PM-03)
+
+      - name: Setup Python (pinned interpreter for the checker)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Release classifier unit tests
+        shell: pwsh
+        run: python tools/test_bump_version.py
+
   build-test:
     name: Build and test (Windows)
-    needs: [build, logic, test, gates, smoke, pwsh-parse]
+    needs: [build, logic, test, gates, smoke, pwsh-parse, classifier]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -925,12 +947,12 @@ jobs:
     steps:
       - name: Require all upstream jobs green
         run: |
-          echo "build=${{ needs.build.result }} logic=${{ needs.logic.result }} test=${{ needs.test.result }} gates=${{ needs.gates.result }} smoke=${{ needs.smoke.result }} pwsh-parse=${{ needs.pwsh-parse.result }}"
-          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.logic.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.gates.result }}" != "success" ] || [ "${{ needs.smoke.result }}" != "success" ] || [ "${{ needs.pwsh-parse.result }}" != "success" ]; then
+          echo "build=${{ needs.build.result }} logic=${{ needs.logic.result }} test=${{ needs.test.result }} gates=${{ needs.gates.result }} smoke=${{ needs.smoke.result }} pwsh-parse=${{ needs.pwsh-parse.result }} classifier=${{ needs.classifier.result }}"
+          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.logic.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ] || [ "${{ needs.gates.result }}" != "success" ] || [ "${{ needs.smoke.result }}" != "success" ] || [ "${{ needs.pwsh-parse.result }}" != "success" ] || [ "${{ needs.classifier.result }}" != "success" ]; then
             echo "an upstream job failed or was cancelled"
             exit 1
           fi
-          echo "build, logic tests, test legs, test gates, template smoke and workflow pwsh parse all succeeded"
+          echo "build, logic tests, test legs, test gates, template smoke, workflow pwsh parse and release classifier tests all succeeded"
   pack-build:
     name: Pack and verify
     needs: build-test
@@ -995,7 +1017,7 @@ jobs:
             throw "CHANGELOG.md has no '## [$version]' section - move [Unreleased] to [$version] before tagging"
           }
           # The release commit must be on main: fast-forward main to it before tagging.
-          git fetch origin main --quiet
+          git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 fetch origin main --quiet
           if ($LASTEXITCODE -ne 0) { throw "git fetch origin main failed (exit ${LASTEXITCODE})" }
           git merge-base --is-ancestor HEAD origin/main
           if ($LASTEXITCODE -ne 0) {
@@ -1004,7 +1026,7 @@ jobs:
           # The release tag must be an annotated tag (git tag -a). actions/checkout fetches a shallow tag
           # ref that can point straight at the commit, so ask the remote for the exact refs: the peeled ref
           # (refs/tags/v1.2.0^{}) exists only for an annotated tag.
-          $tagRefs = @(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
+          $tagRefs = @(git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=30 ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")
           if ($LASTEXITCODE -ne 0) { throw "git ls-remote for tag $tag failed (exit ${LASTEXITCODE})" }
           $exact = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag" })
           $peeled = @($tagRefs | Where-Object { $_ -like "*refs/tags/$tag^{}" })

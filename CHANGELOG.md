@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.16] — 2027-01-02
+
+### Changed
+
+- The release verifier now opens the Templates package and the symbol package and pins their zip shape at library strength (unique entries, a root .nuspec, real content files), and the SBOM envelope is pinned end to end (third-party SHA-256 hashes, exact font versions with their escaped purls, the metadata tools entry and timestamp shape, the Templates description, and file-component bom-refs), so a directory-only or nuspec-less Templates zip, an empty or non-zip symbol package, and an attenuated SBOM envelope are stopped before publish instead of verifying clean (round-28 F28-CON-02, F28-CON-03, F28-CON-04); the CI exact-set steps count directories like the verifier inventory, same-tag CI trains serialize across events, and the manual publish liveness downloads carry connect and read timeouts like the tag path (round-28 F28-CON-05, F28-OPS-02, F28-OPS-03).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 54, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53218691259 at `9595f1c` (slice 28-G commit `ae72cf7`; slice CI run 53226480587 FULL, recording unchanged).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.15] — 2027-01-02
 
 ### Changed

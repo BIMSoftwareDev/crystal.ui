@@ -245,7 +245,7 @@ jobs:
           for id in bimsoftwaredev.crystal.ui bimsoftwaredev.crystal.ui.templates; do
             live=""
             for attempt in $(seq 1 10); do
-              if curl -fsSL "https://api.nuget.org/v3-flatcontainer/$id/index.json" | grep -qi "\"$version\""; then
+              if curl -fsSL --connect-timeout 10 --max-time 30 "https://api.nuget.org/v3-flatcontainer/$id/index.json" | grep -qi "\"$version\""; then
                 live=1
                 break
               fi
@@ -258,8 +258,8 @@ jobs:
             # Hash credibility beyond presence (round-15 F15-OPS-01): served bytes must
             # match the flat-container .sha512 sidecar (base64), decoded to hex here.
             pkg="https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg"
-            curl -fsSL "$pkg" -o "/tmp/$id.$version.nupkg"
-            expected512="$(curl -fsSL "$pkg.sha512" | tr -d '\r\n')"
+            curl -fsSL --connect-timeout 10 --max-time 120 "$pkg" -o "/tmp/$id.$version.nupkg"
+            expected512="$(curl -fsSL --connect-timeout 10 --max-time 30 "$pkg.sha512" | tr -d '\r\n')"
             actual512="$(sha512sum "/tmp/$id.$version.nupkg" | cut -d' ' -f1)"
             expectedHex="$(printf '%s' "$expected512" | base64 -d | od -An -tx1 | tr -d ' \n')"
             if [ "$actual512" != "$expectedHex" ]; then

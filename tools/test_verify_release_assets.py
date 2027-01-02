@@ -65,7 +65,14 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   wrong_spec_version=False, lower_nice_name=False,
                   templates_dummy_only=False, duplicate_library_entry=False,
                   stray_directory=False, wrong_third_party_identity=False,
-                  wrong_root_publisher=False, wrong_sbom_document_version=False) -> None:
+                  wrong_root_publisher=False, wrong_sbom_document_version=False,
+                  templates_dir_only=False, templates_duplicate_entry=False,
+                  templates_no_nuspec=False, nested_library_nuspec=False,
+                  empty_snupkg=False, garbage_snupkg=False,
+                  drop_third_party_hashes=False, wrong_font_version=False,
+                  wrong_font_purl=False, drop_metadata_tools=False,
+                  wrong_metadata_timestamp=False, wrong_templates_description=False,
+                  wrong_file_bom_ref=False, duplicate_file_hash=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     if drop_main_dll:
@@ -74,13 +81,13 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                     if not (drop_main_dll and tfm == 'net10.0-windows7.0')]
     _lib_entries += [f'lib/{tfm}/{c}/Crystal.UI.resources.dll' for tfm in lib_tfms for c in CULTURES
                      if not (drop_satellite and c == 'cs')]
-    _lib_entries.append('BIMSoftwareDev.Crystal.UI.nuspec')
+    _lib_entries.append('nested/Other.nuspec' if nested_library_nuspec else 'BIMSoftwareDev.Crystal.UI.nuspec')
     if duplicate_library_entry:
         _lib_entries.append('lib/net10.0-windows7.0/Crystal.UI.dll')
     payloads = {
         LIB: _zip_bytes(_lib_entries),
-        SNUPKG: b'symbols-bytes',
-        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['dummy.txt'] if templates_dummy_only else ['content/readme.md']),
+        SNUPKG: b'' if empty_snupkg else b'not-a-zip' if garbage_snupkg else _zip_bytes(['BIMSoftwareDev.Crystal.UI.nuspec', 'lib/net10.0-windows7.0/Crystal.UI.pdb']),
+        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['dummy.txt'] if templates_dummy_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/'] if templates_dir_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md', 'content/readme.md'] if templates_duplicate_entry else ['content/readme.md'] if templates_no_nuspec else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md']),
     }
     digests = {}
     for name, data in payloads.items():
@@ -93,23 +100,33 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
         _stray_dir.mkdir()
         (_stray_dir / 'x.txt').write_text('stray\n', encoding='utf-8')
     file_components = [
-        {'type': 'file', 'name': name, 'hashes': [{'alg': 'SHA-256', 'content': digests[name]}]}
+        {'type': 'file', 'bom-ref': f'file/{name}', 'name': name, 'hashes': [{'alg': 'SHA-256', 'content': digests[name]}]}
         for name in (LIB, SNUPKG, TEMPLATES)
     ]
     if corrupt_sbom_hash:
-        file_components[0] = {'type': 'file', 'name': LIB, 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]}
+        file_components[0] = {'type': 'file', 'bom-ref': f'file/{LIB}', 'name': LIB, 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]}
     if duplicate_bom_ref:
-        file_components[0]['bom-ref'] = 'dup-ref'
-        file_components[1]['bom-ref'] = 'dup-ref'
+        file_components[1]['bom-ref'] = f'file/{LIB}'
+    if wrong_file_bom_ref:
+        file_components[0]['bom-ref'] = 'file/WRONG-payload'
+    if duplicate_file_hash:
+        file_components[0]['hashes'] = [{'alg': 'SHA-256', 'content': '0' * 64}, {'alg': 'SHA-256', 'content': digests[LIB]}]
     if duplicate_file_component:
         file_components.append(dict(file_components[0]))
     if extra_file_component:
-        file_components.append({'type': 'file', 'name': 'phantom.nupkg',
+        file_components.append({'type': 'file', 'bom-ref': 'file/phantom.nupkg', 'name': 'phantom.nupkg',
                                 'hashes': [{'alg': 'SHA-256', 'content': '0' * 64}]})
     def _third(ref):
         _tname, _tver, _tpurl, _tsupplier = THIRD_IDENTITY[ref]
         node = {'type': 'library', 'bom-ref': ref, 'name': _tname, 'version': _tver, 'purl': _tpurl,
+                'hashes': [{'alg': 'SHA-256', 'content': hashlib.sha256(ref.encode('utf-8')).hexdigest()}],
                 'supplier': {'type': 'organization', 'name': _tsupplier}}
+        if drop_third_party_hashes:
+            node['hashes'] = []
+        if wrong_font_version and ref == 'third-party/inter-font':
+            node.update({'version': '9.9.9', 'purl': 'pkg:generic/inter@9.9.9'})
+        if wrong_font_purl and ref == 'third-party/inter-font':
+            node['purl'] = 'pkg:generic/inter@3.019'
         if wrong_third_party_identity:
             node.update({'type': 'application', 'name': 'WrongName', 'version': '9.9.9', 'purl': 'pkg:nuget/wrong@9.9.9', 'supplier': {'type': 'organization', 'name': 'Wrong Supplier'}})
         if ref == 'third-party/lucide-icons':
@@ -140,7 +157,10 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     templates_node = {'type': 'library', 'bom-ref': f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{VERSION}",
                       'name': 'BIMSoftwareDev.Crystal.UI.Templates', 'version': VERSION,
                       'purl': f"pkg:nuget/bimsoftwaredev.crystal.ui.templates@{VERSION}",
+                      'description': 'Template package (content only): a generated project references BIMSoftwareDev.Crystal.UI plus the pinned packages declared in templates/crystal-revit-plugin/CrystalRevitPlugin.csproj (derived in this step - every non-library PackageReference, all conditional groups)',
                       'licenses': [{'license': {'id': 'MIT'}}]}
+    if wrong_templates_description:
+        templates_node['description'] = 'WRONG'
     if drop_first_party_licence:
         library_node['licenses'] = [{'expression': 'MIT AND ISC'}]
         templates_node['licenses'] = []
@@ -159,7 +179,9 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     sbom = {'bomFormat': 'CycloneDX', 'specVersion': ('9.9' if wrong_spec_version else '1.5'), 'version': (999 if wrong_sbom_document_version else 1),
             'metadata': {'component': {'type': 'library', 'bom-ref': 'root-component',
                                        'name': 'BIMSoftwareDev.Crystal.UI',
-                                       'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]}},
+                                       'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]},
+                         'tools': [] if drop_metadata_tools else [{'vendor': 'BIMSoftwareDev', 'name': 'Crystal.UI release pipeline', 'version': VERSION}],
+                         'timestamp': 'not-a-date' if wrong_metadata_timestamp else '2027-01-02T00:00:00Z'},
             'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY) + [sorted(THIRD_PARTY)[0]] if duplicate_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
     sbom['metadata']['component'].update({'version': VERSION, 'purl': library_node['bom-ref'], 'publisher': ('Evil' if wrong_root_publisher else 'BIMSoftwareDev')})
     if rename_root:
@@ -287,7 +309,7 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
     def test_duplicate_sbom_file_component_fails(self):
         result = self.run_case(duplicate_file_component=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('duplicate SBOM file component', result.stderr)
+        self.assertIn('duplicate SBOM component bom-ref', result.stderr)
 
     def test_extra_sbom_file_component_fails(self):
         result = self.run_case(extra_file_component=True)
@@ -414,6 +436,90 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(wrong_sbom_document_version=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('document version', result.stderr)
+
+    def test_templates_dir_only_fails(self):
+        # Round-28 F28-CON-02: a directory entry named content/ is not a content file.
+        result = self.run_case(templates_dir_only=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('content/ file entry', result.stderr)
+
+    def test_templates_duplicate_entry_fails(self):
+        # Round-28 F28-CON-02: duplicate Templates zip entries must fail.
+        result = self.run_case(templates_duplicate_entry=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('duplicate zip entries', result.stderr)
+
+    def test_templates_no_nuspec_fails(self):
+        # Round-28 F28-CON-02: a nuspec-less Templates zip must fail.
+        result = self.run_case(templates_no_nuspec=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('root .nuspec entry', result.stderr)
+
+    def test_nested_library_nuspec_fails(self):
+        # Round-28 F28-CON-02: only the root library nuspec satisfies the pin.
+        result = self.run_case(nested_library_nuspec=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('root .nuspec entry', result.stderr)
+
+    def test_empty_snupkg_fails(self):
+        # Round-28 F28-CON-03: an empty symbol package is not a zip and must fail.
+        result = self.run_case(empty_snupkg=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('not a zip', result.stderr)
+
+    def test_garbage_snupkg_fails(self):
+        # Round-28 F28-CON-03: non-zip symbol bytes must fail, not ride the digest.
+        result = self.run_case(garbage_snupkg=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('not a zip', result.stderr)
+
+    def test_dropped_third_party_hashes_fail(self):
+        # Round-28 F28-CON-04: third-party nodes carry exactly one SHA-256 hash.
+        result = self.run_case(drop_third_party_hashes=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('SHA-256 entry', result.stderr)
+
+    def test_wrong_font_version_fails(self):
+        # Round-28 F28-CON-04: font versions are pinned values, not any string.
+        result = self.run_case(wrong_font_version=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('third-party component', result.stderr)
+
+    def test_wrong_font_purl_fails(self):
+        # Round-28 F28-CON-04: the font purl pairs with the escaped version.
+        result = self.run_case(wrong_font_purl=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('third-party component', result.stderr)
+
+    def test_dropped_metadata_tools_fails(self):
+        # Round-28 F28-CON-04: the metadata.tools envelope is pinned.
+        result = self.run_case(drop_metadata_tools=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('metadata.tools', result.stderr)
+
+    def test_wrong_metadata_timestamp_fails(self):
+        # Round-28 F28-CON-04: the timestamp carries the ci shape.
+        result = self.run_case(wrong_metadata_timestamp=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('metadata.timestamp', result.stderr)
+
+    def test_wrong_templates_description_fails(self):
+        # Round-28 F28-CON-04: the Templates description is pinned verbatim.
+        result = self.run_case(wrong_templates_description=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Templates component description', result.stderr)
+
+    def test_wrong_file_bom_ref_fails(self):
+        # Round-28 F28-CON-04: file bom-refs carry the file/<name> form.
+        result = self.run_case(wrong_file_bom_ref=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('bom-ref', result.stderr)
+
+    def test_duplicate_file_hash_fails(self):
+        # Round-28 F28-CON-04: exactly one hash entry; a decoy first entry fails.
+        result = self.run_case(duplicate_file_hash=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('exactly one SHA-256 entry', result.stderr)
 
     def test_optimized_mode_refused(self):
         # Round-26 F26-CON-05: under -O the asserts compile away, so the verifier refuses.

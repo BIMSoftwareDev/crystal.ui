@@ -9,9 +9,11 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Per-event groups (round-20 F20-OPS-08, mirroring codeql.yml F15-OPS-14): a manual
-  # dispatch on a ref never cancels or queues behind the push run it meant to observe.
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  # Per-event groups on branches (round-20 F20-OPS-08, mirroring codeql.yml F15-OPS-14): a manual
+  # dispatch on a branch never cancels or queues behind the push run it meant to observe. Tag
+  # refs group per tag across events instead (round-28 F28-OPS-03): a dispatch on a tag must
+  # never race the push train for the same tag into the pack/release/publish legs.
+  group: ${{ startsWith(github.ref, 'refs/tags/') && format('ci-{0}', github.ref) || format('ci-{0}-{1}', github.event_name, github.ref) }}
   # a tag run packs and releases; an ordinary push supersedes an older run of the same ref
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
@@ -1537,7 +1539,7 @@ jobs:
             "BIMSoftwareDev.Crystal.UI.Templates.$env:VERSION.nupkg"
             "Crystal.UI-$env:VERSION-sbom.cdx.json"
           )
-          $actual = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          $actual = @(Get-ChildItem artifacts | ForEach-Object { $_.Name })
           $extra = @($actual | Where-Object { $_ -notin $expected })
           $missing = @($expected | Where-Object { $_ -notin $actual })
           if ($extra.Count -gt 0 -or $missing.Count -gt 0) {
@@ -1585,7 +1587,7 @@ jobs:
             "BIMSoftwareDev.Crystal.UI.Templates.$env:VERSION.nupkg"
             "Crystal.UI-$env:VERSION-sbom.cdx.json"
           )
-          $actual = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          $actual = @(Get-ChildItem artifacts | ForEach-Object { $_.Name })
           $extra = @($actual | Where-Object { $_ -notin $expected })
           $missing = @($expected | Where-Object { $_ -notin $actual })
           if ($extra.Count -gt 0 -or $missing.Count -gt 0) {
@@ -1680,7 +1682,7 @@ jobs:
             "BIMSoftwareDev.Crystal.UI.Templates.$version.nupkg"
             "Crystal.UI-$version-sbom.cdx.json"
           )
-          $artifactNames = @(Get-ChildItem artifacts -File | ForEach-Object { $_.Name })
+          $artifactNames = @(Get-ChildItem artifacts | ForEach-Object { $_.Name })
           if ($artifactNames.Count -ne $expected.Count -or (Compare-Object $artifactNames $expected -CaseSensitive).Count -gt 0) {
             throw "artifact set is not exactly the expected release assets: present=[$($artifactNames -join ', ')] expected=[$($expected -join ', ')] (F13-OPS-03)"
           }

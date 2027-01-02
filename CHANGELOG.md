@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.21] — 2027-01-02
+
+### Changed
+
+- Release asset verification now checks package contents below entry names: the symbol package must carry a rooted nuspec plus a pdb under lib/, the Templates package must carry the deep crystal-revit-plugin template.json, and every nuspec is XML-parsed with its id and version pinned against the package identity (round-29 F29-CON-01). The attested SBOM also pins the Lucide snapshot-id shape, a real calendar timestamp, the verbatim third-party descriptions and the Lucide external-reference pair (round-29 F29-CON-02). The workflow bindings now pin each CI exact-set asset block individually, the Publish download patterns, and the CI third-party type/licence/supplier tuples against the verifier tables, so a one-step or one-field drift fails offline instead of at publish time (round-29 F29-CON-03). There are no library API, theme-key or package-shape changes; this train touches release tooling only.
+- Gates: net10 tests 852, LogicTests 105, classifier suite 137, verifier suite 61, harvest tool tests 36, workflow bindings 14 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53261829918 at `020fb60` (slice 29-D commit `3937f90`; slice CI run 53268194884 FULL; tools only, PERF recording unchanged).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.20] — 2027-01-02
 
 ### Changed

@@ -97,7 +97,7 @@
         </localcontrols:DemoSection>
 
         <localcontrols:DemoSection Title="An accordion with single expansion (ExpanderAssist.GroupName)"
-                                   Description="Elements sharing the same ExpanderAssist.GroupName automatically collapse neighbouring sections when the active one opens."
+                                   Description="Elements sharing the same ExpanderAssist.GroupName automatically collapse neighboring sections when the active one opens."
                                    Margin="0,0,0,20">
             <smtx:XamlDisplay UniqueKey="Expander_Accordion_Group" HorizontalAlignment="Stretch">
                 <StackPanel>

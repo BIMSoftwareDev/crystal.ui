@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.18] — 2027-01-02
+
+### Changed
+
+- Release trains no longer lose their tag run to a timeout-shaped parse cancellation: the release classifier suite now runs in its own job with a 30-minute budget beside the 15-minute workflow-parse job, a manual Publish dispatch waits for an active CI tag train instead of racing it, and the remaining git/gh network calls in the publish paths carry explicit timeouts (round-29 F29-OPS-01, F29-OPS-02, F29-OPS-04); the workflow concurrency groups and the parse/classifier topology are now pinned in the bindings suite (round-29 F29-OPS-03).
+- Gates: net10 tests 851, LogicTests 105, classifier suite 137, verifier suite 54, harvest tool tests 36, workflow bindings 14 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53241648818 at `82233fd` (slice 29-A commit `f5c547b`; slice CI run 53246055814 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.17] — 2027-01-02
 
 ### Changed

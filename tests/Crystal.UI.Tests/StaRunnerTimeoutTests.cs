@@ -17,7 +17,7 @@ public class StaRunnerTimeoutTests
     }
 
     [Fact]
-    public void PumpUntil_starvation_times_out_via_the_watchdog()
+    public void Starved_pump_times_out_via_the_watchdog()
     {
         // Round-29 F29-QA-01: with no Background work queued ahead of it, the
         // watchdog's Normal-priority exit runs and the budget assert fires; the

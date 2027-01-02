@@ -116,6 +116,48 @@ def _coverage_floor_margin_error(floors, recorded):
     return None
 
 
+_RUN_CITATION_CACHE = {}
+
+
+def _run_citation_verified(run_id) -> bool:
+    """Round-29 F29-PM-04: flaky-citation run ids verify through gh when gh is
+    on PATH (the run exists, is a CI run, and its headSha is at or before this
+    train - an ancestor of HEAD), mirroring the PERF probe (60s timeout).
+    Without gh the citation degrades to shape-only, as documented in
+    docs/RELEASE.md; results are cached per run id."""
+    try:
+        _id = int(run_id)
+    except (TypeError, ValueError):
+        return False
+    if _id in _RUN_CITATION_CACHE:
+        return _RUN_CITATION_CACHE[_id]
+    if os.environ.get("CRYSTAL_SKIP_PERF_VERIFY") == "1":
+        # The verify waiver already takes cited runs on trust (fixture and
+        # offline clocks never probe live runs); the citation probe rides it.
+        _RUN_CITATION_CACHE[_id] = True
+        return True
+    _gh = shutil.which("gh")
+    if _gh is None:
+        _RUN_CITATION_CACHE[_id] = True
+        return True
+    _ok = False
+    try:
+        _r = subprocess.run([_gh, "run", "view", str(_id), "--repo", "BIMSoftwareDev/crystal.ui",
+                             "--json", "databaseId,workflowName,headSha"],
+                            cwd=ROOT, capture_output=True, text=True, timeout=60, encoding="utf-8-sig")
+        _data = json.loads(_r.stdout) if _r.returncode == 0 else {}
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        _data = {}
+    if _data.get("databaseId") == _id and "CI" in str(_data.get("workflowName", "")):
+        _sha = str(_data.get("headSha", ""))
+        if _sha:
+            _anc = subprocess.run(["git", "merge-base", "--is-ancestor", _sha, "HEAD"],
+                                  cwd=ROOT, capture_output=True, text=True, timeout=60, encoding="utf-8-sig")
+            _ok = _anc.returncode == 0
+    _RUN_CITATION_CACHE[_id] = _ok
+    return _ok
+
+
 def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None, prev_allowlist_text=None):
     """Flaky zero-hit exemptions expire (round-22 F22-QA-01): every flaky row in
     .github/coverage-allowlist.txt carries an until-version
@@ -182,7 +224,8 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None,
         def _line_cites(_l):
             if _until_str not in _l:
                 return False
-            if not re.search(r"\brun\s+`?\d{9,}`?", _l):
+            _run_m = re.search(r"\brun\s+`?(\d{9,})`?", _l)
+            if not _run_m or not _run_citation_verified(_run_m.group(1)):
                 return False
             if not re.search(r"flaky|renew", _l, re.I):
                 return False
@@ -479,7 +522,9 @@ def _trigger_review_ok(release_md: str, cur_name: str, today, cur_count=None) ->
         return False
     # Round-28 F28-PM-02: the computed consecutive count and the unprovisioned key are
     # bound into the reason - a retargeted skeleton with a wrong count or no key fails.
-    if cur_count is not None and f"#{cur_count}" not in _reason:
+    # Round-29 F29-PM-01: the count is required in effect - the old None default
+    # silently unbound the check whenever a caller omitted it.
+    if cur_count is None or f"#{cur_count}" not in _reason:
         return False
     if "github-only" in _reason and "nuget_api_key" not in _reason:
         return False
@@ -493,7 +538,7 @@ def _trigger_review_ok(release_md: str, cur_name: str, today, cur_count=None) ->
     return _reviewed <= _exp_date <= _reviewed + datetime.timedelta(days=366) and _current_expiry_ok(_exp.group(1), today)
 
 
-def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
+def _pause_decision_ok(release_md: str, cur_name: str, today, cur_count=None) -> bool:
     """Dated per-train pause decision (round-23 F23-PM-01): from train 2.3.0 a
     re-forgiven MINOR ships only with '- **Pause decision for X.Y.0** — decided
     YYYY-MM-DD: publish|github-only <reason>' on record; a 'pause' outcome (the
@@ -527,7 +572,15 @@ def _pause_decision_ok(release_md: str, cur_name: str, today) -> bool:
     if any(_stem in _rest for _stem in ("re-reviewed before the next minor", "gate is re-reviewed")):
         return False
     # Round-28 F28-PM-02: a github-only outcome must name the unprovisioned key.
-    if _om.group(1) == "github-only" and "nuget_api_key" not in _rest:
+    # Round-29 F29-PM-02: the outcome binds its own evidence - github-only names
+    # the computed consecutive count token this train carries, publish cites the
+    # observing run id - and the count is required in effect (no None default
+    # pass), matching the trigger-review binding.
+    if cur_count is None:
+        return False
+    if _om.group(1) == "github-only" and ("nuget_api_key" not in _rest or f"#{cur_count}" not in _rest):
+        return False
+    if _om.group(1) == "publish" and not re.search(r"\brun\s+`?\d{9,}`?", _rest):
         return False
     # Round-26 F26-PM-02: the reason floor rises from filler (+10) to substance (+40).
     return len(_rest) > len(_om.group(1)) + 40
@@ -546,7 +599,12 @@ def _patch_justification_ok(section: str) -> bool:
              # Round-24 F24-PM-05: synonym paraphrases (raises/refused/validates) gate too.
              "rais", "refus", "validat",
              # Round-28 F28-PM-05: the two probed out-of-stem paraphrases gate too.
-             "fails fast", "no longer accepted")
+             "fails fast", "no longer accepted",
+             # Round-29 F29-PM-03: blocked/denied and the errors-immediately and
+             # guards-against/triggers-an-exception paraphrases gate too (each
+             # probed against the shipped 2.3.9-2.3.21 sections, which stay clean).
+             "blocked", "denied", "errors immediately", "error at",
+             "guards against", "triggers an exception")
     if not any(_t in _low for _t in _trig):
         return True
     # Round-25 F25-PM-03: the citation must sit in the same bullet as the trigger
@@ -618,6 +676,8 @@ def _gate_totals_problems(root) -> list:
     _found = {}
     for _tfm, _lit in re.findall(r"'(test-results-net\w+)'\s+=\s+(\d+)", ci):
         _found.setdefault(_tfm, []).append(_lit)
+    if set(_found) != {'test-results-net10'}:
+        problems.append(f"ci.yml Test-gates total literals found on legs {sorted(_found)}: exactly the test-results-net10 leg may carry one (round-29 F29-QA-05)")
     for _leg in ('test-results-net10',):
         if _leg not in _found:
             problems.append(f"ci.yml no longer pins {_leg}: the gate-total literal is missing, so the pinned-list length cannot be verified (round-21 F21-QA-04/F21-OPS-01)")
@@ -1286,7 +1346,7 @@ def _stamp_problems(distinct: list) -> tuple[list, list]:
             problems.append(f"docs/RELEASE.md: {_cur_name_trig} is past a gate re-decision trigger (consecutive re-forgiven #{_cur_count} / 2027-06-28, round-19 F19-PM-03) (round-20 F20-PM-02): publish (a 'published' stamp resets the count) or record a dated, train-labelled trigger review '- **Trigger review for {_cur_name_trig}** — reviewed YYYY-MM-DD: <reason> until <next MINOR or a date within 366 days>'")
         if ((_cur[0], _cur[1]) >= (2, 3)
                 and _verbs.get((_cur[0], _cur[1])) == "re-forgiven"
-                and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today())):
+                and not _pause_decision_ok(_release_md, _cur_name_trig, _dt.date.today(), _cur_count)):
             problems.append(f"docs/RELEASE.md: {_cur_name_trig} is a MINOR train at or past 2.3.0 shipping re-forgiven without a dated pause decision (round-23 F23-PM-01; a decision older than 366 days is stale and needs a fresh dated line, round-26 F26-PM-02): the 2026-12-29 round-22 supersession is exhausted and the PATCH-only pause stands until the first publish or a fresh dated owner decision - record '- **Pause decision for {_cur_name_trig}** " + chr(8212) + " decided YYYY-MM-DD: publish|github-only <reason>' (a 'pause' outcome does not ship a MINOR; a published stamp exempts the train)")
     return problems, notes
 
@@ -1311,17 +1371,30 @@ def _pin_only_changed(recorded, path):
     # reordering is a measurement change, not a pin-only bump)
     # literal is normalized away (round-20 F20-PERF-06 follow-up: with
     # Demo/sample counted as inputs, the bump itself tripped the gate).
+    # Round-29 F29-PERF-02: normalization is restricted to pin contexts - the
+    # shapes the bump itself rewrites (<Version> elements, Version=
+    # attributes, and the four Demo announcement surfaces) - so a semver-only
+    # edit in ordinary counted code is a measurement change again.
+    _announce = path.endswith((
+        "src/Crystal.UI.Demo/ViewModels/DialogHostViewModel.cs",
+        "src/Crystal.UI.Demo/ViewModels/SnackbarViewModel.cs",
+        "src/Crystal.UI.Demo/Views/DialogHostView.xaml",
+        "src/Crystal.UI.Demo/Views/CardView.xaml"))
+    def _norm(line):
+        if _announce or "<Version>" in line or re.search(r"\bVersion\s*=\s*[\"']", line):
+            return re.sub(r"\d+\.\d+\.\d+", "#", line)
+        return line
     def _normalized(marker):
-        return [re.sub(r"\d+\.\d+\.\d+", "#", line[1:])
+        return [_norm(line[1:])
                 for line in _diff_lines(recorded, path) if line.startswith(marker)]
     return _normalized("-") == _normalized("+")
 
 
 def _rep_lists(perf, label_pat):
-    _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
-    if not _m:
+    _all = re.findall(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
+    if len(_all) != 1:
         return None
-    return [[float(v) for v in _g.split(', ')] for _g in _m.groups()]
+    return [[float(v) for v in _g.split(', ')] for _g in _all[0]]
 
 
 def _pinned_name_count(rel):
@@ -1753,8 +1826,7 @@ def _perf_fresh_problems(perf, _budget_const, _theme_budgets) -> list:
             if _rec_m:
                 _prev = subprocess.run(["git", "show", f"{_rec_m.group(1)}:docs/PERF.md"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8-sig")
                 if _prev.returncode == 0:
-                    _pm = re.search(r"durable state round-25 F25-PERF-01: (watch: raised|watch: clear)", _prev.stdout)
-                    _prev_token = _pm.group(1) if _pm else None
+                    _prev_token = perf_consts.watch_token(_prev.stdout)
             if _prev_token is None:
                 problems.append("docs/PERF.md watch escalation suffix unverifiable: previous recording segment unreadable via git show (round-27 F27-PERF-05)")
             elif (_watch_token != "watch: raised") != (_prev_token == "watch: raised"):
@@ -2288,7 +2360,11 @@ def _snapshot_problems(distinct, changelog, migration_current_bullet) -> tuple[l
                     notes.append("note: card-golden refresh gate skipped by CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waiver (round-28 F28-QA-08)")
                 else:
                     problems.extend(_announcement_golden_problems(_prev_tag))
-            elif os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") != "1" and os.environ.get("CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT") != "1":
+            elif os.environ.get("CRYSTAL_ALLOW_STALE_CARD_GOLDENS") == "1":
+                notes.append("note: card-golden refresh gate skipped by CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waiver (round-28 F28-QA-08)")
+            else:
+                # Round-29 F29-QA-04: the snapshot waiver never suppresses this
+                # problem - each gate waives on its own variable only.
                 problems.append("card-golden refresh check could not run: no reachable previous vX.Y.Z tag (F26-UXW-01) - run --check from a full-history checkout with tags, or set CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 to waive explicitly")
     return problems, notes
 

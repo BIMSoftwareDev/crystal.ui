@@ -134,6 +134,44 @@ class SnapshotTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def test_find_snapshot_actual_refuses_multiple(self):
+        # Round-29 F29-QA-02: two net10 snapshot actuals refuse instead of a
+        # silent first pick - both candidates are named.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "a").mkdir()
+            (root / "b").mkdir()
+            (root / "a" / "PublicApi.snapshot.actual-net10.txt").write_text("x", encoding="utf-8")
+            (root / "b" / "PublicApi.snapshot.actual-net10.txt").write_text("y", encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                harvest.find_snapshot_actual(root)
+            self.assertIn("refusing to pick one", str(ctx.exception))
+            self.assertIn("a", str(ctx.exception))
+            self.assertIn("b", str(ctx.exception))
+
+    def test_main_multiple_snapshot_actuals_refused_before_writes(self):
+        # Round-29 F29-QA-02: the snapshot selection runs in main's preflight,
+        # before any report or write - the committed snapshot and both pins
+        # stay byte-identical after the refusal.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            artifacts = self._fixture(root)
+            sub = artifacts / "second"
+            sub.mkdir(parents=True)
+            (artifacts / "PublicApi.snapshot.actual-net10.txt").write_text("one\n", encoding="utf-8")
+            (sub / "PublicApi.snapshot.actual-net10.txt").write_text("two\n", encoding="utf-8")
+            snap = root / "tests" / "Crystal.UI.Tests" / "PublicApi.snapshot.txt"
+            snap.parent.mkdir(parents=True)
+            snap.write_text("committed\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = harvest.main(["--artifacts", str(artifacts), "--repo-root", str(root), "--write-names", "--copy-snapshot"])
+            self.assertEqual(2, code)
+            self.assertIn("refusing to pick one", out.getvalue())
+            self.assertEqual("committed\n", snap.read_text(encoding="utf-8"))
+            self.assertEqual("Alpha.Test\n",
+                             (root / ".github" / "test-names" / "test-results-net10.txt").read_text(encoding="utf-8"))
+
     def _fixture(self, root):
         artifacts = root / "artifacts"
         write_clean_trx(artifacts / "test-results-net10" / "test-results-net10.trx")

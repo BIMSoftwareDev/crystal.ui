@@ -126,6 +126,8 @@ def find_snapshot_actual(artifacts_dir):
     # Round-23 F23-QA-04: the net10 name only - a non-net10 actual is a stale-leg
     # artifact and must never be harvested over the committed snapshot.
     preferred = sorted(Path(artifacts_dir).rglob(SNAPSHOT_NAME))
+    if len(preferred) > 1:
+        raise ValueError(f"{len(preferred)} {SNAPSHOT_NAME} candidates under {artifacts_dir} ({', '.join(str(_p) for _p in preferred)}) - refusing to pick one; keep exactly one net10 snapshot actual per artifacts tree (round-29 F29-QA-02)")
     return preferred[0] if preferred else None
 
 
@@ -499,6 +501,11 @@ def main(argv=None):
     _err = _goldens_preflight(args, artifacts, root, out)
     if _err is not None:
         return _err
+    try:
+        find_snapshot_actual(artifacts)
+    except ValueError as exc:
+        out.write(f"error: {exc}\n")
+        return 2
     diffs, _err = _collect_and_report(args, artifacts, root, out)
     if _err is not None:
         return _err

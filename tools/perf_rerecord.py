@@ -237,6 +237,8 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     assert m, 'recording line'
     label = label_arg or m.group(2)
     label = re.sub(r'\s+recording$', '', label)
+    if label and not label.startswith('the '):
+        label = 'the ' + label
     date_str = date_arg or m.group(3)
     seg = (f"Dark theme builds recorded {_f1(data['net10']['theme'][1])} ms "
            f"and HighContrast {_f1(data['net10']['theme'][2])} ms "
@@ -558,7 +560,7 @@ def _probe_run(run_id):
     """Round-27 F27-OPS-01 probe, strengthened round-28 F28-PERF-05 to mirror
     the gate's run verification: databaseId equality, CI workflow, headSha at
     HEAD, and at least one Test job with every Test job concluded success."""
-    _args = ['gh', 'run', 'view', str(run_id), '--json', 'databaseId,headSha,workflowName,jobs']
+    _args = ['gh', 'run', 'view', str(run_id), '--json', 'databaseId,headSha,workflowName,jobs,createdAt']
     _slug = _repo_slug()
     if _slug:
         _args += ['--repo', _slug]
@@ -586,6 +588,10 @@ def _probe_run(run_id):
     _test_jobs = [j for j in (_data.get('jobs') or []) if str(j.get('name', '')).startswith('Test (')]
     if not _test_jobs or not all(str(j.get('conclusion', '')).lower() == 'success' for j in _test_jobs):
         raise SystemExit(f'error: run {run_id} Test jobs are not all green ({[(j.get("name"), j.get("conclusion")) for j in _test_jobs]}); the gate refuses a recording whose Test leg failed (round-28 F28-PERF-05)')
+    _created = str(_data.get('createdAt', ''))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T.*", _created):
+        raise SystemExit(f'error: run {run_id} carries no usable createdAt ({_created!r}); the recording date derives from the cited run (round-29 F29-DOCS-02) - pass --date YYYY-MM-DD explicitly only for a run the probe cannot date')
+    return _created[:10]
 
 
 def main():
@@ -595,9 +601,9 @@ def main():
                     help='directory holding test-results-net10')
     ap.add_argument('--label', default=None,
                     help='recording label, e.g. "the slice 20-G harvest CI run" (default: the label PERF.md already carries)')
-    ap.add_argument('--date', default=None, help='recording date YYYY-MM-DD (default: the one PERF.md carries)')
+    ap.add_argument('--date', default=None, help='recording date YYYY-MM-DD (default: the cited run createdAt, UTC)')
     args = ap.parse_args()
-    _probe_run(args.run)
+    _run_date = _probe_run(args.run)
 
     tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
     data = collect(args.artifacts)
@@ -609,7 +615,7 @@ def main():
 
     t, bom, p, label, date_str, counts, logic_count = _render_perf(
         data, H, tests_src, cov, branch_cov, _set_budget, _pumped_watch,
-        _watch_state, args.label, args.date, args.run)
+        _watch_state, args.label, args.date or _run_date, args.run)
     p.write_bytes(t.encode('utf-8-sig' if bom else 'utf-8'))
     print(f'PERF rewritten from run {args.run} ({label}, {date_str}); cov', cov, 'counts', counts, 'logic', logic_count)
 

@@ -605,8 +605,8 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_required(24, _today))
         self.assertTrue(bv._trigger_required(25, _today))
         self.assertTrue(bv._trigger_required(3, bv.datetime.date(2027, 6, 28)))
-        _line = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded on the count evidence for this train until 1.43.0\n"
-        self.assertTrue(bv._trigger_review_ok(_line, "1.42.0", _today))
+        _line = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded (#25) on the count evidence for this train until 1.43.0\n"
+        self.assertTrue(bv._trigger_review_ok(_line, "1.42.0", _today, 25))
         self.assertFalse(bv._trigger_review_ok("", "1.42.0", _today))
         _future = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2027-01-01: future-dated until 1.43.0\n"
         self.assertFalse(bv._trigger_review_ok(_future, "1.42.0", _today))
@@ -630,39 +630,50 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._trigger_review_ok(_line + _line, "1.42.0", _today))
         # Round-28 F28-PM-02: the computed count binds (#25, not any retargeted digits)
         # and a github-only reason must name the unprovisioned key.
-        self.assertFalse(bv._trigger_review_ok(_line, "1.42.0", _today, 25))
+        self.assertFalse(bv._trigger_review_ok(_line.replace("(#25) ", ""), "1.42.0", _today, 25))
         _bound = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision recorded (#25) while NUGET_API_KEY remains unprovisioned for this train until 1.43.0\n"
         self.assertTrue(bv._trigger_review_ok(_bound, "1.42.0", _today, 25))
         self.assertFalse(bv._trigger_review_ok(_bound.replace("(#25)", "(#99)"), "1.42.0", _today, 25))
         _nokey = "- **Trigger review for 1.42.0** " + chr(8212) + " reviewed 2026-12-28: conscious re-decision (#25) github-only deferral of the fork decision again here until 1.43.0\n"
         self.assertFalse(bv._trigger_review_ok(_nokey, "1.42.0", _today, 25))
+        # Round-29 F29-PM-01: omitting the computed count never validates,
+        # even when the reason carries a count token.
+        self.assertFalse(bv._trigger_review_ok(_bound, "1.42.0", _today))
+        self.assertFalse(bv._trigger_review_ok(_line, "1.42.0", _today))
 
     def test_pause_decision_helper(self):
         # Round-23 F23-PM-01: from 2.3.0 a re-forgiven MINOR needs a dated per-train
         # decision record; a boilerplate trigger line and a 'pause' outcome never satisfy it.
         _today = bv.datetime.date(2026, 12, 30)
-        _good = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned.\n"
-        self.assertTrue(bv._pause_decision_ok(_good, "2.3.0", _today))
-        self.assertTrue(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "publish once the key is provisioned for this train."), "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok("", "2.3.0", _today))
+        _good = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: github-only for this train (#30); re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned.\n"
+        self.assertTrue(bv._pause_decision_ok(_good, "2.3.0", _today, 30))
+        self.assertTrue(bv._pause_decision_ok(_good.replace("github-only for this train (#30); re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "publish run 12345678901 once the key is provisioned for this train."), "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok("", "2.3.0", _today, 30))
         _boiler = "- **Trigger review for 2.3.0** " + chr(8212) + " reviewed 2026-12-29: the gate is re-reviewed before the next MINOR until 2.4.0.\n"
-        self.assertFalse(bv._pause_decision_ok(_boiler, "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_boiler, "2.3.0", _today, 30))
         _pause = "- **Pause decision for 2.3.0** " + chr(8212) + " decided 2026-12-29: pause - no MINOR train ships until the first publish.\n"
-        self.assertFalse(bv._pause_decision_ok(_pause, "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2027-01-15"), "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok(_good, "2.4.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_pause, "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2027-01-15"), "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok(_good, "2.4.0", _today, 30))
         # Round-24 F24-PM-01 negatives: published outcome word, boilerplate reason, stale date.
-        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only", "published somewhere over the rainbow"), "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today))
-        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only", "published somewhere over the rainbow"), "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train (#30); re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only; the gate is re-reviewed before the next MINOR until 2.4.0."), "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("2026-12-29", "2020-01-01"), "2.3.0", _today, 30))
         # Round-25 F25-PM-02: freshness horizon - a decision older than 366 days is stale.
-        self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31)))
+        self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", bv.datetime.date(2027, 12, 31), 30))
         # Round-26 F26-PM-02: filler after the outcome (+11 chars) is not a reason.
-        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train; re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only xxxxxxxxxxx"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("github-only for this train (#30); re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "github-only xxxxxxxxxxx"), "2.3.0", _today, 30))
         # Round-27 F27-PM-01: duplicate pause lines for one train never validate.
-        self.assertFalse(bv._pause_decision_ok(_good + _good, "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good + _good, "2.3.0", _today, 30))
         # Round-28 F28-PM-02: a github-only outcome without the key named fails.
-        self.assertFalse(bv._pause_decision_ok(_good.replace("while NUGET_API_KEY remains unprovisioned", "until the fork is re-decided again"), "2.3.0", _today))
+        self.assertFalse(bv._pause_decision_ok(_good.replace("while NUGET_API_KEY remains unprovisioned", "until the fork is re-decided again"), "2.3.0", _today, 30))
+        # Round-29 F29-PM-02: github-only without the count token fails even
+        # with the key named; publish without a run citation fails; omitting
+        # the count never validates either outcome.
+        self.assertFalse(bv._pause_decision_ok(_good.replace(" (#30)", ""), "2.3.0", _today, 30))
+        _pub_norun = _good.replace("github-only for this train (#30); re-decided at the next MINOR while NUGET_API_KEY remains unprovisioned", "publish once the key is provisioned for this train.")
+        self.assertFalse(bv._pause_decision_ok(_pub_norun, "2.3.0", _today, 30))
+        self.assertFalse(bv._pause_decision_ok(_good, "2.3.0", _today))
 
     def test_patch_justification_helper(self):
         # Round-22 F22-PM-03: PATCH set-time rejection / throw wording needs a documented citation.
@@ -691,6 +702,15 @@ class HelperTests(unittest.TestCase):
         self.assertFalse(bv._patch_justification_ok('- Invalid values are no longer accepted at assignment.'))
         self.assertFalse(bv._patch_justification_ok('- Assignment now fails fast for out-of-range values.'))
         self.assertTrue(bv._patch_justification_ok('- Assignment now fails fast for out-of-range values, restoring the documented behavior.'))
+        # Round-29 F29-PM-03: blocked/denied and the errors-immediately and
+        # guards-against/triggers-an-exception paraphrases gate too.
+        self.assertFalse(bv._patch_justification_ok('- Negative radii are blocked at assignment time.'))
+        self.assertFalse(bv._patch_justification_ok('- Negative values are denied at assignment time.'))
+        self.assertFalse(bv._patch_justification_ok('- Assignment errors immediately on out-of-range input.'))
+        self.assertFalse(bv._patch_justification_ok('- Invalid input will error at assignment time.'))
+        self.assertFalse(bv._patch_justification_ok('- The setter guards against negative radii.'))
+        self.assertFalse(bv._patch_justification_ok('- A negative radius triggers an exception at assignment.'))
+        self.assertTrue(bv._patch_justification_ok('- A negative radius triggers an exception, restoring the documented behavior.'))
 
     def test_current_record_helpers(self):
         # Round-22 F22-PM-04: current-train summary format + analyzer record presence.
@@ -889,6 +909,13 @@ class HelperTests(unittest.TestCase):
         self.assertIsNotNone(bv._coverage_floor_margin_error([60.0], [63.8, 60.0]))
 
     def test_flaky_expiry(self):
+        # Round-29 F29-PM-04: stub the run-citation probe on for this test -
+        # shape-only citations must not depend on a live gh in the suite env.
+        bv._RUN_CITATION_CACHE.clear()
+        _orig_verified = bv._run_citation_verified
+        bv._run_citation_verified = lambda _i: True
+        self.addCleanup(lambda: setattr(bv, '_run_citation_verified', _orig_verified))
+        self.addCleanup(bv._RUN_CITATION_CACHE.clear)
         # Round-22 F22-QA-01: a flaky row is flaky<TAB><until-version><TAB><class>;
         # HEAD reaching the until-version without renewal fails, a renewed row passes,
         # and the pre-expiry two-field shape is malformed.
@@ -949,6 +976,43 @@ class HelperTests(unittest.TestCase):
         self.assertIn("CrystalRevitPlugin group, 1 rows", _new_row[0])
         # Round-28 F28-CON-06: no previous allowlist fails closed (duty assumed).
         self.assertTrue(bv._flaky_expiry_problems(_cur_rows, "2.3.5", "- Nothing.\n"))
+
+    def test_flaky_citation_unverified_run_fails(self):
+        # Round-29 F29-PM-04: a citation whose run does not verify (run
+        # missing, not CI, or headSha past the train) never counts.
+        _orig = bv._run_citation_verified
+        bv._run_citation_verified = lambda _i: False
+        self.addCleanup(lambda: setattr(bv, '_run_citation_verified', _orig))
+        _renewed = "flaky\t2.4.0\tCrystal.UI.Controls.CrystalWindow/ModalScope\n"
+        _problems = bv._flaky_expiry_problems(_renewed, "2.3.0", "- Flaky rows renewed to 2.4.0 for the Crystal group after observing run 12345678901.\n", _renewed)
+        self.assertTrue(any('no per-group observing run id citation' in _p for _p in _problems), _problems)
+
+    def test_run_citation_verified_with_stubbed_gh(self):
+        # Round-29 F29-PM-04: a CI run at/before HEAD verifies; a non-CI run
+        # or a headSha past HEAD does not (stubbed gh + git, no network).
+        bv._RUN_CITATION_CACHE.clear()
+        self.addCleanup(bv._RUN_CITATION_CACHE.clear)
+        _head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=bv.ROOT, capture_output=True, text=True).stdout.strip()
+        def _fake(payload, ancestor_rc=0):
+            def run(args, **kw):
+                if args and args[0].endswith('gh'):
+                    return subprocess.CompletedProcess(args, 0, stdout=json.dumps(payload), stderr='')
+                if args and args[0] == 'git':
+                    return subprocess.CompletedProcess(args, ancestor_rc, stdout='', stderr='')
+                return subprocess.CompletedProcess(args, 0, stdout='', stderr='')
+            return run
+        _ok = {'databaseId': 12345678901, 'workflowName': 'CI', 'headSha': _head}
+        with unittest.mock.patch.object(bv.shutil, 'which', lambda _n: '/fake/gh'), \
+                unittest.mock.patch.object(bv.subprocess, 'run', _fake(_ok)):
+            self.assertTrue(bv._run_citation_verified(12345678901))
+        bv._RUN_CITATION_CACHE.clear()
+        with unittest.mock.patch.object(bv.shutil, 'which', lambda _n: '/fake/gh'), \
+                unittest.mock.patch.object(bv.subprocess, 'run', _fake(dict(_ok, workflowName='CodeQL'))):
+            self.assertFalse(bv._run_citation_verified(12345678901))
+        bv._RUN_CITATION_CACHE.clear()
+        with unittest.mock.patch.object(bv.shutil, 'which', lambda _n: '/fake/gh'), \
+                unittest.mock.patch.object(bv.subprocess, 'run', _fake(_ok, ancestor_rc=1)):
+            self.assertFalse(bv._run_citation_verified(12345678901))
 
     def test_support_window_gate(self):
         # Round-25 F25-PM-04: dormant inside the window, stale promises fail after 2027-03-29.
@@ -1107,7 +1171,7 @@ class CheckEndToEndTests(unittest.TestCase):
             line_end = text.index('\n', at) + 1
             text = text[:line_end] + trigger + text[line_end:]
         if f'- **Pause decision for {_sim}**' not in text:
-            decision = f'- **Pause decision for {_sim}** ' + chr(8212) + ' decided 2026-12-29: github-only for this fixture train while NUGET_API_KEY remains unprovisioned in the fixture; the pause is re-decided at the next MINOR.\n'
+            decision = f'- **Pause decision for {_sim}** ' + chr(8212) + f' decided 2026-12-29: github-only for this fixture train (#{_stamp_n}) while NUGET_API_KEY remains unprovisioned in the fixture; the pause is re-decided at the next MINOR.\n'
             anchor = f'- **Trigger review for {_sim}**'
             at = text.index(anchor)
             line_end = text.index('\n', at) + 1
@@ -1189,9 +1253,27 @@ class CheckEndToEndTests(unittest.TestCase):
             if ctype == b'IHDR':
                 dims = struct.unpack('>II', chunk[:8])
             if ctype == b'IEND':
-                break
+                return dims
             off += 12 + length
-        return dims
+        # Round-29 F29-QA-07: no IEND reached - truncated golden, no pass.
+        return None
+
+    def test_png_dims_ok_requires_iend(self):
+        # Round-29 F29-QA-07: a truncated golden (IHDR present, IEND missing or
+        # a cut chunk) never passes by dimensions alone.
+        import binascii
+        import struct
+        def _chunk(typ, payload):
+            return struct.pack('>I', len(payload)) + typ + payload + struct.pack('>I', binascii.crc32(typ + payload) & 0xffffffff)
+        _ihdr = _chunk(b'IHDR', struct.pack('>IIBBBBB', 3, 2, 8, 2, 0, 0, 0))
+        with tempfile.TemporaryDirectory() as _tmp:
+            _p = pathlib.Path(_tmp) / 'x.png'
+            _p.write_bytes(b'\x89PNG\r\n\x1a\n' + _ihdr)
+            self.assertIsNone(self._png_dims_ok(_p))
+            _p.write_bytes(b'\x89PNG\r\n\x1a\n' + _ihdr + b'\x00\x00')
+            self.assertIsNone(self._png_dims_ok(_p))
+            _p.write_bytes(b'\x89PNG\r\n\x1a\n' + _ihdr + _chunk(b'IEND', b''))
+            self.assertEqual((3, 2), self._png_dims_ok(_p))
 
     @staticmethod
     def _run_check(root):
@@ -1433,6 +1515,27 @@ class CheckEndToEndTests(unittest.TestCase):
         self.assertIn('docs/3.png', out)
         self.assertIn('F26-UXW-01', out)
 
+    def test_card_gate_no_tag_snapshot_waiver_alone_fails(self):
+        # Round-29 F29-QA-04: without a reachable previous tag, the snapshot
+        # waiver alone no longer suppresses the card-gate problem - only
+        # CRYSTAL_ALLOW_STALE_CARD_GOLDENS=1 waives the card gate.
+        root = self._case_copy('cardnotag')
+        _tags = subprocess.run(['git', '-C', str(root), 'tag', '--list', 'v*'], check=True, capture_output=True, text=True).stdout.split()
+        for _tag in _tags:
+            subprocess.run(['git', '-C', str(root), 'tag', '-d', _tag], check=True, capture_output=True, text=True)
+        _prev_env = os.environ.get('CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT')
+        os.environ['CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT'] = '1'
+        try:
+            result = self._run_check(root)
+        finally:
+            if _prev_env is None:
+                os.environ.pop('CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT', None)
+            else:
+                os.environ['CRYSTAL_ALLOW_UNCLASSIFIED_SNAPSHOT'] = _prev_env
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('card-golden refresh check could not run', out)
+
     def _perf_case(self, name, mutate):
         # Round-27 F27-PERF-03: one clone-fixture PERF.md mutation per 26-C
         # hardening check, asserting the specific gate problem fires.
@@ -1498,6 +1601,17 @@ class CheckEndToEndTests(unittest.TestCase):
         result = self._perf_case('perfwatchsuffix', mutate)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('watch token drift', result.stdout + result.stderr)
+
+    def test_perf_rep_segment_duplicated_fails(self):
+        # Round-29 F29-PERF-01: a duplicated SetTheme reps segment must parse
+        # as exactly one pair of lists - the parser no longer takes the first.
+        def mutate(text):
+            _m = re.search(r'SetTheme reps recorded at [^:]+: Light->Dark \[[^\]]+\] ms, Dark->Light \[[^\]]+\] ms', text)
+            assert _m, 'SetTheme reps segment not found'
+            return text.replace(_m.group(0), _m.group(0) + ' ' + _m.group(0), 1)
+        result = self._perf_case('perfreps2x', mutate)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('must parse as two 5-rep lists', result.stdout + result.stderr)
 
     def test_perf_coverage_sentence_duplicated_fails(self):
         # Round-28 F28-PERF-07: the anchored coverage sentence must match exactly once.
@@ -1582,6 +1696,22 @@ class CheckEndToEndTests(unittest.TestCase):
         finally:
             bv._diff_lines = _orig
 
+    def test_pin_only_semver_scope_is_pin_contexts(self):
+        # Round-29 F29-PERF-02: semver normalization rides only on pin shapes
+        # (Version= attributes) and the Demo announcement surfaces - a bare
+        # semver literal change in ordinary counted code is a measurement
+        # change, while a genuine bump line still rides free.
+        _orig = bv._diff_lines
+        try:
+            bv._diff_lines = lambda recorded, path: ['-        Assert.Contains("1.1.0", english);', '+        Assert.Contains("1.1.1", english);']
+            self.assertFalse(bv._pin_only_changed('deadbeef', 'tests/Crystal.UI.Tests/ReadmeLocalizationTests.cs'))
+            bv._diff_lines = lambda recorded, path: ['-Text="Crystal.UI 2.3.21"', '+Text="Crystal.UI 2.3.22"']
+            self.assertTrue(bv._pin_only_changed('deadbeef', 'src/Crystal.UI.Demo/Views/CardView.xaml'))
+            bv._diff_lines = lambda recorded, path: ['-    <PackageReference Include="X" Version="1.2.3" />', '+    <PackageReference Include="X" Version="1.2.4" />']
+            self.assertTrue(bv._pin_only_changed('deadbeef', 'tests/Crystal.UI.Tests/Crystal.UI.Tests.csproj'))
+        finally:
+            bv._diff_lines = _orig
+
     def test_card_golden_ancestry_pre_bump_harvest_fails_e2e(self):
         # Round-28 F28-QA-07: goldens committed before the announcement change redden
         # --check on the ancestry gate through the full subprocess path.
@@ -1633,7 +1763,12 @@ class CheckEndToEndTests(unittest.TestCase):
             "_orig_which = shutil.which\n"
             "def _run(args, *a, **kw):\n"
             "    if args and args[0] == 'gh':\n"
-            "        return subprocess.CompletedProcess(args, 0, stdout=os.environ.get('CRYSTAL_STUB_GH_JSON', '{}'), stderr='')\n"
+            "        _payload = json.loads(os.environ.get('CRYSTAL_STUB_GH_JSON', '{}'))\n"
+            "        _view_at = list(args).index('view') if 'view' in args else -1\n"
+            "        _want = args[_view_at + 1] if 0 <= _view_at < len(args) - 1 else None\n"
+            "        if _want and str(_want).isdigit():\n"
+            "            _payload['databaseId'] = int(_want)\n"
+            "        return subprocess.CompletedProcess(args, 0, stdout=json.dumps(_payload), stderr='')\n"
             "    return _orig_run(args, *a, **kw)\n"
             "def _which(cmd, *a, **kw):\n"
             "    if cmd == 'gh':\n"

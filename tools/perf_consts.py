@@ -38,6 +38,14 @@ RUN_RE = r"run `(\d{6,})`"
 COMMIT_RE = r"commit `([0-9a-f]{7,40})`"
 
 
+def watch_token(text):
+    """The durable-state watch token iff it matches exactly once, else None
+    (round-29 F29-PERF-01: the previous-recording read parses through the
+    same exactly-one rule as the current segment)."""
+    found = re.findall(WATCH_RE, text)
+    return found[0] if len(found) == 1 else None
+
+
 def _exactly_one(values, name):
     if len(values) != 1:
         raise PerfConstError(f"expected exactly one match for {name}, found {len(values)}")

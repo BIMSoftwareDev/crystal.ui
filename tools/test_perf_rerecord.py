@@ -92,6 +92,30 @@ class ApplySegmentsTests(unittest.TestCase):
         self.assertIn('watch: clear', t)
         self.assertIn('Dark theme builds recorded 1.0 ms and HighContrast 1.0 ms', t)
 
+    def test_bare_label_gains_article_once(self):
+        # Round-29 F29-PERF-05: a label without its article gains it once, so
+        # no segment renders "the the ..." or drops the article.
+        perf = (ROOT / 'docs' / 'PERF.md').read_text(encoding='utf-8-sig')
+        t, label, _d = rr.apply_segments(
+            perf, synthetic_data(), 'snapshot recording', '2026-12-31',
+            'a' * 40, 12345678901, 75, pumped_watch=135, watch_state='watch: clear')
+        self.assertEqual('the snapshot', label)
+        self.assertNotIn('the the snapshot', t)
+        self.assertIn('recorded at the snapshot (2026-12-31)', t)
+        self.assertIn('at the snapshot recording', t)
+
+
+class WatchTokenTests(unittest.TestCase):
+    def test_watch_token_exactly_one(self):
+        # Round-29 F29-PERF-01: the previous-recording watch read parses
+        # through the shared exactly-one rule - a duplicated durable phrase
+        # reads as no token (unverifiable), never a first-match pick.
+        from perf_consts import watch_token
+        one = 'durable state round-25 F25-PERF-01: watch: raised'
+        self.assertEqual('watch: raised', watch_token(one))
+        self.assertIsNone(watch_token(one + '; ' + one))
+        self.assertIsNone(watch_token('no token here'))
+
 
 class ValidateMeasurementsTests(unittest.TestCase):
     def setUp(self):
@@ -260,6 +284,22 @@ class CollectTests(unittest.TestCase):
             self.assertEqual([12.0, 9.9], d["warm_search"])
             self.assertEqual([1.0, 2.0, 3.0, 6.0], d["fresh"])
             self.assertEqual(4.4, d["large_switch"])
+            # Round-29 F29-PERF-04: the whole collected dict is pinned - a
+            # dropped or renamed measurement fails here, not downstream.
+            self.assertEqual({
+                'icons': 12.5, 'icons_alloc': 3.2, 'theme': [10.0, 11.0, 12.0],
+                'theme_alloc': [1.0, 2.0], 'hc_alloc': 3.0, 'hc_first': 9.0,
+                'cache_hit': 8.0, 'window': 1.5, 'ccreate': 2.0, 'cresize': 3.0,
+                'cards_alloc': 4.0, 'cards144': 2.5, 'switch': [1.0, 2.0],
+                'switch_alloc': 7.0, 'switch_worst': [1.1, 2.1], 'cold_switch': 6.0,
+                'settheme': [0.5, 0.6],
+                'set_reps': [[0.1, 0.2, 0.3, 0.4, 0.5], [0.6, 0.7, 0.8, 0.9, 1.0]],
+                'pumped_reps': [[1.0, 1.1, 1.2, 1.3, 1.4], [1.5, 1.6, 1.7, 1.8, 1.9]],
+                'large_switch': 4.4, 'geo': 3.3, 'show': 4.4, 'large_show': 5.5,
+                'tree': 6.6, 'fset': 7.7, 'isearch': 8.8, 'warm_search': [12.0, 9.9],
+                'cascade': 10.1, 'fresh': [1.0, 2.0, 3.0, 6.0],
+                'fresh_ranges': [1.1, 2.2, 3.3, 6.6], 'spread_max': 0.9,
+            }, d)
 
 
 class ProbeRunTests(unittest.TestCase):
@@ -279,8 +319,17 @@ class ProbeRunTests(unittest.TestCase):
 
     def test_probe_accepts_ci_run_at_head(self):
         head = self._head()
+        with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 12345678901, "workflowName": "CI", "headSha": head, "createdAt": "2027-01-02T03:04:05Z", "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}, head)):
+            self.assertEqual("2027-01-02", rr._probe_run(12345678901))
+
+    def test_probe_refuses_missing_created_at(self):
+        # Round-29 F29-DOCS-02: without a usable createdAt the recording date
+        # cannot derive from the cited run, so the probe refuses.
+        head = self._head()
         with unittest.mock.patch.object(subprocess, "run", self._fake_run({"databaseId": 12345678901, "workflowName": "CI", "headSha": head, "jobs": [{"name": "Test (net10.0-windows)", "conclusion": "success"}]}, head)):
-            self.assertIsNone(rr._probe_run(12345678901))
+            with self.assertRaises(SystemExit) as ctx:
+                rr._probe_run(12345678901)
+        self.assertIn("createdAt", str(ctx.exception))
 
     def test_probe_refuses_non_ci_run(self):
         head = self._head()

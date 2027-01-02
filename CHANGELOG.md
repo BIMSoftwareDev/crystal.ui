@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.17] — 2027-01-02
+
+### Changed
+
+- Upstream divergence counts are re-anchored at the v2.3.16 tag (994 commits ahead of the db199fa baseline) with the routine ship-log re-anchor convention and the fetch URL pinned in the sync procedure; the release runbook expiry step now lists all seven files the gate flags and its narrative drift (flaky renewal train, trigger order, decision tense) is corrected; the manual accessibility checklist is renumbered 1-15 with no duplicate item and its helper-text ear item now names runnable demo fields for the element and whitespace sub-cases, which the Input demo now carries; and the sample search window and its previews and screenshots now carry functional titles and live rows (Category/Level/Element, demo-default labels and captions, live Export wording) pinned by truthfulness tests (round-28 F28-UP-01, F28-UP-02, F28-DOCS-01, F28-PM-06, F28-A11Y-01, F28-A11Y-03, F28-UXW-01, F28-UXW-02, F28-UXW-03).
+- Gates: net10 tests 851, LogicTests 105, classifier suite 137, verifier suite 54, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53234191106 at `3c885ce` (slice 28-H PERF CI run 53234863024 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.16] — 2027-01-02
 
 ### Changed

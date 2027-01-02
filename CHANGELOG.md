@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.22] — 2027-01-02
+
+### Changed
+
+- Release-tooling checks now bind the evidence they cite instead of accepting lookalike records: the publish-or-pause trigger review and the per-train pause decision must carry the computed consecutive-train count token for the train they name (a publish outcome must also cite its observing CI run id), flaky allowlist renewal citations are probed against GitHub when gh is available, and the PATCH citation duty now covers a wider set of out-of-stem paraphrases of the same set-time wording duty, each probed against the shipped 2.3.9-2.3.21 sections which stay clean. The harvest tool declines an artifacts tree carrying more than one net10 snapshot actual instead of picking the first silently, and the no-previous-tag card check now waives only on its own CRYSTAL_ALLOW_STALE_CARD_GOLDENS variable. PERF text parsing is single-sourced between the gate and the recorder, the pin-only comparison normalizes version literals only on pin lines and the Demo announcement surfaces, and the recorder derives its recording date from the cited run createdAt stamp. There are no library API, theme-key or package-shape changes; this train touches release tooling and tests only (round-29 F29-PM-01, F29-PM-02, F29-PM-03, F29-PM-04, F29-QA-02, F29-QA-03, F29-QA-04, F29-QA-05, F29-QA-07, F29-PERF-01, F29-PERF-02, F29-PERF-04, F29-PERF-05, F29-DOCS-02).
+- Gates: net10 tests 852, LogicTests 105, classifier suite 143, verifier suite 61, harvest tool tests 38, workflow bindings 14 (5 skipped), recorder tests 28, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53261829918 at 020fb60 (slice 29-E commit 3f3aa34; slice CI run 53273915279 FULL; tools, tests and runbook only, PERF recording unchanged).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.21] — 2027-01-02
 
 ### Changed

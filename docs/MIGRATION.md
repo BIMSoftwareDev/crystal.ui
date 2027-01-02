@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.19" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.20" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.3.20** — whitespace-parity and token-pin train (round-29 slice 29-C): upgrading is a plain PackageReference version bump in this repository and in downstream forks, with one deliberate behavior tightening to note — an empty or whitespace-only Banner/Snackbar action string now collapses the action presenter (exactly like `null`), and a whitespace-only Actionbar selection format or ProgressControl percentage format now uses the same fallback an empty format always used; dependency-property metadata inventory and design-token value pins were strengthened in tests only (see CHANGELOG).
 - **2.3.19** — sample, docs and accessibility truth train (round-29 slice 29-B): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note the sample previews now match the live windows word for word (including the rules footer disclaimer), the living-doc spelling gate covers more UK families and any new markdown file must be classified into the living set deliberately, and the upstream recount printed in `docs/UPSTREAM.md` now re-anchors at every ship-log (see CHANGELOG).
 - **2.3.18** — workflow reliability train (round-29 slice 29-A): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note tag trains no longer depend on a manual dispatch rerun when the classifier suite runs long, and a manual Publish now waits for an active CI tag train (see CHANGELOG).
 - **2.3.17** — docs, upstream and sample truth train (round-28 slice 28-H): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note the upstream sync procedure now re-anchors its divergence counts at every routine ship-log and pins the fetch URL, the release expiry step lists all seven gate-flagged files, and the accessibility manual pass gained runnable demo fields for the helper-text element and whitespace sub-cases (see CHANGELOG).

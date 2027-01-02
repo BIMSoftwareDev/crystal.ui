@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.20] — 2027-01-02
+
+### Changed
+
+- Whitespace parity for the remaining rendered slots: `Banner` and `SnackbarMessage` action content now share one predicate, so an empty or whitespace-only action string collapses the action presenter on both twins exactly like `null` (round-29 F29-CMP-01); a whitespace-only `Actionbar.SelectionStringFormat` now takes the plain-count fallback and a whitespace-only `ProgressControl.PercentageStringFormat` takes the documented culture percent pattern, matching what an empty format already did at the same call sites (round-29 F29-CMP-02). The dependency-property metadata inventory now fails closed on an unpinned bare identifier in the ambiguous two-argument slot (a renamed coerce helper included) and on metadata constructions hoisted outside a registration block (round-29 F29-CMP-03). Design-token absolute values are now pinned in tests — the full FontSize/FontWeight/FontFamily tables, the Spacing/ControlHeight/Icon.Size scales with their Margin mirror, the micro geometry tokens (icon stroke weights, disabled opacity, border and focus-ring thickness), the singleton sizes (tooltip widths, window header, menu popup minimum), and the Freeze/RenderingBias flags on the easing and shadow singletons — so a one-line retune fails a test instead of drifting silently (round-29 F29-DSGN-01, F29-DSGN-02, F29-DSGN-03, F29-DSGN-04, F29-DSGN-05).
+- Gates: net10 tests 852, LogicTests 105, classifier suite 137, verifier suite 54, harvest tool tests 36, workflow bindings 14 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.5% recording from run 53261829918 at `020fb60` (slice 29-C commits `b88f090`, `020fb60`, `1326038`; runs 53260543203 and 53261829918 failed on the totals/PERF-counts harvest they made necessary, run 53262850560 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.19] — 2027-01-02
 
 ### Changed

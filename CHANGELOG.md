@@ -4,6 +4,12 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.23] — 2027-01-02
+
+- Architecture residuals landed across the gate tools: the release checker phase state is now a typed holder instead of a string-keyed dict, the snapshot parser returns a named parse result and the obsolete-transition scan is split by type and member with order preserved, the living-doc gate is decomposed into shared-read, census, plural-leg and ledger helpers, and the PERF rep-list shape lives in one parser shared by gate and recorder. The harvest golden planning and the release verifier third-party checks are split at their planning/checking seams, the template file list is single-sourced in TemplateFiles.targets (TemplateHost imports it whole, LogicCore imports and removes the non-logic tail, with the completeness inventories following the import), and the contrast auditor gains its own characterization suite. Pump watchdog comments now state the starvation-only scope honestly with a shortened-budget starvation fact behind the new seam, the parallel facts await with a named 30-second bound, and the geometry summary prints at 2dp. There are no library API, theme-key or package-shape changes; this train touches internals, test plumbing and tooling only (round-29 F29-ARCH-01, F29-ARCH-02, F29-ARCH-03, F29-ARCH-04, F29-ARCH-06, F29-ARCH-07, F29-ARCH-08, F29-QA-01, F29-QA-06, F29-PERF-03).
+- Gates: net10 tests 853, LogicTests 105, classifier suite 143, verifier suite 61, harvest tool tests 38, workflow bindings 14 (5 skipped), recorder tests 28, contrast suite 11, snapshot-only types 146, coverage floor 64.0% against the 67.51% recording from run 53283783857 at `08af535` (slice 29-F commits `7761536`, `f789b6e`, `37093c3`, `08af535`, `fce8e56`; slice CI run 53280507353 failed on the totals/PERF currency it made necessary, harvest CI run 53281657373 failed on the pump-inventory name the new fact tripped, run 53283783857 recorded PERF, run 53285017198 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.22] — 2027-01-02
 
 ### Changed

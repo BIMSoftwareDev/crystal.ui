@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.19] — 2027-01-02
+
+### Changed
+
+- Sample, documentation and accessibility truth pass: the clash-rules preview now shows the full live subtitle and the footer now reads "Demo only — changes are not saved and apply to no run" (it previously claimed the opposite), the clash-search preview banner and footer match the live window word for word, and both screenshots were re-rendered (round-29 F29-UXW-01, F29-UXW-02); the check/radio whitespace mechanism is now documented as what it is — the assist changed callback stores null, templates bind directly — with the bound path pinned alongside PasswordBox/ComboBox whitespace facts, and the accessibility ear pass names the demo helper fields it uses (round-29 F29-A11Y-01, F29-A11Y-02, F29-A11Y-03); the living-doc spelling gate covers the honour/neighbour/artefact/acknowledgement families and prefixed derivatives, with the five existing sites corrected to en-US (round-29 F29-I18N-01); the living set derivation is now recursive over the docs and .github trees, hyphenated root README topic docs join it, and any unclassified markdown file fails the release check until classified deliberately (round-29 F29-I18N-02); the upstream divergence recount is re-anchored at the v2.3.18 tag tree and the ship-log recount duty is now written into the release checklist (round-29 F29-UP-01); the release runbook step cross-references are unswapped (round-29 F29-PM-05) and the semver contract now scopes the error-obsolete flip to already-obsolete members and de novo additions alike (round-29 F29-CON-04).
+- Gates: net10 tests 851, LogicTests 105, classifier suite 137, verifier suite 54, harvest tool tests 36, workflow bindings 14 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53253945954 at `196de02` (slice 29-B commits `ffc3668`, `b3a7d6f`, `196de02`, `ab00cbb`; runs 53251638650 and 53252794819 failed on the components-index regeneration and the Expander golden / PERF currency they made necessary, run 53253945954 recorded PERF, run 53254918385 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.18] — 2027-01-02
 
 ### Changed

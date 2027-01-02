@@ -16,7 +16,7 @@ and the resource keys (`Crystal.Brush.*`, `Crystal.Radius.*`, `Crystal.Spacing.*
 <!-- before -->
 <PackageReference Include="Crystal.UI" Version="1.0.0" />
 <!-- after -->
-<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.18" />
+<PackageReference Include="BIMSoftwareDev.Crystal.UI" Version="2.3.19" />
 ```
 
 > **Not yet on nuget.org:** until first publication, restore the `BIMSoftwareDev.Crystal.UI.*.nupkg` from the latest GitHub Release via a local feed (see the NuGet section of the README).
@@ -69,6 +69,7 @@ The default UI language is **English** now (it was Russian in 1.1.0) — the one
 
 ### What each release changed (newest first)
 
+- **2.3.19** — sample, docs and accessibility truth train (round-29 slice 29-B): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note the sample previews now match the live windows word for word (including the rules footer disclaimer), the living-doc spelling gate covers more UK families and any new markdown file must be classified into the living set deliberately, and the upstream recount printed in `docs/UPSTREAM.md` now re-anchors at every ship-log (see CHANGELOG).
 - **2.3.18** — workflow reliability train (round-29 slice 29-A): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note tag trains no longer depend on a manual dispatch rerun when the classifier suite runs long, and a manual Publish now waits for an active CI tag train (see CHANGELOG).
 - **2.3.17** — docs, upstream and sample truth train (round-28 slice 28-H): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; maintainers should note the upstream sync procedure now re-anchors its divergence counts at every routine ship-log and pins the fetch URL, the release expiry step lists all seven gate-flagged files, and the accessibility manual pass gained runnable demo fields for the helper-text element and whitespace sub-cases (see CHANGELOG).
 - **2.3.16** — verifier envelope train (round-28 slice 28-G): no library API, theme-key or package-shape changes, so upgrading is a plain PackageReference version bump in this repository and in downstream forks; for release managers the offline asset verifier now also opens the Templates and symbol packages and pins the full SBOM envelope, and assets produced by the current pipeline pass unchanged (the previously published 2.3.15 assets were re-verified against the hardened verifier before this release).

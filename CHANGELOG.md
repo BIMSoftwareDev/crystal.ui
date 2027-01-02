@@ -4,6 +4,14 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions
 
 ## [Unreleased]
 
+## [2.3.15] — 2027-01-02
+
+### Changed
+
+- Living documentation enrollment is now glob-derived (root markdown minus the changelog and the localized README satellites, plus the .github, templates and samples trees), so a new English consumer doc joins the spelling and license gates automatically instead of escaping them until someone hand-lists it (round-28 F28-I18N-03); the English README headline counts are pinned as literals in the bump gate and the WPF twin with the CI badge pinned exactly-once per README (round-28 F28-QA-05); the UK-spelling stems widen to the labell family and neighbouring -is-/-ence stems with the living docs themselves corrected to en-US (round-28 F28-I18N-01); the golden drift ledger expiry is mechanical now and fires at its stated version (round-28 F28-QA-02); the workflow-bindings suite parses and compares the SBOM twin values (cultures, asset templates, Nice versions, third-party identity and the file bom-ref form), and the analyzer-pin record must carry phrase, source and version on one line (round-28 F28-CON-08, F28-CON-09).
+- Gates: net10 tests 851, LogicTests 103, classifier suite 137, verifier suite 40, harvest tool tests 36, workflow bindings 12 (5 skipped), recorder tests 25, snapshot-only types 146, coverage floor 64.0% against the 67.6% recording from run 53218691259 at `9595f1c` (slice 28-F commit `9595f1c`; slice PERF CI run 53219704842 FULL).
+- Analyzer pin checked against the nuget.org flat-container: `Microsoft.VisualStudio.Threading.Analyzers` stays 18.13.4, still the latest published version; no pin change in this train.
+
 ## [2.3.14] — 2027-01-01
 
 ### Changed

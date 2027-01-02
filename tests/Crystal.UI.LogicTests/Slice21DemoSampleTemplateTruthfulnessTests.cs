@@ -167,6 +167,43 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         Assert.Contains("depth {row.Depth}", code);
     }
 
+    [Fact]
+    public void Sample_window_titles_are_functional_not_host_years()
+    {
+        // Round-28 F28-UXW-01: the net10 sample cannot run on Revit 2024, so no
+        // window may title itself with a host year; titles pin verbatim.
+        Assert.Contains("Title=\"ClashCheck · Clash search\"", Read("samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml"));
+        Assert.Contains("Title=\"ClashCheck · Clash card\"", Read("samples/CrystalClashRevitDemo/Windows/ClashDetailWindow.xaml"));
+        Assert.Contains("Title=\"ClashCheck · Clash search results (demo data)\"", Read("samples/CrystalClashRevitDemo/Windows/ClashResultsWindow.xaml"));
+        Assert.Contains("Title=\"ClashCheck · Clash rules\"", Read("samples/CrystalClashRevitDemo/Windows/ClashRulesWindow.xaml"));
+        Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml"));
+        Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/preview/01-search.html"));
+        Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/screenshots.html"));
+    }
+
+    [Fact]
+    public void Sample_detail_preview_rows_and_export_titles_match_the_live_windows()
+    {
+        // Round-28 F28-UXW-02/03: preview pair cards carry the live Category/Level/
+        // Element rows and demo-default captions; Export titles match live verbatim.
+        var detail = Read("samples/CrystalClashRevitDemo/preview/03-detail.html");
+        Assert.Contains("Category", detail);
+        Assert.Contains("Cast-in-place wall 300", detail);
+        Assert.Contains("Drainage pipe Ø 110", detail);
+        Assert.Contains("(demo default for every row)", detail);
+        Assert.Contains("Demo only — resolution edits are not saved.", detail);
+        Assert.Contains("Demo only — comments are not saved in the demo.", detail);
+        Assert.DoesNotContain("Concrete B25", detail);
+        Assert.DoesNotContain("Thickness", detail);
+        Assert.DoesNotContain("K1 — domestic drainage", detail);
+        Assert.DoesNotContain("Slope", detail);
+
+        var results = Read("samples/CrystalClashRevitDemo/preview/02-results.html");
+        Assert.Contains("exports the 7 rows to Excel.", results);
+        Assert.Contains("exports the 7 rows as an HTML report.", results);
+        Assert.DoesNotContain("7 demo rows", results);
+    }
+
     private static string RepoRoot()
     {
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })

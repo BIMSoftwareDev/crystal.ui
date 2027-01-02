@@ -175,6 +175,29 @@
                                  controls:TextBoxAssist.HasClearButton="True" />
                     </smtx:XamlDisplay>
                 </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoFieldItemStyle}">
+                    <smtx:XamlDisplay UniqueKey="TextBox_HelperElement">
+                        <TextBox Width="250"
+                                 Text="Element helper sample"
+                                 controls:TextBoxAssist.Label="Element helper">
+                            <controls:TextBoxAssist.HelperText>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Helper shown as an element" />
+                                </StackPanel>
+                            </controls:TextBoxAssist.HelperText>
+                        </TextBox>
+                    </smtx:XamlDisplay>
+                </StackPanel>
+
+                <StackPanel Style="{StaticResource DemoFieldItemStyle}">
+                    <smtx:XamlDisplay UniqueKey="TextBox_HelperWhitespace">
+                        <TextBox Width="250"
+                                 Text="Whitespace helper sample"
+                                 controls:TextBoxAssist.Label="Whitespace helper"
+                                 controls:TextBoxAssist.HelperText=" " />
+                    </smtx:XamlDisplay>
+                </StackPanel>
             </WrapPanel>
         </localcontrols:DemoSection>
 

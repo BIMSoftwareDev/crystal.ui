@@ -292,26 +292,27 @@ Record per item: pass/fail + what Narrator actually said.
    focus on accept; Tag close and TabItem close read their localized names; no
    decorative `PackIcon` is read anywhere; nothing is read twice.
 
-7. Helper text description: focus a demo field with string helper text (TextBox,
+8. Helper text description: focus a demo field with string helper text (TextBox,
    PasswordBox, ComboBox) and record that the helper reads as the field's
-   description; a field whose helper is element content records no description;
-   a whitespace-only helper records neither a description nor a visible row.
+   description; the Input demo's element-helper field (HelperText set as element
+   content) records no description; its whitespace-only helper field records
+   neither a description nor a visible row (round-28 F28-A11Y-03).
 
 **Step 2 — Keyboard only**
 
-8. Tab order through header (incl. pin Space-toggle), drawer, dialog buttons,
+9. Tab order through header (incl. pin Space-toggle), drawer, dialog buttons,
    ComboBox popup, DataGrid, Snackbar dismiss, Tag/Tab close buttons; focus ring
    visibly rendered on every stop (not just style-set).
-9. **Slider: Tab into and through the Slider — confirm exactly one stop (the
+10. **Slider: Tab into and through the Slider — confirm exactly one stop (the
    Slider) and that no invisible stop exists on the track parts** (F22-A11Y-04);
    arrows/PageUp adjust value.
-10. Escape closes dialog/drawer/popup; Enter confirms dialog; Space toggles pin and
+11. Escape closes dialog/drawer/popup; Enter confirms dialog; Space toggles pin and
     checkboxes; DrawerHost/DialogHost return focus to a still-visible element after
     close (focus-restore helper behavior).
 
 **Step 3 — High Contrast (Black, White, Night sky)**
 
-11. Start demo via `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())`; repeat
+12. Start demo via `ThemeManager.SetTheme(ThemeManager.GetSystemTheme())`; repeat
     items 1–2 spot checks: no text on same-color fill (HighlightText keys), muted
     text (`GrayText`) still legible at body size, focus ring visible on
     Background/Card surfaces, charts/palette collapse acceptable and the one-time
@@ -320,13 +321,13 @@ Record per item: pass/fail + what Narrator actually said.
 
 **Step 4 — Text scaling / DPI**
 
-12. OS text size 200% and WPF DPI 150%/200%: header buttons, dialog buttons, ComboBox
+13. OS text size 200% and WPF DPI 150%/200%: header buttons, dialog buttons, ComboBox
     dropdown, validation error text all unclipped; error presenter wrapping does not
     overlap the input.
 
 **Step 5 — Reduced motion**
 
-13. With OS animations off: token-driven transitions instant; toggle the setting
+14. With OS animations off: token-driven transitions instant; toggle the setting
     mid-session and record that already-created controls keep original durations
     except DialogHost/DrawerHost storyboards; a spinner PackIcon does not spin while
     reduced motion is on (stopped live on toggle); indeterminate progress keeps moving. (This step was
@@ -334,7 +335,7 @@ Record per item: pass/fail + what Narrator actually said.
 
 **Step 6 — Magnifier**
 
-14. `Win++` at 200%+: lens/cursor follows focus through header tab order, dialog
+15. `Win++` at 200%+: lens/cursor follows focus through header tab order, dialog
     open/close focus moves, and validation-error appearance does not strand the lens.
 
 Log one row per run (date, Windows build, theme incl. HC scheme, runner, per-item

@@ -60,6 +60,7 @@
           <div class="card-head"><div class="t">Comment and history</div></div>
           <div class="card-body">
             <textarea class="input" rows="3" style="width:340px">A Ø 159 sleeve and an opening in the cast-in-place concrete are needed. Coordinate with the structural engineer by Friday.</textarea>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px">Demo only — comments are not saved in the demo.</div>
             <div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">
               <div style="display:flex;gap:10px;align-items:flex-start"><div class="avatar">AK</div><div><div style="font-size:12px"><b>Anna Kovaleva</b> <span style="color:var(--muted)">12 Jun · 10:02 — confirmed the clash</span></div></div></div>
               <div style="display:flex;gap:10px;align-items:flex-start"><div class="avatar" style="background:var(--secondary);color:var(--muted);border-color:var(--border)">CC</div><div><div style="font-size:12px"><b>ClashCheck</b> <span style="color:var(--muted)">12 Jun · 09:41 — found during the “Structure vs MEP” run</span></div></div></div>
@@ -74,18 +75,18 @@
           <div class="card-head"><div class="t" style="font-size:13px">A · Cast-in-place wall 300</div></div>
           <div class="card-body" style="padding-top:6px;padding-bottom:6px">
             <div style="font-size:12px;color:var(--muted);margin-bottom:8px">ElementId 812340 · Walls</div>
-            <div class="kv"><span class="k">Material</span><span class="v">Concrete B25</span></div>
+            <div class="kv"><span class="k">Category</span><span class="v">Walls</span></div>
             <div class="kv"><span class="k">Level</span><span class="v">Level 3</span></div>
-            <div class="kv"><span class="k">Thickness</span><span class="v mono">300 mm</span></div>
+            <div class="kv"><span class="k">Element</span><span class="v">Cast-in-place wall 300</span></div>
           </div>
         </div>
         <div class="card">
           <div class="card-head"><div class="t" style="font-size:13px">B · Drainage pipe Ø 110</div></div>
           <div class="card-body" style="padding-top:6px;padding-bottom:6px">
             <div style="font-size:12px;color:var(--muted);margin-bottom:8px">ElementId 918207 · Pipes</div>
-            <div class="kv"><span class="k">System</span><span class="v">K1 — domestic drainage</span></div>
-            <div class="kv"><span class="k">Diameter</span><span class="v mono">Ø 110 mm</span></div>
-            <div class="kv"><span class="k">Slope</span><span class="v mono">0.02</span></div>
+            <div class="kv"><span class="k">Category</span><span class="v">Pipes</span></div>
+            <div class="kv"><span class="k">Level</span><span class="v">Level 3</span></div>
+            <div class="kv"><span class="k">Element</span><span class="v">Drainage pipe Ø 110</span></div>
           </div>
         </div>
         <div class="card">
@@ -94,12 +95,13 @@
             <div class="field"><label class="lbl">Status</label>
               <div class="input">New<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
-            <div class="field"><label class="lbl">Assignee</label>
+            <div class="field"><label class="lbl">Assignee (demo default for every row)</label>
               <div class="input">Anna Kovaleva · MEP<svg class="ico sm chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
             </div>
-            <div class="field"><label class="lbl">Due</label>
+            <div class="field"><label class="lbl">Due (demo default)</label>
               <div class="input mono">19 Jun 2026</div>
             </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px">Demo only — resolution edits are not saved.</div>
           </div>
           <div class="card-foot"><span class="sp"><button class="btn secondary">Close</button><button disabled class="btn primary" title="Not wired in the demo — in a real plugin this acts on the selected clash."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Save</button></span></div>
         </div>

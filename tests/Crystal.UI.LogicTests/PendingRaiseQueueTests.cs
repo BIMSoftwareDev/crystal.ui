@@ -137,7 +137,10 @@ public sealed class PendingRaiseQueueTests
             }))
             .ToArray();
 
-        await Task.WhenAll(tasks);
+        var all = Task.WhenAll(tasks);
+        var winner = await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(30)));
+        Assert.Same(all, winner);
+        await all;
 
         Assert.Equal(1000, queue.Count);
         var drained = new List<Entry>();
@@ -150,7 +153,7 @@ public sealed class PendingRaiseQueueTests
     }
 
     [Fact]
-    public void AddAndRaise_pairs_the_accepted_raise_with_its_own_entry_under_parallel_raises()
+    public async Task AddAndRaise_pairs_the_accepted_raise_with_its_own_entry_under_parallel_raises()
     {
         var queue = NewQueue();
         var owner = new object();
@@ -178,7 +181,12 @@ public sealed class PendingRaiseQueueTests
             }
         })).ToArray();
 
-        Task.WaitAll(tasks);
+        // Round-29 F29-QA-06: bounded async wait (the sibling-fact shape plus a
+        // named deadlock failure instead of a hang to the job timeout).
+        var all = Task.WhenAll(tasks);
+        var winner = await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(30)));
+        Assert.Same(all, winner);
+        await all;
 
         Assert.Equal(0, mismatches);
         Assert.Equal(0, queue.Count);

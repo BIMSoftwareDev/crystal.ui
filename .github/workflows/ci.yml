@@ -909,6 +909,7 @@ jobs:
           Invoke-Checked { python tools/test_workflow_bindings.py }
           Invoke-Checked { python tools/test_harvest_ci.py }
           Invoke-Checked { python tools/test_perf_rerecord.py }
+          Invoke-Checked { python tools/test_contrast_audit.py }
 
   # Split out of pwsh-parse in round-29 (F29-OPS-01): the classifier suite runs
   # 8-10 minutes on Windows and clipped the pwsh-parse job's 10-minute timeout

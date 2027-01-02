@@ -83,10 +83,18 @@ def _sbom_file_hashes(sbom, digests):
         assert files.get(name) == digest, f"SBOM hash mismatch for {name}"
 
 
-def _check_third_party(sbom, by_ref):
+def _check_third_party_set(sbom):
+    """Third-party component-set pin (round-29 F29-ARCH-07 split of
+    _check_third_party): returns the expected ref set."""
     third_party = {c.get('bom-ref') for c in sbom.get('components', []) if str(c.get('bom-ref', '')).startswith('third-party/')}
     expected_third_party = {'third-party/lucide-icons', 'third-party/inter-font', 'third-party/comfortaa-font', 'third-party/geist-mono-font'}
     assert third_party == expected_third_party, f"SBOM third-party component set mismatch: extra={sorted(third_party-expected_third_party)} missing={sorted(expected_third_party-third_party)}"
+    return expected_third_party
+
+
+def _check_third_party_licences(by_ref):
+    """Per-ref licence/copyright/description pins (round-29 F29-ARCH-07
+    split of _check_third_party)."""
     # Per-ref licence/copyright pins (round-20 F20-UP-01): a dropped licence or copyright in
     # the attested SBOM must fail verification, not just generation. Lucide is a superset
     # pin ({ISC, MIT} minimum); fonts are exact single-licence pins. Copyright bits are
@@ -120,6 +128,11 @@ def _check_third_party(sbom, by_ref):
     # Lucide's version is a content-hash snapshot id, so its purl prefix pins the shape;
     # the font versions are upstream strings (the Inter purl escapes them), likewise
     # prefix-pinned rather than value-pinned.
+
+
+def _check_third_party_identity(by_ref):
+    """Third-party identity and hash pins (round-29 F29-ARCH-07 split of
+    _check_third_party)."""
     _third_identity = {
         'third-party/lucide-icons': ('Lucide icons (embedded vector path data)', 'pkg:generic/lucide-icons@snapshot-', 'Lucide Contributors'),
         'third-party/inter-font': ('Inter font (embedded)', 'pkg:generic/inter@', 'The Inter Project Authors'),
@@ -157,6 +170,13 @@ def _check_third_party(sbom, by_ref):
         _th = _comp.get('hashes', [])
         assert len(_th) == 1 and _th[0].get('alg') == 'SHA-256' and len(str(_th[0].get('content'))) == 64 and all(ch in '0123456789abcdef' for ch in str(_th[0].get('content'))), f"SBOM third-party component {_ref} hashes {_th!r} != exactly one lowercase 64-hex SHA-256 entry (F28-CON-04)"
         assert _comp.get('type') == 'library' and _comp.get('name') == _exp_name and _purl.startswith(_exp_purl_prefix) and _lucide_ok and _font_ok and bool(_comp.get('version')) and _supplier.get('type') == 'organization' and _supplier.get('name') == _exp_supplier, f"SBOM third-party component {_ref} identity/type/name/version/purl/supplier {_comp!r} != library {_exp_name} {_exp_purl_prefix}... {_exp_supplier} (F27-CON-04, F28-CON-04)"
+
+
+def _check_third_party(sbom, by_ref):
+    """Third-party SBOM pins (round-29 F29-ARCH-07): set, licences, identity."""
+    expected_third_party = _check_third_party_set(sbom)
+    _check_third_party_licences(by_ref)
+    _check_third_party_identity(by_ref)
     return expected_third_party
 
 

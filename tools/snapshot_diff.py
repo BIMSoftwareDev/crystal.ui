@@ -6,6 +6,7 @@ the bv.* surface from here so call sites and tests are unchanged.
 
 import re
 from collections import Counter
+from typing import NamedTuple
 
 
 _SEGMENT_PREFIXES = (("[obsolete: ", "obsolete"), ("[dp: ", "dp"), ("[attr: ", "attr"), ("[gpa: ", "gpa"))
@@ -106,6 +107,16 @@ def _strip_obsolete(line: str) -> str:
     return " ".join("".join(parts).split())
 
 
+class SnapshotParse(NamedTuple):
+    """Typed single-pass parse result (round-29 F29-ARCH-03): the four payload
+    maps _parse_snapshot builds, so adding a fifth channel breaks call sites
+    by attribute name instead of silently truncating at a tuple slice."""
+    headers: dict
+    members: dict
+    type_obsolete: dict
+    lhs_segments: dict
+
+
 def _parse_snapshot(text: str):
     """(headers, members, type_obsolete, lhs_segments) per owning type lhs.
 
@@ -136,7 +147,7 @@ def _parse_snapshot(text: str):
             lhs_segments.setdefault(current, _segment_payload(_lhs_kind))
         elif current is not None and line.strip():
             members[current].append(line)
-    return headers, members, type_obsolete, lhs_segments
+    return SnapshotParse(headers, members, type_obsolete, lhs_segments)
 
 
 def _member_name(stripped_line: str, owner_lhs: str) -> str:
@@ -254,6 +265,48 @@ def _segment_changes(old_map, new_map):
 
 
 
+def _member_obsolete_transitions(lhs, old_m, new_m):
+    """Per-member [Obsolete] transitions for one type (round-29 F29-ARCH-03
+    split of _obsolete_transitions): returns (count, names, reasons) in the
+    original scan order."""
+    count = 0
+    names = []
+    reasons = []
+    _old_by_key = {}
+    for _l in old_m[lhs]:
+        _old_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
+    _new_by_key = {}
+    for _l in new_m[lhs]:
+        _new_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
+    for _key, _new_payloads in _new_by_key.items():
+        _old_payloads = _old_by_key.get(_key)
+        if _old_payloads is None:
+            continue
+        _old_live = sorted(q for q in _old_payloads if q)
+        _new_live = sorted(q for q in _new_payloads if q)
+        if not _old_live and _new_live:
+            count += len(_new_live)
+            names.extend([_member_name(_key, lhs)] * len(_new_live))
+            # Round-28 F28-CON-01: de novo error-obsolete members flip to errors.
+            for _n in _new_live:
+                _reason, _counts = _obsolete_transition(_member_name(_key, lhs), "", _n)
+                if _reason:
+                    reasons.append(_reason)
+        elif _old_live and _new_live and _old_live != _new_live:
+            for _o, _n in zip(_old_live, _new_live):
+                if _o != _n:
+                    _reason, _counts = _obsolete_transition(_member_name(_key, lhs), _o, _n)
+                    if _reason:
+                        reasons.append(_reason)
+                    if _counts:
+                        count += 1
+                        names.append(_member_name(_key, lhs))
+            if len(_new_live) > len(_old_live):
+                count += len(_new_live) - len(_old_live)
+                names.extend([_member_name(_key, lhs)] * (len(_new_live) - len(_old_live)))
+    return count, names, reasons
+
+
 def _obsolete_transitions(old_h, new_h, old_m, new_m, old_type_obs, new_type_obs):
     """Type/member [Obsolete] transitions (round-27 F27-ARCH-03 extraction):
     returns (deprecated count, deprecated names, error-flip reasons) in the
@@ -283,38 +336,10 @@ def _obsolete_transitions(old_h, new_h, old_m, new_m, old_type_obs, new_type_obs
                 deprecated_names.append(lhs)
         # Obsolete removal (payload gone) stays silent in the classifier: the
         # 2.0-removals inventory-lift gate owns naming an un-obsoleted member.
-        _old_by_key = {}
-        for _l in old_m[lhs]:
-            _old_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
-        _new_by_key = {}
-        for _l in new_m[lhs]:
-            _new_by_key.setdefault(_strip_obsolete(_l), []).append(_obsolete_payload(_l))
-        for _key, _new_payloads in _new_by_key.items():
-            _old_payloads = _old_by_key.get(_key)
-            if _old_payloads is None:
-                continue
-            _old_live = sorted(q for q in _old_payloads if q)
-            _new_live = sorted(q for q in _new_payloads if q)
-            if not _old_live and _new_live:
-                deprecated += len(_new_live)
-                deprecated_names.extend([_member_name(_key, lhs)] * len(_new_live))
-                # Round-28 F28-CON-01: de novo error-obsolete members flip to errors.
-                for _n in _new_live:
-                    _reason, _counts = _obsolete_transition(_member_name(_key, lhs), "", _n)
-                    if _reason:
-                        reasons.append(_reason)
-            elif _old_live and _new_live and _old_live != _new_live:
-                for _o, _n in zip(_old_live, _new_live):
-                    if _o != _n:
-                        _reason, _counts = _obsolete_transition(_member_name(_key, lhs), _o, _n)
-                        if _reason:
-                            reasons.append(_reason)
-                        if _counts:
-                            deprecated += 1
-                            deprecated_names.append(_member_name(_key, lhs))
-                if len(_new_live) > len(_old_live):
-                    deprecated += len(_new_live) - len(_old_live)
-                    deprecated_names.extend([_member_name(_key, lhs)] * (len(_new_live) - len(_old_live)))
+        _m_count, _m_names, _m_reasons = _member_obsolete_transitions(lhs, old_m, new_m)
+        deprecated += _m_count
+        deprecated_names.extend(_m_names)
+        reasons.extend(_m_reasons)
 
     return deprecated, deprecated_names, reasons
 
@@ -455,8 +480,12 @@ def classify_snapshot_diff(old_text: str, new_text: str) -> dict:
     (F21-CON-08): unsealing, visibility widening and generic-parameter
     renames classify as breaking; see docs/SEMVER.md.
     """
-    old_h, old_m, _old_type_obs, _old_lhs_seg = _parse_snapshot(old_text)
-    new_h, new_m, _new_type_obs, _new_lhs_seg = _parse_snapshot(new_text)
+    _old_parse = _parse_snapshot(old_text)
+    old_h, old_m = _old_parse.headers, _old_parse.members
+    _old_type_obs, _old_lhs_seg = _old_parse.type_obsolete, _old_parse.lhs_segments
+    _new_parse = _parse_snapshot(new_text)
+    new_h, new_m = _new_parse.headers, _new_parse.members
+    _new_type_obs, _new_lhs_seg = _new_parse.type_obsolete, _new_parse.lhs_segments
     deprecated, deprecated_names, reasons = _obsolete_transitions(old_h, new_h, old_m, new_m, _old_type_obs, _new_type_obs)
     _removal_reasons, removed_names, removed_lines = _member_removals(old_m, new_m)
     reasons.extend(_removal_reasons)

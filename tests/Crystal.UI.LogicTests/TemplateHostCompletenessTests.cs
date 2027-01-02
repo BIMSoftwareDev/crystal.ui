@@ -19,7 +19,9 @@ namespace Crystal.UI.LogicTests;
 /// plus the one shipped-src link) and the solution's project membership are pinned too.
 /// Inventories are recursive relative paths parsed from the project XML, so subfolders,
 /// same-basename files and wildcard includes cannot hide. Pure filesystem/string checks,
-/// so the guard runs on any OS.
+/// so the guard runs on any OS. Round-29 F29-ARCH-08: the template file list is
+/// single-sourced in TemplateFiles.targets and followed through the hosts' imports
+/// here (LogicCore removes here the non-logic tail of that shared list).
 /// </summary>
 public sealed class TemplateHostCompletenessTests
 {
@@ -64,17 +66,50 @@ public sealed class TemplateHostCompletenessTests
         throw new InvalidOperationException($"Repo root not found walking up from {AppContext.BaseDirectory}");
     }
 
-    private static string[] ProjectIncludes(string projectPath, string elementName) =>
-        XDocument.Load(projectPath).Descendants()
-            .Where(element => element.Name.LocalName == elementName)
-            .Select(element => element.Attribute("Include")?.Value)
-            .Where(value => value is not null)
-            .Select(value => value!)
-            .ToArray();
-
-    private static string RelativeTo(string dir, string include, string projectDir)
+    // Round-29 F29-ARCH-08: includes are read from the project and from any imported
+    // .targets file (the single-sourced TemplateFiles.targets), each with the directory
+    // its Include strings resolve against.
+    private static List<(string Include, string BaseDir)> ProjectIncludeEntries(string projectPath, string elementName)
     {
-        var fullPath = Path.GetFullPath(Path.Combine(projectDir, include.Replace('\\', '/')));
+        var projectDir = Path.GetDirectoryName(projectPath)!;
+        var docs = new List<(XDocument Doc, string BaseDir)> { (XDocument.Load(projectPath), projectDir) };
+        foreach (var import in XDocument.Load(projectPath).Descendants().Where(e => e.Name.LocalName == "Import"))
+        {
+            var importPath = import.Attribute("Project")?.Value;
+            if (importPath is null || !importPath.EndsWith(".targets", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var resolved = Path.GetFullPath(Path.Combine(projectDir, importPath.Replace('\\', '/')));
+            docs.Add((XDocument.Load(resolved), Path.GetDirectoryName(resolved)!));
+        }
+
+        var entries = new List<(string, string)>();
+        foreach (var (doc, baseDir) in docs)
+        {
+            foreach (var element in doc.Descendants().Where(e => e.Name.LocalName == elementName))
+            {
+                var include = element.Attribute("Include")?.Value;
+                if (include is not null)
+                {
+                    entries.Add((include, baseDir));
+                }
+            }
+        }
+
+        return entries;
+    }
+
+    private static string[] ProjectIncludes(string projectPath, string elementName) =>
+        ProjectIncludeEntries(projectPath, elementName).Select(entry => entry.Include).ToArray();
+
+    private static string RelativeTo(string dir, string include, string baseDir)
+    {
+        var expanded = include.Replace("$(MSBuildThisFileDirectory)", baseDir + "/").Replace('\\', '/');
+        var fullPath = Path.IsPathRooted(expanded)
+            ? Path.GetFullPath(expanded)
+            : Path.GetFullPath(Path.Combine(baseDir, expanded));
         return Path.GetRelativePath(dir, fullPath).Replace('\\', '/');
     }
 
@@ -84,13 +119,25 @@ public sealed class TemplateHostCompletenessTests
             .Where(relative => !relative.Split('/').Any(segment => segment is "bin" or "obj"))
             .ToHashSet(StringComparer.Ordinal);
 
-    private static HashSet<string> IncludesUnder(string projectPath, string elementName, string dir)
-    {
-        var projectDir = Path.GetDirectoryName(projectPath)!;
-        return ProjectIncludes(projectPath, elementName)
-            .Select(include => RelativeTo(dir, include, projectDir))
+    private static HashSet<string> IncludesUnder(string projectPath, string elementName, string dir) =>
+        ProjectIncludeEntries(projectPath, elementName)
+            .Select(entry => RelativeTo(dir, entry.Include, entry.BaseDir))
             .Where(relative => !relative.StartsWith("..", StringComparison.Ordinal))
             .ToHashSet(StringComparer.Ordinal);
+
+    // Effective includes: the imported shared list minus the project's own Remove
+    // entries (LogicCore's ARCH-08 subset mechanism), matched by resolved relative path.
+    private static HashSet<string> EffectiveIncludesUnder(string projectPath, string elementName, string dir)
+    {
+        var included = IncludesUnder(projectPath, elementName, dir);
+        var projectDir = Path.GetDirectoryName(projectPath)!;
+        foreach (var element in XDocument.Load(projectPath).Descendants()
+                     .Where(e => e.Name.LocalName == elementName && e.Attribute("Remove") is not null))
+        {
+            included.Remove(RelativeTo(dir, element.Attribute("Remove")!.Value, projectDir));
+        }
+
+        return included;
     }
 
     private static void AssertSetsEqual(string what, HashSet<string> onDisk, HashSet<string> included)
@@ -108,7 +155,7 @@ public sealed class TemplateHostCompletenessTests
         var templateDir = Path.Combine(root, "templates", "crystal-revit-plugin");
         var hostProject = Path.Combine(root, "tests", "Crystal.UI.TemplateHost", "Crystal.UI.TemplateHost.csproj");
 
-        var linked = IncludesUnder(hostProject, "Compile", templateDir);
+        var linked = EffectiveIncludesUnder(hostProject, "Compile", templateDir);
         var onDisk = OnDiskRelative(templateDir, "*.cs");
 
         var unaccounted = onDisk.Except(linked).Except(RevitOnlyFiles).OrderBy(n => n, StringComparer.Ordinal).ToArray();
@@ -123,7 +170,7 @@ public sealed class TemplateHostCompletenessTests
         // XAML inventory (round-12 F12-QA-03): the derivation in TemplateViewGoldenTests reads
         // the TemplateHost assembly, so a template .xaml that is not Page-linked into the host
         // is invisible to every golden guard. Pin the markup set exactly, like the .cs set.
-        var linkedXaml = IncludesUnder(hostProject, "Page", templateDir);
+        var linkedXaml = EffectiveIncludesUnder(hostProject, "Page", templateDir);
         var xamlOnDisk = OnDiskRelative(templateDir, "*.xaml");
 
         var unaccountedXaml = xamlOnDisk.Except(linkedXaml).Except(XamlExclusions).OrderBy(n => n, StringComparer.Ordinal).ToArray();
@@ -170,11 +217,11 @@ public sealed class TemplateHostCompletenessTests
 
         // Pure-helper pin: the template files LogicTests executes are exactly the pinned set,
         // and each is accounted for in TemplateHost (linked or Revit-only), never invisible.
-        var coreTemplateLinks = IncludesUnder(coreProject, "Compile", templateDir);
+        var coreTemplateLinks = EffectiveIncludesUnder(coreProject, "Compile", templateDir);
         Assert.True(coreTemplateLinks.SetEquals(PureTemplateHelpers),
             $"LogicCore template links differ from the pinned pure-helper set. Linked: [{string.Join(", ", coreTemplateLinks.OrderBy(n => n, StringComparer.Ordinal))}]; pinned: [{string.Join(", ", PureTemplateHelpers)}]");
 
-        var hostAccounted = IncludesUnder(hostProject, "Compile", templateDir);
+        var hostAccounted = EffectiveIncludesUnder(hostProject, "Compile", templateDir);
         hostAccounted.UnionWith(RevitOnlyFiles);
         var unaccountedHelpers = PureTemplateHelpers.Where(n => !hostAccounted.Contains(n)).ToArray();
         Assert.True(unaccountedHelpers.Length == 0, $"Pinned pure helpers not accounted for in TemplateHost: {string.Join(", ", unaccountedHelpers)}");
@@ -208,15 +255,48 @@ public sealed class TemplateHostCompletenessTests
                 $"{Path.GetFileName(project)} EnableDefaultItems must be false, found '{optOuts[0].Value}'");
             Assert.False(optOuts[0].Ancestors().Any(HasCondition),
                 $"{Path.GetFileName(project)} EnableDefaultItems sits in a conditioned group the inventory cannot see");
+            var isLogicCore = string.Equals(Path.GetFileName(project), "Crystal.UI.LogicCore.csproj", StringComparison.Ordinal);
+            var isTemplateHost = string.Equals(Path.GetFileName(project), "Crystal.UI.TemplateHost.csproj", StringComparison.Ordinal);
             // Ancestor conditions count too (round-16 F16-QA-05): a conditioned ItemGroup
             // hides every include inside it from the unconditional inventories above.
+            // Round-29 F29-ARCH-08: LogicCore's Compile/Page Removes of the shared template
+            // list are the one deliberate exception (its pinned subset mechanism, applied by
+            // EffectiveIncludesUnder above); every other conditional/removing item still fails.
             var offenders = doc.Descendants()
                 .Where(e => e.Name.LocalName is "Compile" or "Page")
                 .Where(e => e.Attribute("Condition") is not null || e.Attribute("Remove") is not null || e.Attribute("Update") is not null
                             || e.Ancestors().Any(HasCondition))
+                .Where(e => !(isLogicCore && e.Attribute("Condition") is null && e.Attribute("Update") is null && e.Attribute("Remove") is not null
+                            && !e.Ancestors().Any(HasCondition)
+                            && ((e.Name.LocalName == "Compile" && e.Attribute("Remove")!.Value.Replace('\\', '/').Contains("crystal-revit-plugin"))
+                                || (e.Name.LocalName == "Page" && e.Attribute("Remove")!.Value == "@(Page)"))))
                 .Select(e => e.Name.LocalName + " " + (e.Attribute("Include")?.Value ?? e.Attribute("Remove")?.Value ?? e.Attribute("Update")?.Value ?? "?"))
                 .ToArray();
             Assert.True(offenders.Length == 0, $"{Path.GetFileName(project)} carries conditional or removing Compile/Page items the inventories cannot see: {string.Join(", ", offenders)}");
+            // Single-source imports (round-29 F29-ARCH-08): LogicCore and TemplateHost import
+            // exactly one unconditional TemplateFiles.targets; LogicTests imports none; the
+            // targets file's own Compile/Page items must be unconditional too.
+            var imports = doc.Descendants()
+                .Where(e => e.Name.LocalName == "Import" && (e.Attribute("Project")?.Value ?? "").EndsWith(".targets", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            var expectTargets = isLogicCore || isTemplateHost;
+            Assert.True(imports.Length == (expectTargets ? 1 : 0),
+                $"{Path.GetFileName(project)} TemplateFiles.targets imports: expected {(expectTargets ? 1 : 0)}, found {imports.Length}");
+            Assert.True(imports.All(i => !HasCondition(i) && !i.Ancestors().Any(HasCondition)),
+                $"{Path.GetFileName(project)} carries a conditioned .targets import the inventories cannot see");
+            var projectDirForImports = Path.GetDirectoryName(project)!;
+            foreach (var import in imports)
+            {
+                var targetsPath = Path.GetFullPath(Path.Combine(projectDirForImports, import.Attribute("Project")!.Value.Replace('\\', '/')));
+                var targetsDoc = XDocument.Load(targetsPath);
+                var targetsOffenders = targetsDoc.Descendants()
+                    .Where(e => e.Name.LocalName is "Compile" or "Page")
+                    .Where(e => e.Attribute("Condition") is not null || e.Attribute("Remove") is not null || e.Attribute("Update") is not null
+                                || e.Ancestors().Any(HasCondition))
+                    .Select(e => e.Name.LocalName + " " + (e.Attribute("Include")?.Value ?? "?"))
+                    .ToArray();
+                Assert.True(targetsOffenders.Length == 0, $"{Path.GetFileName(targetsPath)} carries conditional or removing Compile/Page items: {string.Join(", ", targetsOffenders)}");
+            }
         }
     }
 
@@ -291,9 +371,16 @@ public sealed class TemplateHostCompletenessTests
         var root = RepoRoot();
         var coreProject = Path.Combine(root, "tests", "Crystal.UI.LogicCore", "Crystal.UI.LogicCore.csproj");
         var coreDir = Path.GetDirectoryName(coreProject)!;
-        var linked = ProjectIncludes(coreProject, "Compile")
-            .Select(include => RelativeTo(root, include, coreDir))
+        var linked = ProjectIncludeEntries(coreProject, "Compile")
+            .Select(entry => RelativeTo(root, entry.Include, entry.BaseDir))
             .ToHashSet(StringComparer.Ordinal);
+        // Round-29 F29-ARCH-08: the unconditional Compile Removes in the csproj are the
+        // subset mechanism over the imported shared list; the pin reads the effective set.
+        foreach (var element in XDocument.Load(coreProject).Descendants()
+                     .Where(e => e.Name.LocalName == "Compile" && e.Attribute("Remove") is not null))
+        {
+            linked.Remove(RelativeTo(root, element.Attribute("Remove")!.Value, coreDir));
+        }
         var pinned = PureTemplateHelpers
             .Select(helper => "templates/crystal-revit-plugin/" + helper)
             .Append("src/Crystal.UI/Converters/FiniteDoubleParsing.cs")

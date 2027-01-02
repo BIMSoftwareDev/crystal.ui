@@ -523,8 +523,8 @@ class HelperTests(unittest.TestCase):
                              'cards144': 4.0, 'large_switch': 11.0, 'large_show': 12.0,
                              'set_reps': [[2.0, 3.0, 4.0, 5.0, 6.0], [4.0, 5.0, 6.0, 7.0, 8.0]], 'pumped_reps': [[6.0, 7.0, 8.0, 9.0, 10.0], [8.0, 9.0, 10.0, 11.0, 12.0]], 'fresh': [1.0, 2.0, 3.0, 6.0], 'fresh_ranges': [0.1, 0.2, 0.3, 0.4],
                              'spread_max': spread, 'warm_search': [99.0, warm_ms]}}
-        _t1, _, _ = _mod.apply_segments(_text, _fake(0.5, 1.5), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)
-        _t2, _, _ = _mod.apply_segments(_t1, _fake(9.9, 9.9), 'the test recording', '2026-12-29', '0' * 40, '999999', 100)
+        _t1, _, _ = _mod.apply_segments(_text, _fake(0.5, 1.5), 'the test recording', '2026-12-29', '0' * 40, '999999', 100, pumped_watch=135)
+        _t2, _, _ = _mod.apply_segments(_t1, _fake(9.9, 9.9), 'the test recording', '2026-12-29', '0' * 40, '999999', 100, pumped_watch=135)
         self.assertEqual(_t2.count('Allocation probe spreads at'), 1)
         self.assertEqual(_t2.count('Warm `PackIcon.Search` min-of-3'), 1)
         self.assertEqual(_t2.count('first-ever HighContrast'), 1)
@@ -1130,7 +1130,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/COMPONENTS.md', 'SECURITY.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/workflows/publish.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'tools/contrast_audit.py', 'tools/test_contrast_audit.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/COMPONENTS.md', 'SECURITY.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/workflows/publish.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would

@@ -209,9 +209,8 @@ def read_parity_pairs(repo_root):
     return re.findall(r'\("((?:docs|tests)/[^"]+)",\s*"((?:docs|tests)/[^"]+)"\)', text)
 
 
-def _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
-    """Plan a golden harvest fail-closed: validate the parity set and the projected
-    counts without writing a byte (round-28 F28-QA-01 extraction - copy_goldens
+def _plan_golden_copies(artifacts_dir, goldens_out, repo_root, substrs=None):
+    """Plan the golden copies and validate the parity set without writing a byte (round-28 F28-QA-01 extraction - copy_goldens
     executes this plan, then syncs the README screenshot copies from the refreshed
     baselines, round-23 F23-QA-04).
     Round-26 F26-QA-01: the parity set is preflighted before any byte is written,
@@ -259,6 +258,13 @@ def _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
             missing_parity.append(golden_rel)
     if missing_parity:
         raise ValueError(f"parity goldens not refreshed from actual-goldens: {', '.join(missing_parity)} (round-24 F24-QA-03)")
+    return planned, pairs, skipped
+
+
+def _check_projected_golden_counts(dest_root, planned, repo_root):
+    """Projected-count preflight (round-29 F29-ARCH-07 split of _plan_goldens):
+    the projected destination set must match PinnedCounts per folder before
+    any write; raises ValueError naming every divergent folder."""
     pinned_counts = pinned_golden_counts(repo_root)
     if pinned_counts is not None:
         projected_paths = set()
@@ -283,6 +289,14 @@ def _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
                 problems.append(f"'{folder or '.'}': projected={got} pinned=0 (no PinnedCounts entry)")
         if problems:
             raise ValueError("projected golden counts differ from PinnedCounts before any write: " + "; ".join(problems) + " (round-27 F27-QA-06)")
+
+
+def _plan_goldens(artifacts_dir, goldens_out, repo_root, substrs=None):
+    """Plan a golden harvest fail-closed (round-29 F29-ARCH-07): the copies plan
+    (parity + selective partition) first, the projected-count check second -
+    no byte is written by either half."""
+    planned, pairs, skipped = _plan_golden_copies(artifacts_dir, goldens_out, repo_root, substrs=substrs)
+    _check_projected_golden_counts(Path(goldens_out), planned, repo_root)
     return planned, pairs, skipped
 
 

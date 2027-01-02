@@ -1,0 +1,30 @@
+<Project>
+
+  <!-- Single source for the template file list (round-29 F29-ARCH-08): TemplateHost
+       imports every entry below; LogicCore imports the same list and removes the
+       non-logic files, keeping only ToleranceValidation, ClashCsvExport,
+       PendingRaiseQueue and RaiseOutcome. Paths ride $(MSBuildThisFileDirectory)
+       so importers under tests/ resolve them to this folder. Adding a template
+       source file means listing it here once. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ToleranceValidation.cs" Link="ToleranceValidation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashCsvExport.cs" Link="ClashCsvExport.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PendingRaiseQueue.cs" Link="PendingRaiseQueue.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RaiseOutcome.cs" Link="RaiseOutcome.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashPaneView.xaml.cs" Link="ClashPaneView.xaml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashPaneViewModel.cs" Link="ClashPaneViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashScanService.cs" Link="ClashScanService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PluginApplication.cs" Link="PluginApplication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashPaneProvider.cs" Link="ClashPaneProvider.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashSearchHandler.cs" Link="ClashSearchHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PaneIds.cs" Link="PaneIds.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RevitThemeSync.cs" Link="RevitThemeSync.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ShowClashPaneCommand.cs" Link="ShowClashPaneCommand.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ClashResultsWindow.xaml.cs" Link="ClashResultsWindow.xaml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UiTheme.cs" Link="UiTheme.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WindowPlacement.cs" Link="WindowPlacement.cs" />
+    <Page Include="$(MSBuildThisFileDirectory)ClashPaneView.xaml" Link="ClashPaneView.xaml" />
+    <Page Include="$(MSBuildThisFileDirectory)ClashResultsWindow.xaml" Link="ClashResultsWindow.xaml" />
+  </ItemGroup>
+
+</Project>

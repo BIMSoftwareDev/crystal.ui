@@ -26,6 +26,7 @@ import re
 import json
 import subprocess
 import xml.etree.ElementTree as ET
+from typing import NamedTuple
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import perf_consts
@@ -123,9 +124,8 @@ def collect(artifacts):
             sw, r'first-ever switch over the populated window ([\d.]+) ms')[0])
         d['settheme'] = [float(x) for x in grab(sw, r'SetTheme-only ([\d.]+)/([\d.]+) ms')]
         def _reps(label):
-            _m = re.search(label + r' Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms', sw)
-            assert _m, label
-            _r = [[float(v) for v in g.split(', ')] for g in _m.groups()]
+            _r = perf_consts.rep_lists(sw, label)
+            assert _r is not None, label
             # Round-24 F24-PERF-04: rep counts are asserted here, not carried by labels.
             assert all(len(_d) == 5 for _d in _r), (label, _r)
             return _r
@@ -149,7 +149,6 @@ def collect(artifacts):
         _spreads = [float(x) for _t in (icons_text, th, ct, sw) for x in re.findall(r'spread ([\d.]+) MB', _t)]
         d['spread_max'] = max(_spreads) if _spreads else None
         data[leg] = d
-        print(f'{leg}: collected {len(d)} measurements')
     return data
 
 
@@ -227,9 +226,10 @@ def _rewrite_warm_segment(t, data, label):
     return t
 
 
-def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch=135, watch_state='watch: clear'):
-    """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01)."""
-    # Recording line: previous label/date read from PERF.md itself.
+def _rewrite_recording_segment(t, data, label_arg, date_arg, full, run_id):
+    """The recording-line segment rewrite (round-29 F29-ARCH-04 extraction
+    beside its four segment siblings): previous label/date read from PERF.md
+    itself; returns (text, label, date_str)."""
     m = re.search(r'run `(\d+)` \(commit `[^`]+`, (.+?), (\d{4}-\d{2}-\d{2}); Dark theme builds recorded '
                   r'[\d.]+ ms and HighContrast [\d.]+ ms on net10\.0-windows '
                   r'against the same per-variant budget'
@@ -256,7 +256,12 @@ def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumpe
     assert n == 1, 'recording line rewrite'
     assert t.count('first-ever HighContrast') == 1, t.count('first-ever HighContrast')
     assert t.count('first window in a fresh process') == 1, t.count('first window in a fresh process')
+    return t, label, date_str
 
+
+def apply_segments(t, data, label_arg, date_arg, full, run_id, set_budget, pumped_watch, watch_state='watch: clear'):
+    """Rewrite the recording-line and report-only segments in PERF.md text (round-22 F22-PERF-01; round-29 F29-ARCH-04: pumped_watch is required - the caller passes the derived threshold, never the old hard-coded default)."""
+    t, label, date_str = _rewrite_recording_segment(t, data, label_arg, date_arg, full, run_id)
     t = _rewrite_switch_segment(t, data, label, date_str, set_budget, pumped_watch, watch_state)
     t = _rewrite_144_segment(t, data, label)
     t = _rewrite_spread_segment(t, data, label)
@@ -320,11 +325,21 @@ def _watch_state_and_warnings(data, tests_src, _set_budget):
     return warnings, _pumped_watch, _watch_raised, _watch_state
 
 
+class ValidationResult(NamedTuple):
+    """Typed validation outcome (round-29 F29-ARCH-04): replaces the positional
+    six-tuple so a reorder breaks by field name, not by silent swap."""
+    headrooms: dict
+    set_budget: int
+    pumped_watch: float
+    watch_raised: bool
+    warnings: list
+    watch_state: str
+
+
 def _validate_measurements(data, tests_src):
     """Budget/offender validation + watch state (round-26 F26-ARCH-05
     extraction from main; round-27 F27-ARCH-04: the consecutive-raised
-    watch state and its warning live here too): returns (headrooms,
-    set_budget, pumped_watch, watch_raised, warnings, watch_state);
+    watch state and its warning live here too): returns a ValidationResult;
     main prints warnings and headrooms in the original order."""
     try:
         theme_budgets = [perf_consts.property_budget_const(tests_src, 'ThemeBudgetMs')]
@@ -374,7 +389,7 @@ def _validate_measurements(data, tests_src):
     warnings, _pumped_watch, _watch_raised, _watch_state = _watch_state_and_warnings(data, tests_src, _set_budget)
     assert data['net10']['spread_max'] is not None, 'alloc spreads unparsed'
     
-    return H, _set_budget, _pumped_watch, _watch_raised, warnings, _watch_state
+    return ValidationResult(H, _set_budget, _pumped_watch, _watch_raised, warnings, _watch_state)
 
 
 def _collect_coverage(artifacts):
@@ -392,7 +407,6 @@ def _collect_coverage(artifacts):
         _brates = [float(ET.parse(_f).getroot().get('branch-rate')) * 100 for _f in _cov_files]
         assert max(_brates) - min(_brates) <= 0.1, (leg, _brates)
         branch_cov.append(min(_brates))
-    print('coverage:', cov)
     return cov, branch_cov
 
 
@@ -607,11 +621,14 @@ def main():
 
     tests_src = (ROOT / 'tests' / 'Crystal.UI.Tests' / 'StartupPerformanceTests.cs').read_text(encoding='utf-8-sig')
     data = collect(args.artifacts)
+    for _leg in LEGS:
+        print(f'{_leg}: collected {len(data[_leg])} measurements')
     H, _set_budget, _pumped_watch, _watch_raised, _warnings, _watch_state = _validate_measurements(data, tests_src)
     for _warning in _warnings:
         print(_warning)
     print('headrooms:', H)
     cov, branch_cov = _collect_coverage(args.artifacts)
+    print('coverage:', cov)
 
     t, bom, p, label, date_str, counts, logic_count = _render_perf(
         data, H, tests_src, cov, branch_cov, _set_budget, _pumped_watch,

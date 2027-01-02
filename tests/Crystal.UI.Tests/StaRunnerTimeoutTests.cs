@@ -17,6 +17,20 @@ public class StaRunnerTimeoutTests
     }
 
     [Fact]
+    public void PumpUntil_starvation_times_out_via_the_watchdog()
+    {
+        // Round-29 F29-QA-01: with no Background work queued ahead of it, the
+        // watchdog's Normal-priority exit runs and the budget assert fires; the
+        // shortened-budget seam keeps the fact fast, and the outer RunWithTimeout
+        // guard names this fact itself if the watchdog ever regresses to a hang.
+        var ex = Assert.Throws<Xunit.Sdk.TrueException>(() =>
+            StaRunner.RunWithTimeout(
+                () => StaRunner.PumpUntilCore(() => false, "starved pump must time out", null, TimeSpan.FromMilliseconds(300)),
+                TimeSpan.FromSeconds(10)));
+        Assert.Contains("starved pump must time out", ex.Message);
+    }
+
+    [Fact]
     public void RunWithTimeout_propagates_the_action_exception()
     {
         var ex = Assert.Throws<InvalidOperationException>(() =>

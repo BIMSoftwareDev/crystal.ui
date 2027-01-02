@@ -80,3 +80,4 @@ GitHub as they are. Revisit the decision when the guides outgrow a repository fo
 - `tools/test_harvest_ci.py` — unit tests for the CI harvest tool;
 - `tools/test_verify_release_assets.py` — unit tests for the release-asset verifier;
 - `tools/test_workflow_bindings.py` — replays the extracted workflow blocks locally and in CI.
+- `tools/test_contrast_audit.py` — unit tests for the contrast auditor;

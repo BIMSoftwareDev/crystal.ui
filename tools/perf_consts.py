@@ -46,6 +46,17 @@ def watch_token(text):
     return found[0] if len(found) == 1 else None
 
 
+def rep_lists(text, label_pat):
+    """The exactly-one PERF rep-list pair for label_pat (round-29 F29-ARCH-02:
+    the one rep-list shape shared by the gate and the recorder):
+    [[Light->Dark reps], [Dark->Light reps]] as floats, or None when the
+    segment matches zero or several times."""
+    found = re.findall(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", text)
+    if len(found) != 1:
+        return None
+    return [[float(v) for v in g.split(', ')] for g in found[0]]
+
+
 def _exactly_one(values, name):
     if len(values) != 1:
         raise PerfConstError(f"expected exactly one match for {name}, found {len(values)}")

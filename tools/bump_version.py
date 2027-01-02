@@ -819,7 +819,8 @@ def _merged_tag_versions() -> list[tuple[int, int, int]]:
 
 def _obsolete_bases(snapshot_text: str) -> set:
     """Label bases carrying [Obsolete]: `Short.Short` for types, `Short.Member` for members (F17-PM-06)."""
-    headers, members, _type_obs_unused, _lhs_seg_unused = _parse_snapshot(snapshot_text)
+    _parsed = _parse_snapshot(snapshot_text)
+    headers, members = _parsed.headers, _parsed.members
     bases = set()
     for lhs, rhs in headers.items():
         if _obsolete_payload(rhs):
@@ -1039,11 +1040,11 @@ def _removed_theme_keys(prev_tag: str):
     return None if diff is None else diff[0]
 
 
-def _living_doc_problems() -> list:
-    """Living consumer-doc spelling/topology claims (round-22 F22-ARCH-03 phase
-    extraction from check()): British licence/UK spellings, stale README target
-    claims and retired three-leg topology prose in RELEASE.md. Returns the exact
-    problem strings check() prints."""
+def _living_doc_texts():
+    """(_texts, problems): the living set read once and shared by the licence,
+    plural-leg and UK scans (round-29 F29-ARCH-06 split of
+    _living_doc_problems); a missing rel is a problem, never a silent
+    unenrollment."""
     problems = []
     # Round-27 F27-ARCH-06: the living set is read once and shared by the licence,
     # plural-leg and UK scans; a missing rel is a problem, never a silent unenrollment.
@@ -1054,14 +1055,13 @@ def _living_doc_problems() -> list:
             _texts[_rel] = _lp.read_text(encoding="utf-8-sig")
         else:
             problems.append(f"living doc missing: {_rel} (round-27 F27-ARCH-06) - restore the file or remove the rel from _living_doc_rels deliberately")
-    # Round-29 F29-I18N-02: every markdown file in the tree is living or in a
-    # declared excluded bucket; an unclassified doc fails loud here.
-    _unclassified = _unclassified_md_rels(ROOT)
-    if _unclassified:
-        problems.append(f"unclassified markdown doc(s) (round-29 F29-I18N-02): {', '.join(_unclassified[:12])} - classify it into the living set or a declared excluded bucket deliberately")
-    _licence_problems = _licence_spelling_problems(_texts)
-    if _licence_problems:
-        problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in living docs")
+    return _texts, problems
+
+
+def _readme_headline_problems() -> list:
+    """Stale target-framework/headline claims in the root READMEs (round-29
+    F29-ARCH-06 split of _living_doc_problems)."""
+    problems = []
     _readme_bad = []
     # Round-25 F25-I18N-01: headline/target token counts ride the same equality pin as the
     # WPF ReadmeLocalizationTests counterpart, so a satellite dropping 2025.5 fails locally.
@@ -1103,6 +1103,13 @@ def _living_doc_problems() -> list:
             _readme_bad.append(f"{_rp.name}:.NET 8 (satellite)")
     if _readme_bad:
         problems.append(f"stale target-framework claims in root READMEs (F22-DOCS-01/F22-I18N-02): {', '.join(_readme_bad[:12])} - badges and the demo run fence must state the single net10.0-windows target; About, headline and alts must not drift from it (F23-DOCS-01)")
+    return problems
+
+
+def _plural_leg_problems(_texts) -> list:
+    """Retired plural-leg topology over the living set plus the stale publish
+    floor (round-29 F29-ARCH-06 split of _living_doc_problems)."""
+    problems = []
     _rel_text = _texts.get("docs/RELEASE.md", "")
     # Round-27 F27-DOCS-02/F27-QA-04: one plural-leg phrase tuple over the whole
     # living set - the PERF/EXECUTED/RELEASE dedicated bans are retired into it;
@@ -1115,15 +1122,19 @@ def _living_doc_problems() -> list:
             problems.append(f"retired plural-leg topology in {_rel} (F25-DOCS-01): {', '.join(_leg_bad)} - the living docs describe the single net10 leg")
     if ">= v1.3.7" in _rel_text or ">= v1.2.0" in _rel_text:
         problems.append("stale publish floor in docs/RELEASE.md (F25-CON-01): the manual Publish floor is >= v2.0.0 - keep the stated floor in sync with publish.yml")
-    _uk_problems = _uk_spelling_problems(_texts)
-    if _uk_problems:
-        problems.append(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
+    return problems
+
+
+def _ledger_expiry_problems(_ledger_text) -> list:
+    """Golden drift ledger expiry (round-29 F29-ARCH-06 split of
+    _living_doc_problems)."""
+    problems = []
     # Round-28 F28-QA-02: the golden drift ledger expiry is mechanical - a
     # ledger row whose "Expires at X.Y.Z" version the tree version has reached
     # fails until the row is dispositioned (harvest the drift and delete the
     # row, or re-date it with evidence). Before the expiry version the rows
     # stay green; the 2.4.0 train itself cannot carry them past.
-    _ledger = _texts.get("docs/EXECUTED-COVERAGE.md", "")
+    _ledger = _ledger_text
     _ledger_at = _ledger.find("Golden drift ledger")
     if _ledger_at >= 0:
         _ledger_section = _ledger[_ledger_at:]
@@ -1142,6 +1153,33 @@ def _living_doc_problems() -> list:
                     if _tree_version >= tuple(int(_g) for _g in _em.groups()):
                         problems.append(f"golden drift ledger row expired at {_em.group(0)} in docs/EXECUTED-COVERAGE.md (round-28 F28-QA-02): harvest the drift and delete the row, or re-date it with evidence - tree version is {'.'.join(str(_p) for _p in _tree_version)}")
                         break
+    return problems
+
+
+def _living_doc_problems() -> list:
+    """Living consumer-doc spelling/topology claims (round-22 F22-ARCH-03 phase
+    extraction from check()): British licence/UK spellings, stale README target
+    claims and retired three-leg topology prose in RELEASE.md. Returns the exact
+    problem strings check() prints. Round-29 F29-ARCH-06: the texts read, README
+    census, plural-leg and ledger tails are helpers; this body keeps the shared
+    read and the original problem order."""
+    problems = []
+    _texts, _texts_problems = _living_doc_texts()
+    problems.extend(_texts_problems)
+    # Round-29 F29-I18N-02: every markdown file in the tree is living or in a
+    # declared excluded bucket; an unclassified doc fails loud here.
+    _unclassified = _unclassified_md_rels(ROOT)
+    if _unclassified:
+        problems.append(f"unclassified markdown doc(s) (round-29 F29-I18N-02): {', '.join(_unclassified[:12])} - classify it into the living set or a declared excluded bucket deliberately")
+    _licence_problems = _licence_spelling_problems(_texts)
+    if _licence_problems:
+        problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in living docs")
+    problems.extend(_readme_headline_problems())
+    problems.extend(_plural_leg_problems(_texts))
+    _uk_problems = _uk_spelling_problems(_texts)
+    if _uk_problems:
+        problems.append(f"British spellings in living consumer docs (F22-DOCS-09): {', '.join(_uk_problems[:12])} - use en-US spelling")
+    problems.extend(_ledger_expiry_problems(_texts.get("docs/EXECUTED-COVERAGE.md", "")))
     return problems
 
 
@@ -1391,10 +1429,8 @@ def _pin_only_changed(recorded, path):
 
 
 def _rep_lists(perf, label_pat):
-    _all = re.findall(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
-    if len(_all) != 1:
-        return None
-    return [[float(v) for v in _g.split(', ')] for _g in _all[0]]
+    # Round-29 F29-ARCH-02: the one rep-list shape lives in perf_consts.
+    return perf_consts.rep_lists(perf, label_pat)
 
 
 def _pinned_name_count(rel):
@@ -1653,11 +1689,6 @@ def _perf_cell_ints(perf, marker):
     return [int(x) for x in re.findall(r"\d+", cells[3])]
 
 
-def _perf_lists2(perf, label_pat):
-    _m = re.search(label_pat + r" Light->Dark \[([^\]]+)\] ms, Dark->Light \[([^\]]+)\] ms", perf)
-    return [[float(v) for v in _g.split(', ')] for _g in _m.groups()] if _m else None
-
-
 def _perf_ms_budget_problems(perf, _budget_const) -> list:
     """Millisecond budget table vs test constants, treeview absent ceiling
     and the SetTheme-only sub-budget anchor (round-27 F27-ARCH-02 split of
@@ -1708,12 +1739,9 @@ def _perf_alloc_budget_problems(perf, _budget_const) -> list:
         ("theme switch", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:
         _alloc = _budget_const(_alloc_const)
-        _alloc_rows = [line for line in perf.splitlines() if line.strip().startswith("|") and _alloc_marker in line]
-        _alloc_row = _alloc_rows[0] if len(_alloc_rows) == 1 else ""
-        _alloc_cells = _alloc_row.split("|")
-        _alloc_budget_m = re.search(r"\d+", _alloc_cells[3]) if len(_alloc_cells) > 3 else None
-        if _alloc is None or not _alloc_budget_m or int(_alloc_budget_m.group(0)) != _alloc:
-            problems.append(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget_m.group(0) if _alloc_budget_m else None} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
+        _alloc_budget = (_perf_cell_ints(perf, _alloc_marker) or [None])[0]
+        if _alloc is None or _alloc_budget != _alloc:
+            problems.append(f"docs/PERF.md {_alloc_label} allocation budget drift: StartupPerformanceTests.{_alloc_const}={_alloc}, PERF allocation row budget={_alloc_budget} - keep the table and the test constants in sync (F16-PERF-02: row-anchored, not substring-anywhere)")
 
     return problems
 
@@ -1803,8 +1831,8 @@ def _perf_fresh_problems(perf, _budget_const, _theme_budgets) -> list:
             _rngs = [float(_fresh_m.group(i)) for i in range(5, 9)]
             if any(_meds[i] >= _fresh_budgets[i] for i in range(4)) or any(_rngs[i] > _fresh_budgets[i] for i in range(4)):
                 problems.append(f"docs/PERF.md fresh medians/ranges vs Fresh*BudgetMs: medians {_meds}, ranges {_rngs}, budgets {_fresh_budgets} (round-26 F26-PERF-01)")
-    _set2 = _perf_lists2(perf, r"SetTheme reps recorded at [^:]+:")
-    _pumped2 = _perf_lists2(perf, r"pumped reps recorded at [^:]+:")
+    _set2 = _rep_lists(perf, r"SetTheme reps recorded at [^:]+:")
+    _pumped2 = _rep_lists(perf, r"pumped reps recorded at [^:]+:")
     _sub2 = _budget_const("ThemeSwitchSetThemeBudgetMs")
     _sw2 = _budget_const("ThemeSwitchBudgetMs")
     if _set2 and _pumped2 and _sub2 and _sw2:
@@ -1935,6 +1963,21 @@ def _perf_table_timings(perf, marker):
     return [float(x) for x in re.findall(r"\d+\.\d+|\d+", " ".join(cells[2:3]))] if len(cells) > 3 else []
 
 
+def _check_headroom(perf, problems, label, marker, recomputed):
+    """Printed-headroom recomputation for one row (round-29 F29-ARCH-02 lift
+    of the nested helper): appends the drift problem and returns False on drift."""
+    if recomputed < 1.0:
+        problems.append(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
+        return False
+    cells = _perf_table_row(perf, marker)
+    found = re.search(r"([\d.]+)×", cells[4]) if len(cells) > 4 else None
+    printed = found.group(1) if found else None
+    if printed is None or f"{recomputed:.1f}" != printed:
+        problems.append(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings — recompute the Headroom column, do not hand-write it")
+        return False
+    return True
+
+
 def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _window_share) -> list:
     """Headroom recomputation (round-25 F25-ARCH-02 split; round-27 F27-ARCH-01
     return-list contract)."""
@@ -1942,40 +1985,26 @@ def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _win
     # Headroom column recomputation (F13-PERF-02): every printed headroom must reproduce
     # from the table's own printed timings and budgets (tightest leg wins; the window row
     # binds at min(theme/share, ceiling/2) per leg, not at the absolute ceiling alone).
-    _row = lambda marker: _perf_table_row(perf, marker)
-    _timings = lambda marker: _perf_table_timings(perf, marker)
-
-    def _check_headroom(label, marker, recomputed):
-        if recomputed < 1.0:
-            problems.append(f"docs/PERF.md {label} headroom recomputes to {recomputed:.1f} from the table's own timings (over budget): a failed or over-budget run must never become the recording (round-21 F21-PERF-04)")
-            return False
-        cells = _row(marker)
-        found = re.search(r"([\d.]+)\u00d7", cells[4]) if len(cells) > 4 else None
-        printed = found.group(1) if found else None
-        if printed is None or f"{recomputed:.1f}" != printed:
-            problems.append(f"docs/PERF.md {label} headroom drift: printed {printed}, recomputed {recomputed:.1f} from the table's own timings \u2014 recompute the Headroom column, do not hand-write it")
-            return False
-        return True
 
     _icons_budget = _budget_const("IconBudgetMs")
-    _icons_vals = _timings("Icons.json` parsed")
+    _icons_vals = _perf_table_timings(perf, "Icons.json` parsed")
     if (_icons_budget is None or not _icons_vals
-            or not _check_headroom("icons", "Icons.json` parsed", _icons_budget / max(_icons_vals))):
+            or not _check_headroom(perf, problems, "icons", "Icons.json` parsed", _icons_budget / max(_icons_vals))):
         pass
 
-    _theme_timings = _timings("control styles built")
+    _theme_timings = _perf_table_timings(perf, "control styles built")
     if len(_theme_timings) == 1 and len(_theme_budgets) == 1:
-        if not _check_headroom("theme", "control styles built",
+        if not _check_headroom(perf, problems, "theme", "control styles built",
                                min(b / t for b, t in zip(_theme_budgets, _theme_timings))):
             pass
     else:
         problems.append(f"docs/PERF.md theme headroom cannot be recomputed: timings={_theme_timings or None}, budgets={_theme_budgets or None} (F15-PM-11) - a skipped headroom check is a failed check")
 
-    _window_timings = _timings("created and templated")
+    _window_timings = _perf_table_timings(perf, "created and templated")
     if len(_window_timings) == 1 and len(_theme_timings) == 1 and _window_share:
         _binding = min(min(t / _window_share, c / 2) / w
                        for t, c, w in zip(_theme_timings, _ceilings, _window_timings))
-        if not _check_headroom("window", "created and templated", _binding):
+        if not _check_headroom(perf, problems, "window", "created and templated", _binding):
             pass
     else:
         problems.append(f"docs/PERF.md window headroom cannot be recomputed: theme timings={_theme_timings or None}, window timings={_window_timings or None}, share={_window_share} (F15-PM-11) - a skipped headroom check is a failed check")
@@ -1992,10 +2021,10 @@ def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _win
         ("treeview cascade", "TreeView checkbox cascade on realized tree", "TreeViewCascadeBudgetMs"),
     ]:
         _budget = _budget_const(_const)
-        _vals = _timings(_marker)
+        _vals = _perf_table_timings(perf, _marker)
         if _budget is None or not _vals:
             problems.append(f"docs/PERF.md {_label} drift: StartupPerformanceTests.{_const}={_budget}, PERF timings={_vals or None} \u2014 keep the table and the test constants in sync")
-        elif not _check_headroom(_label, _marker, _budget / max(_vals)):
+        elif not _check_headroom(perf, problems, _label, _marker, _budget / max(_vals)):
             pass
 
     # Allocation headrooms (round-16 F16-PERF-02): the alloc table Headroom column must
@@ -2009,10 +2038,10 @@ def _perf_headroom_problems(perf, _budget_const, _theme_budgets, _ceilings, _win
         ("theme switch allocation", "ThemeSwitchAllocBudgetMb", "Theme switch (one warm SetTheme"),
     ]:
         _alloc_h_budget = _budget_const(_alloc_h_const)
-        _alloc_h_vals = _timings(_alloc_h_marker)
+        _alloc_h_vals = _perf_table_timings(perf, _alloc_h_marker)
         if _alloc_h_budget is None or not _alloc_h_vals:
             problems.append(f"docs/PERF.md {_alloc_h_label} headroom cannot be recomputed: budget={_alloc_h_budget}, PERF values={_alloc_h_vals or None} (F16-PERF-02) - a skipped headroom check is a failed check")
-        elif not _check_headroom(_alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
+        elif not _check_headroom(perf, problems, _alloc_h_label, _alloc_h_marker, _alloc_h_budget / max(_alloc_h_vals)):
             pass
     return problems
 
@@ -2531,6 +2560,23 @@ def _flaky_expiry_phase(distinct, changelog) -> list:
     return problems
 
 
+class _PhaseState:
+    """Typed inter-phase state for check() (round-29 F29-ARCH-01): the migration
+    bullet rides a named field instead of a string-keyed dict cell, so a typo
+    or a table reorder fails as an AttributeError, never a silently empty
+    bullet."""
+    def __init__(self):
+        self.migration_bullet = ""
+
+
+def _only_problems(_fn):
+    """Adapt a problems-only phase to the table's (problems, notes) dialect
+    (round-29 F29-ARCH-01: the single conversion point for the six adapters)."""
+    def _phase():
+        return _fn(), []
+    return _phase
+
+
 def check() -> int:
     """Gate composition (round-27 F27-ARCH-01): one ordered phase table of
     (name, callable) entries returning (problems, notes) uniformly; check()
@@ -2541,10 +2587,10 @@ def check() -> int:
     ok = True
 
     changelog = CHANGELOG.read_text(encoding="utf-8-sig")
-    _phase_ctx: dict[str, object] = {}
+    _state = _PhaseState()
 
     def _migration_phase() -> tuple[list, list]:
-        _problems, _phase_ctx["migration_bullet"] = _migration_problems(changelog, distinct)
+        _problems, _state.migration_bullet = _migration_problems(changelog, distinct)
         return _problems, []
 
     # The MIGRATION walkthrough ("### What each release changed (newest first)") must carry
@@ -2556,15 +2602,15 @@ def check() -> int:
     # 1.3.0 (the first walkthrough bullet), NOT derived from the file itself. Versions below
     # 1.3.0 (1.0.0-1.2.0) predate the walkthrough and stay out of scope.
     phases = [
-        ("version", lambda: (_version_problems(found, distinct), [])),
+        ("version", _only_problems(lambda: _version_problems(found, distinct))),
         ("migration", _migration_phase),
-        ("living docs", lambda: (_living_doc_problems() if distinct else [], [])),
+        ("living docs", _only_problems(lambda: _living_doc_problems() if distinct else [])),
         ("stamp", lambda: _stamp_problems(distinct)),
-        ("gate totals", lambda: (_gate_totals_problems(ROOT), [])),
-        ("flaky expiry", lambda: (_flaky_expiry_phase(distinct, changelog), [])),
-        ("support window", lambda: (_support_window_problems(datetime.date.today()), [])),
-        ("changelog", lambda: (_changelog_problems(changelog, distinct), [])),
-        ("snapshot", lambda: _snapshot_problems(distinct, changelog, _phase_ctx.get("migration_bullet", ""))),
+        ("gate totals", _only_problems(lambda: _gate_totals_problems(ROOT))),
+        ("flaky expiry", _only_problems(lambda: _flaky_expiry_phase(distinct, changelog))),
+        ("support window", _only_problems(lambda: _support_window_problems(datetime.date.today()))),
+        ("changelog", _only_problems(lambda: _changelog_problems(changelog, distinct))),
+        ("snapshot", lambda: _snapshot_problems(distinct, changelog, _state.migration_bullet)),
         ("perf", _perf_problems),
     ]
     for _phase_name, _phase in phases:

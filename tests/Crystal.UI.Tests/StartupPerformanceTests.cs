@@ -1031,7 +1031,7 @@ public class StartupPerformanceTests
             }
         });
 
-        var geometryLine = $"Cache-cleared PackIcon geometry re-parse (index warm, longest-path kinds): {parsed} sampled kinds in {elapsed:F1} ms (budget {FirstGeometryBudgetMs} ms)";
+        var geometryLine = $"Cache-cleared PackIcon geometry re-parse (index warm, longest-path kinds): {parsed} sampled kinds in {elapsed:F2} ms (budget {FirstGeometryBudgetMs} ms)";
         _output.WriteLine(geometryLine);
         WriteSummary("first-geometry", geometryLine);
 
@@ -1041,7 +1041,7 @@ public class StartupPerformanceTests
         // trimmed-icon build samples fewer kinds on purpose (round-17 F17-PERF-04), so the
         // 18-count half is gated on the full set only; the timing budget applies to both.
         Assert.True((IconDataTests.IsIconSubset() || parsed == 18) && elapsed < FirstGeometryBudgetMs,
-            $"Cache-cleared geometry re-parse took {elapsed:F1} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample unless the trimmed icon subset is embedded, round-17 F17-PERF-04)");
+            $"Cache-cleared geometry re-parse took {elapsed:F2} ms for {parsed} sampled kinds (budget {FirstGeometryBudgetMs} ms; expected the full 18-kind sample unless the trimmed icon subset is embedded, round-17 F17-PERF-04)");
         StaRunner.RunVisual(() => Assert.True(PackIconDataFactory.CachedGeometryCount >= parsed,
             $"Geometry cache should hold at least the {parsed} sampled kinds, holds {PackIconDataFactory.CachedGeometryCount}"));
     }

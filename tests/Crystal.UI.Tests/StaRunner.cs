@@ -62,13 +62,22 @@ internal static class StaRunner
     /// frame-count budget elapses in ~0 ms of real time and outruns conditions gated on
     /// timers or Task.Delay, so the deadline is wall-clock (15 s, generous frame cap).</summary>
     public static void PumpUntil(Func<bool> condition, string because, Func<string>? state = null)
+        => PumpUntilCore(condition, because, state, TimeSpan.FromSeconds(15));
+
+    // Round-29 F29-QA-01: the budget seam (internal: only this assembly may shorten
+    // the 15 s pump budget, for the starvation fact).
+    internal static void PumpUntilCore(Func<bool> condition, string because, Func<string>? state, TimeSpan budget)
     {
         var frame = new DispatcherFrame();
         var dispatcher = Dispatcher.CurrentDispatcher;
         var timedOut = 0;
-        // Round-28 F28-QA-04: a watchdog thread owns the 15 s wall clock and the
-        // loop only polls its flag between frames, so the budget no longer depends
-        // on cooperative deadline checks inside the pumped callbacks themselves.
+        // Round-28 F28-QA-04 watchdog, scoped honestly in round-29 F29-QA-01: the
+        // Timer covers starvation/idle frames (no Background work arriving, so the
+        // Normal-priority exit callback queued here actually runs and exits the
+        // frame). A Background callback wedged ahead of it still blocks PushFrame
+        // and neither this exit nor the asserts below ever run; that case belongs
+        // to the outer RunWithTimeout/RunVisual layer, which owns a caller-thread
+        // Task.WhenAny budget and names the hung action instead.
         using var watchdog = new Timer(
             _ =>
             {
@@ -76,9 +85,9 @@ internal static class StaRunner
                 dispatcher.BeginInvoke(DispatcherPriority.Normal, () => frame.Continue = false);
             },
             null,
-            TimeSpan.FromSeconds(15),
+            budget,
             Timeout.InfiniteTimeSpan);
-        var deadline = DateTime.UtcNow.AddSeconds(15);
+        var deadline = DateTime.UtcNow + budget;
         for (var i = 0; i < 5000 && !condition() && Volatile.Read(ref timedOut) == 0 && DateTime.UtcNow < deadline; i++)
         {
             dispatcher.BeginInvoke(
@@ -102,9 +111,10 @@ internal static class StaRunner
         var remaining = count;
         var timedOut = 0;
         var completed = 0;
-        // Round-28 F28-QA-04: the 15 s budget is owned by a watchdog thread (the
-        // Task.WhenAny shape RunWithTimeout already uses), not by a deadline
-        // re-read inside Tick, which a wedged Background callback never reaches.
+        // Round-28 F28-QA-04 watchdog, scoped honestly in round-29 F29-QA-01: the
+        // Timer exits a starved frame (its Normal callback runs when no wedged
+        // Background callback ahead of it blocks the queue); a wedged Tick chain
+        // still hangs PushFrame, and the outer RunWithTimeout layer owns that case.
         using var watchdog = new Timer(
             _ =>
             {
@@ -143,8 +153,9 @@ internal static class StaRunner
         var timedOut = 0;
         var completed = 0;
         DispatcherFrame? currentFrame = null;
-        // Round-28 F28-QA-04: watchdog-owned 15 s budget (see PumpFrames); the loop
-        // polls the flag between passes instead of only before each PushFrame.
+        // Round-28 F28-QA-04 watchdog, scoped honestly in round-29 F29-QA-01 (see
+        // PumpFrames): starvation exits via the watchdog; a wedged Background pass
+        // hangs PushFrame and belongs to the outer RunWithTimeout layer.
         using var watchdog = new Timer(
             _ =>
             {

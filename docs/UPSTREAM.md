@@ -7,8 +7,8 @@ Crystal.UI is a fork of [andreev777/Crystal.UI](https://github.com/andreev777/Cr
 ## Rules we keep
 
 - **No upstream PRs by default.** The fork has diverged far beyond a reviewable PR (most files
-  differ: at the 2027-01-02 recount counted at `e34c4f0` (the v2.3.22 tag tree), 1029 fork commits since the `db199fa` baseline, 998 files
-  changed (+129,835/-33,661 lines, 50 files deleted), 287 of 327 upstream files differing (87.8%), 276 of 313
+  differ: at the 2027-01-02 recount counted at `e78c471` (the v2.3.23 tag tree), 1037 fork commits since the `db199fa` baseline, 1001 files
+  changed (+130,299/-33,661 lines, 50 files deleted), 287 of 327 upstream files differing (87.8%), 276 of 313
   `src/` files (88.2%)). Open an upstream PR only when the maintainer asks for one, or a fix is
   tiny and self-contained - and any outbound PR must also carry a `net48`/`net8.0-windows`
   backport build proof against the upstream TFMs (the fork builds `net10.0-windows`/

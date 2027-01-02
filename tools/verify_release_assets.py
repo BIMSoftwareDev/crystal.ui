@@ -6,7 +6,7 @@ tools/test_verify_release_assets.py instead of first running at dispatch time. C
 argv[1] is the version; release-assets.tsv and artifacts/ are read from the current directory.
 """
 from __future__ import annotations
-import hashlib, json, pathlib, re, sys, zipfile
+import datetime, hashlib, json, pathlib, re, sys, xml.etree.ElementTree as ET, zipfile
 from urllib.parse import quote
 
 
@@ -49,6 +49,12 @@ def _load_sbom(version):
     assert len(_tools) == 1 and _tools[0].get('vendor') == 'BIMSoftwareDev' and _tools[0].get('name') == 'Crystal.UI release pipeline' and str(_tools[0].get('version')) == version, f"SBOM metadata.tools {_tools!r} != one BIMSoftwareDev Crystal.UI release pipeline entry at {version} (F28-CON-04)"
     _ts = sbom.get('metadata', {}).get('timestamp')
     assert isinstance(_ts, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', _ts), f"SBOM metadata.timestamp {_ts!r} != yyyy-MM-ddTHH:mm:ssZ shape (F28-CON-04)"
+    # Round-29 F29-CON-02: shape alone admits 9999-99-99T99:99:99Z; the calendar
+    # validity is pinned too (ci emits a real UTC instant).
+    try:
+        datetime.datetime.strptime(_ts, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError:
+        raise AssertionError(f"SBOM metadata.timestamp {_ts!r} is not a valid calendar date/time (F29-CON-02)")
     return sbom
 
 
@@ -125,6 +131,23 @@ def _check_third_party(sbom, by_ref):
     # Each third-party node also carries exactly one SHA-256 hash (value recomputation
     # stays in publish.yml; presence, alg and hex shape pin here).
     _font_pins = {'third-party/inter-font': ('inter', '3.019;git-0a5106e0b'), 'third-party/comfortaa-font': ('comfortaa', '3.105'), 'third-party/geist-mono-font': ('geist-mono', '1.700')}
+    # Round-29 F29-CON-02: the ci-emitted descriptions are pinned verbatim (the
+    # copyright-bits scan above reads copyright+description combined, so a
+    # description dropped or moved wholesale still passed), the Lucide
+    # externalReferences url pair is pinned, and the Lucide snapshot id is
+    # shape-pinned (ci derives it as 'snapshot-' + the first 12 lowercase hex
+    # chars of the icons SHA-256; the value recomputation stays in publish.yml).
+    _third_descriptions = {
+        'third-party/lucide-icons': 'Copyright Lucide Contributors - https://lucide.dev; Feather-derived icon paths Copyright Cole Bemis (MIT) (see LICENSE-THIRD-PARTY.txt)',
+        'third-party/inter-font': 'Copyright \u00a9 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt). SHA-256 of the source TTF (embedded via .g.resources)',
+        'third-party/comfortaa-font': 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". SHA-256 of the source TTF (embedded via .g.resources)',
+        'third-party/geist-mono-font': 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git). SHA-256 of the source TTF (embedded via .g.resources)',
+    }
+    for _ref, _exp_desc in _third_descriptions.items():
+        assert by_ref[_ref].get('description') == _exp_desc, f"SBOM third-party component {_ref} description {by_ref[_ref].get('description')!r} != pinned ci description (F29-CON-02)"
+    _lucide_ext = [(e.get('type'), e.get('url')) for e in by_ref['third-party/lucide-icons'].get('externalReferences') or []]
+    assert _lucide_ext == [('website', 'https://lucide.dev'), ('website', 'https://feathericons.com')], f"SBOM Lucide externalReferences {_lucide_ext!r} != pinned website pair (F29-CON-02)"
+    assert re.fullmatch(r'snapshot-[0-9a-f]{12}', str(by_ref['third-party/lucide-icons'].get('version'))), f"SBOM Lucide version {by_ref['third-party/lucide-icons'].get('version')!r} != snapshot-<12 lowercase hex> (F29-CON-02)"
     for _ref, (_exp_name, _exp_purl_prefix, _exp_supplier) in _third_identity.items():
         _comp = by_ref[_ref]
         _supplier = _comp.get('supplier') or {}
@@ -205,7 +228,24 @@ def _check_artifacts_inventory(expected):
     assert _on_disk == sorted(expected), f"artifacts/ inventory {_on_disk} != expected exact set {sorted(expected)} (F26-CON-03)"
 
 
-def _check_packages():
+def _pin_nuspec(zf, entry, expected_id, version):
+    # Round-29 F29-CON-01: the root nuspec is opened and its id/version pinned
+    # against the package identity - garbage bytes or a mismatched identity
+    # must fail here, not only at nuget push time.
+    try:
+        _root = ET.fromstring(zf.read(entry))
+    except ET.ParseError as _exc:
+        raise AssertionError(f"nuspec entry {entry} is not well-formed XML ({_exc}) (F29-CON-01)")
+    assert _root.tag.rsplit('}', 1)[-1] == 'package', f"nuspec entry {entry} root element != package (F29-CON-01)"
+    _vals = {}
+    for _el in _root.iter():
+        _ln = _el.tag.rsplit('}', 1)[-1]
+        if _ln in ('id', 'version') and _ln not in _vals:
+            _vals[_ln] = _el.text
+    assert _vals.get('id') == expected_id and _vals.get('version') == version, f"nuspec entry {entry} id/version {_vals!r} != {expected_id}@{version} (F29-CON-01)"
+
+
+def _check_packages(version):
     for path in sorted(pathlib.Path('artifacts').glob('*.nupkg')):
         if 'Templates' in path.name:
             with zipfile.ZipFile(path) as z:
@@ -215,10 +255,16 @@ def _check_packages():
                 assert len(_tnames) == len(set(_tnames)), f"Templates package {path.name} carries duplicate zip entries (F28-CON-02)"
                 assert any(n.startswith('content/') and not n.endswith('/') for n in _tnames), f"Templates package {path.name} carries no content/ file entry (content-only shape needs content files, F28-CON-02)"
                 assert 'BIMSoftwareDev.Crystal.UI.Templates.nuspec' in _tnames, f"Templates package {path.name} missing its root .nuspec entry (F28-CON-02)"
+                # Round-29 F29-CON-01: deep content shape - a root-level content
+                # file alone no longer satisfies the Templates branch.
+                assert 'content/crystal-revit-plugin/.template.config/template.json' in _tnames, f"Templates package {path.name} missing content/crystal-revit-plugin/.template.config/template.json (deep content shape, F29-CON-01)"
+                _pin_nuspec(z, 'BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'BIMSoftwareDev.Crystal.UI.Templates', version)
             continue
         with zipfile.ZipFile(path) as z:
             _names = z.namelist()
             libs = sorted({p.split('/')[1] for p in _names if p.startswith('lib/') and p.count('/') >= 2})
+            if 'BIMSoftwareDev.Crystal.UI.nuspec' in _names:
+                _pin_nuspec(z, 'BIMSoftwareDev.Crystal.UI.nuspec', 'BIMSoftwareDev.Crystal.UI', version)
         # Single-TFM since 2.0.0; keep in sync with the pack-job lib check in ci.yml.
         assert libs == ['net10.0-windows7.0'], (path, libs)
         # Round-26 F26-CON-01: satellites alone must not satisfy the TFM derivation.
@@ -234,11 +280,17 @@ def _check_packages():
         assert not _missing_sat, f"{path} missing satellite resource assemblies {_missing_sat} (F23-I18N-01)"
     # Round-28 F28-CON-03: the symbol package is a zip too; open it like the nupkgs
     # (non-empty, unique entries) instead of trusting its digest alone.
+    # Round-29 F29-CON-01: mirror the library depth - a root nuspec file entry
+    # (identity-pinned) and at least one .pdb under lib/ are required, so a
+    # directory-only or dummy symbol package no longer verifies.
     for path in sorted(pathlib.Path('artifacts').glob('*.snupkg')):
         with zipfile.ZipFile(path) as z:
             _snames = z.namelist()
-        assert _snames, f"symbol package {path.name} carries no zip entries (F28-CON-03)"
-        assert len(_snames) == len(set(_snames)), f"symbol package {path.name} carries duplicate zip entries (F28-CON-03)"
+            assert _snames, f"symbol package {path.name} carries no zip entries (F28-CON-03)"
+            assert len(_snames) == len(set(_snames)), f"symbol package {path.name} carries duplicate zip entries (F28-CON-03)"
+            assert 'BIMSoftwareDev.Crystal.UI.nuspec' in _snames, f"symbol package {path.name} missing its root .nuspec file entry (F29-CON-01)"
+            assert any(n.startswith('lib/') and n.endswith('.pdb') and not n.endswith('/') for n in _snames), f"symbol package {path.name} carries no .pdb entry under lib/ (F29-CON-01)"
+            _pin_nuspec(z, 'BIMSoftwareDev.Crystal.UI.nuspec', 'BIMSoftwareDev.Crystal.UI', version)
 
 
 def main() -> int:
@@ -260,7 +312,7 @@ def main() -> int:
     _check_identities(sbom, by_ref, version, _library_ref, _templates_ref)
     _check_graph(sbom, by_ref, _library_ref, _templates_ref, expected_third_party)
     _check_artifacts_inventory(expected)
-    _check_packages()
+    _check_packages(version)
     print('assets verified: exact set, digests, SBOM hashes, lib/ TFMs')
     return 0
 

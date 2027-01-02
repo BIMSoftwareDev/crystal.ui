@@ -329,6 +329,18 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
         _verifier_assets = set(re.findall(r'f"([^"]*\{version\}[^"]*)"', verifier_text.split("def _read_digests")[0]))
         _ci_assets = {m.replace("$env:VERSION", "{version}").replace("$version", "{version}") for m in re.findall(r'"((?:BIMSoftwareDev|Crystal\.UI-)[^"]*\.(?:nupkg|snupkg|json))"', ci_text)}
         self.assertEqual(_verifier_assets, _ci_assets)
+        # Round-29 F29-CON-03: each ci exact-set block individually (the union
+        # above would stay green if one step dropped/renamed an asset line).
+        _ci_blocks = re.findall(r"\$expected = @\(\s*((?:\"[^\"]+\"\s*)+)\)", ci_text)
+        self.assertEqual(len(_ci_blocks), 3, _ci_blocks)
+        for _block in _ci_blocks:
+            _names = [m.replace("$env:VERSION", "{version}").replace("$version", "{version}") for m in re.findall(r'"([^"]+)"', _block)]
+            self.assertEqual(sorted(_names), sorted(_verifier_assets), _names)
+        # Round-29 F29-CON-03: publish.yml's download patterns are pinned exactly
+        # (they decide which release assets the manual publish path can see).
+        _pub_text = ROOT.joinpath(".github/workflows/publish.yml").read_text(encoding="utf-8-sig")
+        self.assertEqual(re.findall(r"--pattern '([^']+)'", _pub_text),
+                         ['*.nupkg', '*.snupkg', 'Crystal.UI-*-sbom.cdx.json'])
         _template_versions = set(re.findall(r"<RevitApiVersion>([^<]+)</RevitApiVersion>", ROOT.joinpath("templates/crystal-revit-plugin/CrystalRevitPlugin.csproj").read_text(encoding="utf-8-sig")))
         _verifier_versions = set(re.search(r"_nice_versions == \{([^}]*)\}", verifier_text).group(1).replace("'", "").split(", "))
         self.assertEqual(_template_versions, _verifier_versions)
@@ -344,6 +356,22 @@ class PwshParseVerifierGuardTests(unittest.TestCase):
             _at = ci_text.index(f"'bom-ref' = '{_ref}'")
             _ci_purl_stems[_ref] = re.search(r'purl = "(pkg:generic/[^"]*?)@', ci_text[_at:_at + 900]).group(1) + "@"
         self.assertEqual(_verifier_purl_stems, _ci_purl_stems)
+        # Round-29 F29-CON-03: the ci third-party table is parsed per-field
+        # (type, licence ids, supplier) against the verifier's pinned tables,
+        # not only (name, supplier) + purl stems - a one-sided ci licence/type
+        # edit now fails offline instead of at publish dispatch.
+        _ci_third_full = {}
+        for _m in re.finditer(r"'bom-ref' = '(third-party/[^']+)'", ci_text):
+            _next = ci_text.find("'bom-ref'", _m.end())
+            _seg = ci_text[_m.start():(_next if _next != -1 else _m.start() + 900)]
+            _pre = ci_text[max(0, _m.start() - 40):_m.start()]
+            _ci_third_full[_m.group(1)] = (
+                re.search(r"type = '([^']+)'", _pre + _seg).group(1),
+                frozenset(re.findall(r"license = @\{ id = '([^']+)' \}", _seg)),
+                re.search(r"supplier = @\{ type = 'organization'; name = '([^']+)'", _seg).group(1))
+        _verifier_licences = {ref: frozenset(re.findall(r"'([^']+)'", ids)) for ref, ids in re.findall(r"'(third-party/[^']+)': \{([^}]*)\}", verifier_text)}
+        _expected_third_full = {ref: ('library', _verifier_licences[ref], _verifier_third[ref][1]) for ref in _verifier_third}
+        self.assertEqual(_expected_third_full, _ci_third_full)
         self.assertEqual(re.findall(r"'bom-ref' = \"(file/[^\"]*)\"", ci_text), ["file/$($file.Name)"])
 
 

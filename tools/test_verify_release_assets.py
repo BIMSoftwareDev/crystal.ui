@@ -39,11 +39,18 @@ CULTURES = ('cs', 'da', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'ko', 'nb', 'n
             'pl', 'pt', 'pt-BR', 'ru', 'sv', 'tr', 'zh-Hans', 'zh-Hant')
 
 
-def _zip_bytes(names: list[str]) -> bytes:
+def _zip_bytes(names: list[str], garbage_nuspec: bool = False) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as archive:
         for name in names:
-            archive.writestr(name, b'dll-bytes')
+            if name.endswith('.nuspec'):
+                # Round-29 F29-CON-01: the verifier opens the root nuspec, so the
+                # fixture writes a well-formed minimal one (id from the file stem).
+                _stem = name.rsplit('/', 1)[-1][:-len('.nuspec')]
+                _content = b'GARBAGE not xml' if garbage_nuspec else f'<package><metadata><id>{_stem}</id><version>{VERSION}</version></metadata></package>'.encode('utf-8')
+                archive.writestr(name, _content)
+            else:
+                archive.writestr(name, b'dll-bytes')
     return buffer.getvalue()
 
 
@@ -72,7 +79,10 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                   drop_third_party_hashes=False, wrong_font_version=False,
                   wrong_font_purl=False, drop_metadata_tools=False,
                   wrong_metadata_timestamp=False, wrong_templates_description=False,
-                  wrong_file_bom_ref=False, duplicate_file_hash=False) -> None:
+                  wrong_file_bom_ref=False, duplicate_file_hash=False,
+                  garbage_nuspec=False, snupkg_dir_only=False, snupkg_no_pdb=False,
+                  templates_shallow_content=False, wrong_lucide_snapshot=False,
+                  invalid_timestamp=False, drop_third_party_description=False) -> None:
     artifacts = root / 'artifacts'
     artifacts.mkdir(parents=True)
     if drop_main_dll:
@@ -85,9 +95,9 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
     if duplicate_library_entry:
         _lib_entries.append('lib/net10.0-windows7.0/Crystal.UI.dll')
     payloads = {
-        LIB: _zip_bytes(_lib_entries),
-        SNUPKG: b'' if empty_snupkg else b'not-a-zip' if garbage_snupkg else _zip_bytes(['BIMSoftwareDev.Crystal.UI.nuspec', 'lib/net10.0-windows7.0/Crystal.UI.pdb']),
-        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['dummy.txt'] if templates_dummy_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/'] if templates_dir_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md', 'content/readme.md'] if templates_duplicate_entry else ['content/readme.md'] if templates_no_nuspec else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md']),
+        LIB: _zip_bytes(_lib_entries, garbage_nuspec=garbage_nuspec),
+        SNUPKG: b'' if empty_snupkg else b'not-a-zip' if garbage_snupkg else _zip_bytes(['lib/net10.0-windows7.0/']) if snupkg_dir_only else _zip_bytes(['BIMSoftwareDev.Crystal.UI.nuspec', 'foo.txt']) if snupkg_no_pdb else _zip_bytes(['BIMSoftwareDev.Crystal.UI.nuspec', 'lib/net10.0-windows7.0/Crystal.UI.pdb']),
+        TEMPLATES: _zip_bytes([] if empty_templates else ['lib/net10.0-windows7.0/Crystal.UI.Templates.dll'] if templates_lib_entry else ['dummy.txt'] if templates_dummy_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/'] if templates_dir_only else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md', 'content/readme.md'] if templates_duplicate_entry else ['content/readme.md'] if templates_no_nuspec else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/readme.md'] if templates_shallow_content else ['BIMSoftwareDev.Crystal.UI.Templates.nuspec', 'content/crystal-revit-plugin/.template.config/template.json']),
     }
     digests = {}
     for name, data in payloads.items():
@@ -132,7 +142,12 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
         if ref == 'third-party/lucide-icons':
             node['licenses'] = [{'license': {'id': 'ISC'}}, {'license': {'id': 'MIT'}}]
             node['copyright'] = 'Copyright Lucide Contributors'
-            node['description'] = 'Feather-derived icon paths Copyright Cole Bemis (MIT)'
+            node['description'] = 'Copyright Lucide Contributors - https://lucide.dev; Feather-derived icon paths Copyright Cole Bemis (MIT) (see LICENSE-THIRD-PARTY.txt)'
+            node['externalReferences'] = [{'type': 'website', 'url': 'https://lucide.dev'}, {'type': 'website', 'url': 'https://feathericons.com'}]
+            if wrong_lucide_snapshot:
+                node.update({'version': 'snapshot-X', 'purl': 'pkg:generic/lucide-icons@snapshot-X'})
+            if drop_third_party_description:
+                node.pop('externalReferences', None)
             if drop_third_party_licence:
                 node['licenses'] = [{'license': {'id': 'ISC'}}]
             if drop_third_party_copyright:
@@ -143,6 +158,11 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
             node['copyright'] = {'third-party/inter-font': 'Copyright \u00a9 2020 The Inter Project Authors',
                                  'third-party/comfortaa-font': 'Copyright 2011 The Comfortaa Project Authors',
                                  'third-party/geist-mono-font': 'Copyright 2024 The Geist Project Authors'}[ref]
+            node['description'] = {'third-party/inter-font': 'Copyright \u00a9 2020 The Inter Project Authors (see LICENSE-THIRD-PARTY.txt). SHA-256 of the source TTF (embedded via .g.resources)',
+                                   'third-party/comfortaa-font': 'Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa". SHA-256 of the source TTF (embedded via .g.resources)',
+                                   'third-party/geist-mono-font': 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git). SHA-256 of the source TTF (embedded via .g.resources)'}[ref]
+            if drop_third_party_description:
+                node.pop('description', None)
             if drop_third_party_licence:
                 node['licenses'] = []
             if drop_third_party_copyright:
@@ -181,7 +201,7 @@ def build_fixture(root: pathlib.Path, *, lib_tfms=('net10.0-windows7.0',),
                                        'name': 'BIMSoftwareDev.Crystal.UI',
                                        'licenses': [{'expression': 'MIT AND ISC AND OFL-1.1'}]},
                          'tools': [] if drop_metadata_tools else [{'vendor': 'BIMSoftwareDev', 'name': 'Crystal.UI release pipeline', 'version': VERSION}],
-                         'timestamp': 'not-a-date' if wrong_metadata_timestamp else '2027-01-02T00:00:00Z'},
+                         'timestamp': '9999-99-99T99:99:99Z' if invalid_timestamp else 'not-a-date' if wrong_metadata_timestamp else '2027-01-02T00:00:00Z'},
             'components': file_components + third + [library_node, templates_node] + nice_nodes + _extra, 'dependencies': [{'ref': library_node['bom-ref'], 'dependsOn': (sorted(THIRD_PARTY)[1:] if drop_library_depends_edge else sorted(THIRD_PARTY) + [sorted(THIRD_PARTY)[0]] if duplicate_library_depends_edge else sorted(THIRD_PARTY))}, {'ref': templates_node['bom-ref'], 'dependsOn': ([] if drop_templates_depends_head else [library_node['bom-ref']]) + nice_refs}] + ([{'ref': 'pkg:nuget/evil@1.0.0', 'dependsOn': []}] if extra_dependency_entry else [])}
     sbom['metadata']['component'].update({'version': VERSION, 'purl': library_node['bom-ref'], 'publisher': ('Evil' if wrong_root_publisher else 'BIMSoftwareDev')})
     if rename_root:
@@ -421,9 +441,11 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
 
     def test_wrong_third_party_identity_fails(self):
         # Round-27 F27-CON-04: third-party type/name/version/purl/supplier are pinned.
+        # Round-29 F29-CON-02: the shared wrong-identity mutant also breaks the
+        # Lucide version, so the snapshot-shape assert fires first on it.
         result = self.run_case(wrong_third_party_identity=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('third-party component', result.stderr)
+        self.assertIn('SBOM Lucide version', result.stderr)
 
     def test_wrong_root_publisher_fails(self):
         # Round-27 F27-CON-04: the root publisher is part of the identity pin.
@@ -496,6 +518,43 @@ class VerifyReleaseAssetsTests(unittest.TestCase):
         result = self.run_case(drop_metadata_tools=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('metadata.tools', result.stderr)
+
+    def test_snupkg_directory_only_fails(self):
+        # Round-29 F29-CON-01: a directory-only symbol package is not a symbol package.
+        result = self.run_case(snupkg_dir_only=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('symbol package', result.stderr)
+
+    def test_snupkg_without_pdb_fails(self):
+        result = self.run_case(snupkg_no_pdb=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('.pdb', result.stderr)
+
+    def test_templates_shallow_content_fails(self):
+        result = self.run_case(templates_shallow_content=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('template.json', result.stderr)
+
+    def test_garbage_nuspec_bytes_fail(self):
+        result = self.run_case(garbage_nuspec=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('not well-formed XML', result.stderr)
+
+    def test_lucide_snapshot_shape_fails(self):
+        # Round-29 F29-CON-02: snapshot-X / empty / upper-case suffixes do not verify.
+        result = self.run_case(wrong_lucide_snapshot=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('SBOM Lucide version', result.stderr)
+
+    def test_invalid_calendar_timestamp_fails(self):
+        result = self.run_case(invalid_timestamp=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('valid calendar', result.stderr)
+
+    def test_dropped_third_party_description_fails(self):
+        result = self.run_case(drop_third_party_description=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('description', result.stderr)
 
     def test_wrong_metadata_timestamp_fails(self):
         # Round-28 F28-CON-04: the timestamp carries the ci shape.

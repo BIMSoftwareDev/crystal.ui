@@ -443,22 +443,35 @@ class HelperTests(unittest.TestCase):
         _uk4 = bv._uk_spelling_problems({"docs/X.md": "labelled labelling summarised utilised finalising maximising prioritising specialising characterised defence offence aluminium storeys cheques practising\nlabeled labeling summarized utilized finalizing maximizing prioritizing specializing characterized defense offense aluminum stories checks practicing priority\n"})
         self.assertEqual(_uk4, ["docs/X.md:1"])
         self.assertEqual(bv._licence_spelling_problems({"NOTICE.md": "licenced software\nlicense licensed clean\n"}), ["NOTICE.md:1"])
+        # Round-29 F29-I18N-01: honour/neighbour/artefact/acknowledgement and the wider
+        # -our family gate, prefixed derivatives included; en-US forms, 'priority' and
+        # the plural noun 'analyses' stay clean.
+        _uk5 = bv._uk_spelling_problems({"docs/X.md": "honours neighbouring artefact acknowledgement labours rumours flavours harbours unorganised mislabelled dishonour\n"})
+        self.assertEqual(_uk5, ["docs/X.md:1"])
+        _uk6 = bv._uk_spelling_problems({"docs/X.md": "honors neighboring artifact acknowledgment labor flavor harbor unorganized mislabels relabeled priority analyses\n"})
+        self.assertEqual(_uk6, [])
+        self.assertEqual(bv._licence_spelling_problems({"NOTICE.md": "unlicenced software\nunlicensed license clean\n"}), ["NOTICE.md:1"])
 
     def test_living_doc_rels_pinned_and_present(self):
         # Round-27 F27-ARCH-06/F27-I18N-02: the tail is membership-pinned and every
         # rel exists (a missing rel fails _living_doc_problems instead of skipping).
         # Round-28 F28-I18N-03/F28-QA-05: the tail is glob-derived - root *.md minus
-        # CHANGELOG.md and the README satellites (dot and dash forms; README.md and
-        # README-nuget-eng.md stay), plus .github, templates and samples globs - so a
-        # new English doc joins instead of escaping. Both derivation mirrors must agree.
+        # CHANGELOG.md and the dot-form README satellites (README.md stays), plus
+        # .github, templates and samples globs - so a new English doc joins instead
+        # of escaping. Round-29 F29-I18N-02: the derivation is recursive (docs and
+        # .github trees; journals and release summaries excluded), hyphenated root
+        # README-* topic docs join the tail, and every markdown file in the tree is
+        # living or in a declared excluded bucket. Both derivation mirrors must agree.
         _tail = {p.name for p in bv.ROOT.glob("*.md") if p.name != "CHANGELOG.md"
-                 and not (p.name.startswith("README.") and p.name != "README.md")
-                 and not (p.name.startswith("README-") and p.name != "README-nuget-eng.md")}
-        _tail |= {f".github/{p.name}" for p in (bv.ROOT / ".github").glob("*.md")}
+                 and not (p.name.startswith("README.") and p.name != "README.md")}
+        _tail |= {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / ".github").rglob("*.md")}
         _tail |= {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / "templates").rglob("*.md")}
         _tail |= {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / "samples").rglob("*.md")}
-        _docs = {f"docs/{p.name}" for p in (bv.ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-")}
+        _docs = {p.relative_to(bv.ROOT).as_posix() for p in (bv.ROOT / "docs").rglob("*.md")
+                 if p.relative_to(bv.ROOT).parts[1] != "releases"
+                 and not (len(p.relative_to(bv.ROOT).parts) == 2 and p.name.startswith("AUDIT-"))}
         self.assertEqual(set(bv._living_doc_rels()), _docs | _tail)
+        self.assertEqual(bv._unclassified_md_rels(bv.ROOT), [])
         for _rel in bv._living_doc_rels():
             self.assertTrue((bv.ROOT / _rel).exists(), _rel)
 
@@ -1053,7 +1066,7 @@ class CheckEndToEndTests(unittest.TestCase):
     @classmethod
     def _make_valid_fixture(cls, dest):
         cls._clone_repo(dest)
-        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/workflows/publish.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
+        for rel in ('README.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.it.md', 'README.ja.md', 'README.ko.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.zh-Hans.md', 'README.zh-Hant.md', 'README-nuget-eng.md', 'templates/README.md', 'templates/crystal-revit-plugin/README.md', 'tools/bump_version.py', 'tools/perf_consts.py', 'tools/snapshot_diff.py', 'tools/gen_2_0_removals.py', 'docs/RELEASE.md', 'docs/2.0-REMOVALS.md', 'docs/PERF.md', 'docs/EXECUTED-COVERAGE.md', 'docs/MIGRATION.md', 'docs/SEMVER.md', 'docs/COMPONENTS.md', 'SECURITY.md', 'docs/LOCALIZATION.md', 'docs/README.md', 'docs/ROADMAP.md', 'docs/REVIT-PLUGIN.md', '.github/workflows/ci.yml', '.github/workflows/publish.yml', '.github/coverage-allowlist.txt', '.github/SUPPORT.md', '.github/pull_request_template.md', 'Directory.Build.props', '.github/test-names/test-results-net10.txt', '.github/test-names/test-results-logic.txt', 'src/Crystal.UI/Theming/SharedResourceDictionary.cs', 'src/Crystal.UI/Themes/Resources/Icons.json'):
             (dest / rel).write_bytes((bv.ROOT / rel).read_bytes())
         # A clone of a release commit predates its tag: create the tree version's tag
         # locally so the single-step gate sees the previous release a later train would
@@ -1300,6 +1313,32 @@ class CheckEndToEndTests(unittest.TestCase):
         out = result.stdout + result.stderr
         self.assertIn('British spellings', out)
         self.assertIn('ZZROOT1919.md', out)
+        # Round-29 F29-I18N-02: a nested docs guide and a hyphenated root README topic
+        # doc join the living set and gate on UK spelling.
+        root = self._case_copy('livingnestedzz')
+        (root / 'docs' / 'guide').mkdir(parents=True, exist_ok=True)
+        (root / 'docs' / 'guide' / 'ZZ1919.md').write_text('labelled in the nested doc\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('British spellings', out)
+        self.assertIn('docs/guide/ZZ1919.md', out)
+        root = self._case_copy('livingreadmetopiczz')
+        (root / 'README-dev1919.md').write_text('labelled in the topic doc\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('British spellings', out)
+        self.assertIn('README-dev1919.md', out)
+        # Round-29 F29-I18N-02: a markdown doc in an unglobbed tree (tools/) is not
+        # living - it fails loud as unclassified until classified deliberately.
+        root = self._case_copy('livingtoolszz')
+        (root / 'tools' / 'ZZ1919.md').write_text('planned on every leg\n', encoding='utf-8')
+        result = self._run_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        out = result.stdout + result.stderr
+        self.assertIn('unclassified markdown', out)
+        self.assertIn('tools/ZZ1919.md', out)
         # Round-28 F28-QA-02: a drift-ledger row expiring at the tree version fails
         # until it is dispositioned.
         root = self._case_copy('ledgerzz')

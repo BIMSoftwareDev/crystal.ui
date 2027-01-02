@@ -74,6 +74,11 @@ public class AccessibilityFocusTests
             TextBoxAssist.SetHelperText(passwordBox, new Border());
             Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(passwordBox)),
                 $"element helper content must not leak a type name into PasswordBox HelpText, got '{AutomationProperties.GetHelpText(passwordBox)}'");
+            // Round-29 F29-A11Y-03: the whitespace sub-case is realized-pinned here too,
+            // not only through the shared converter's TextBox template path.
+            TextBoxAssist.SetHelperText(passwordBox, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(passwordBox)),
+                $"whitespace-only helper text must not become a PasswordBox HelpText description, got '{AutomationProperties.GetHelpText(passwordBox)}'");
 
             var comboBox = new ComboBox();
             comboBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.ComboBox.Outline");
@@ -86,10 +91,17 @@ public class AccessibilityFocusTests
             ComboBoxAssist.SetHelperText(comboBox, new Border());
             Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(comboBox)),
                 $"element helper content must not leak a type name into ComboBox HelpText, got '{AutomationProperties.GetHelpText(comboBox)}'");
+            ComboBoxAssist.SetHelperText(comboBox, " ");
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(comboBox)),
+                $"whitespace-only helper text must not become a ComboBox HelpText description, got '{AutomationProperties.GetHelpText(comboBox)}'");
 
-            // Round-28 F28-A11Y-02: the check/radio setters route through the same
-            // converter, so whitespace-only helper text carries no description there
-            // either (the doc parity claim now holds on the value, not only visibility).
+            // Round-28 F28-A11Y-02 / round-29 F29-A11Y-01: the check/radio setters bind
+            // the string assists directly (no converter, no DP coerce) - each assist DP
+            // registers a changed callback that stores null for a whitespace-only string
+            // (CheckBoxAssist.Content / RadioButtonAssist.Content), so whitespace-only
+            // helper text carries no description there either. The converter route and a
+            // coerce callback were both tried and reverted in round 28 (they flagged PATCH
+            // theme-key value changes); the templates stay unchanged on purpose.
             var checkBox = new CheckBox();
             checkBox.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.CheckBox");
             CheckBoxAssist.SetHelperText(checkBox, "Agree to continue");
@@ -101,6 +113,12 @@ public class AccessibilityFocusTests
             CheckBoxAssist.SetHelperText(checkBox, " ");
             Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(checkBox)),
                 $"whitespace-only helper text must not become a CheckBox HelpText description, got '{AutomationProperties.GetHelpText(checkBox)}'");
+            // Round-29 F29-A11Y-01: the bound path normalizes the same way (the changed
+            // callback stores null when the binding pushes a whitespace-only string).
+            checkBox.SetBinding(CheckBoxAssist.HelperTextProperty,
+                new System.Windows.Data.Binding("Text") { Source = new { Text = " " } });
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(checkBox)),
+                $"bound whitespace-only helper text must not become a CheckBox HelpText description, got '{AutomationProperties.GetHelpText(checkBox)}'");
 
             var radioButton = new RadioButton();
             radioButton.SetResourceReference(FrameworkElement.StyleProperty, "Crystal.RadioButton");
@@ -2249,5 +2267,15 @@ public class AccessibilityFocusTests
         Assert.Contains("Rule settings", readme);
         Assert.Contains("Edit rules", readme);
         Assert.DoesNotContain("Run check", readme);
+        // Round-29 F29-A11Y-02: ear item 8 (docs/A11Y-FOCUS.md) names the two Input demo
+        // helper fields - pin their UniqueKeys, visible labels and helper forms so the
+        // manual pass fixtures cannot silently rot.
+        var inputView = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Crystal.UI.Demo", "Views", "InputView.xaml"));
+        Assert.Contains("UniqueKey=\"TextBox_HelperElement\"", inputView);
+        Assert.Contains("UniqueKey=\"TextBox_HelperWhitespace\"", inputView);
+        Assert.Contains("TextBoxAssist.Label=\"Element helper\"", inputView);
+        Assert.Contains("TextBoxAssist.Label=\"Whitespace helper\"", inputView);
+        Assert.Contains("<controls:TextBoxAssist.HelperText>", inputView);
+        Assert.Contains("controls:TextBoxAssist.HelperText=\" \"", inputView);
     }
 }

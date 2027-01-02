@@ -143,6 +143,13 @@ The version is the single source of truth in the csprojs; the tag must match it.
     tag) with the library `.nupkg` + `.snupkg`, the templates `.nupkg` and the SBOM
     (`Crystal.UI-<version>-sbom.cdx.json`). The release is created **before** any NuGet push, so a failed push never loses it.
 
+   Ship-log recount duty (round-29 F29-UP-01): the ship-log commit (the audit round
+   section 5 entry plus the CHANGELOG tag bullet) also re-anchors the divergence bullet
+   in `docs/UPSTREAM.md` at the tag tree just pushed — recompute the fork-commit count,
+   shortstat and differing-file counters against the `db199fa` baseline so the printed
+   numbers describe that tree and HEAD reads +1. A slice that touches `docs/UPSTREAM.md`
+   re-anchors at the newest tag tree the same way.
+
 **Moving a tag (round-14 F14-PM-05):** a release tag may move only after a failed tag run and
 before any GitHub Release has been created for it — never after publication, because the release
 assets and attestations bind to the tag target. Record every move (old -> new target, failed run
@@ -269,7 +276,7 @@ the variable at each release and remove it as soon as the secret lands.
 
 **Pause superseded (2026-12-29, round-22 F22-CMP-04):** the PATCH-only pause recorded above is superseded by the owner's instruction of 2026-12-29 to complete audit round 22. The CMP-04 Snackbar coerce callbacks surface as [dp:] segment additions in the snapshot, and the labeling gate (F16-PM-04/F17-PM-02) requires a MINOR train for additions, so 2.1.0 ships as re-forgiven train #28. The pause otherwise stands: no further MINOR train ships until the first publish or a fresh dated owner decision. The same instruction covers the remaining round-22 slices; where the labeling gate requires a MINOR train there (22-F: the Slider repeat-button theme-key change), that train ships re-forgiven under its own waiver (2.2.0, train #29).
 
-**Pause resumption from 2.3.0 (round-23 F23-PM-01, recorded 2026-12-30):** the supersession above is scoped to completing audit round 22, and round 22 is complete, so the PATCH-only pause stands again from train 2.3.0: no MINOR train at or past 2.3.0 ships re-forgiven until the first real publish or a fresh dated owner decision for that train, recorded as `- **Pause decision for X.Y.0** — decided YYYY-MM-DD: publish|github-only <reason>` (a `pause` outcome records that the train does not ship). `--check` enforces the dated artefact from 2.3.0 onward (a `published` stamp exempts its train; a decision older than 366 days is stale at bump time and needs a fresh dated line, round-26 F26-PM-02); this paragraph records the mechanism, not the decision — the decision itself is the `BIMSoftwareDev` account owner's, recorded at train time. PATCH releases on the 2.2.x line continued under the #29 stamp (2.3.x trains ship under stamp #30).
+**Pause resumption from 2.3.0 (round-23 F23-PM-01, recorded 2026-12-30):** the supersession above is scoped to completing audit round 22, and round 22 is complete, so the PATCH-only pause stands again from train 2.3.0: no MINOR train at or past 2.3.0 ships re-forgiven until the first real publish or a fresh dated owner decision for that train, recorded as `- **Pause decision for X.Y.0** — decided YYYY-MM-DD: publish|github-only <reason>` (a `pause` outcome records that the train does not ship). `--check` enforces the dated artifact from 2.3.0 onward (a `published` stamp exempts its train; a decision older than 366 days is stale at bump time and needs a fresh dated line, round-26 F26-PM-02); this paragraph records the mechanism, not the decision — the decision itself is the `BIMSoftwareDev` account owner's, recorded at train time. PATCH releases on the 2.2.x line continued under the #29 stamp (2.3.x trains ship under stamp #30).
 
 **Publish floor (F9-OPS-01, synced round-25 F25-CON-01):** the manual Publish workflow supports releases **>= v2.0.0** (its
 exact-set verifier asserts the exact four-asset set the `publish.yml` header describes: SBOM,
@@ -311,7 +318,7 @@ backport train behind a newer one. `docs/SEMVER.md` describes the compatibility 
 - `python3 tools/gen_nuget_readme.py` when `README.md` changes (CI runs it with `--check`).
 - `python3 tools/gen_tokens_doc.py` when a theme brush or metric changes (CI: `--check`).
 - `python3 tools/gen_components_doc.py` when demo sections change (CI: `--check`).
-- `docs/MIGRATION.md` — the per-version bullet (checklist step 4; `--check` requires one for every released version from 1.3.0 upward (older versions predate the walkthrough)).
+- `docs/MIGRATION.md` — the per-version bullet (checklist step 5; `--check` requires one for every released version from 1.3.0 upward (older versions predate the walkthrough)).
 - `docs/PERF.md` — when the slice re-records the performance numbers (checklist step 7).
 - `tools/test_bump_version.py` — advance the `CheckEndToEndTests` fixture hardcoded next-train strings (train number, stamp number, stamp/waiver anchors, release-summary file name) to the following train whenever a MINOR ships (round-18 F18-PM-01).
 - `docs/AUDIT-*.md` needs no per-release edits. The READMEs need none either, EXCEPT the audit-round index (the Documentation list in `README.md`): it gains one line per audit round shipped, so it never freezes behind the rounds (F13-PM-08).
@@ -319,5 +326,5 @@ backport train behind a newer one. `docs/SEMVER.md` describes the compatibility 
 ## Human-written release summaries
 
 Before tagging, write `docs/releases/<version>.md` with a short human summary of the release
-(checklist step 5). The pack job prepends it to the release body; the file is required —
+(checklist step 4). The pack job prepends it to the release body; the file is required —
 `bump_version.py --check` fails a dated release without it, so there is no fallback body.

@@ -85,7 +85,7 @@ of a demo view becomes a list item. Live examples and XAML snippets are in the d
 
 - **Appearance variants (Styles)** — Five built-in styles: base transparent (Crystal.Expander), card (Outlined), with a highlighted header (Headered), inset (Inset) and minimalistic (Accordion).
 - **An extended header (LeadingIcon, Description, HeaderAction)** — The ExpanderAssist attached properties add a leading icon, a two-line description and interactive elements on the right side of the header.
-- **An accordion with single expansion (ExpanderAssist.GroupName)** — Elements sharing the same ExpanderAssist.GroupName automatically collapse neighbouring sections when the active one opens.
+- **An accordion with single expansion (ExpanderAssist.GroupName)** — Elements sharing the same ExpanderAssist.GroupName automatically collapse neighboring sections when the active one opens.
 - **Indicator kind and position (ToggleKind & TogglePlacement)** — Control of the icon (Chevron, PlusMinus, None) and its position in the header (Right, Left, Inline).
 - **Expand directions (ExpandDirection)** — Support for expanding upwards (Up) and sideways (Right / Left) with a vertical header orientation.
 

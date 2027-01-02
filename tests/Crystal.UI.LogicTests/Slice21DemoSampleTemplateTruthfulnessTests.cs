@@ -179,6 +179,14 @@ public sealed class Slice21DemoSampleTemplateTruthfulnessTests
         Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/Windows/ClashSearchWindow.xaml"));
         Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/preview/01-search.html"));
         Assert.DoesNotContain("Revit 2024", Read("samples/CrystalClashRevitDemo/screenshots.html"));
+        // Round-29 F29-UXW-01: preview 04 keeps both live honesty disclaimers (the
+        // subtitle tail and the footer text) and never inverts the footer one.
+        var rules = Read("samples/CrystalClashRevitDemo/preview/04-rules-dark.html");
+        Assert.Contains("demo only: changes are not saved", rules);
+        Assert.Contains("changes are not saved and apply to no run", rules);
+        Assert.DoesNotContain("Changes apply to the next run", rules);
+        // Round-29 F29-UXW-02: preview 01 keeps the live banner qualifier verbatim.
+        Assert.Contains("Found 7 clashes in the demo data:", Read("samples/CrystalClashRevitDemo/preview/01-search.html"));
     }
 
     [Fact]

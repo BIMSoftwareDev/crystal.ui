@@ -207,28 +207,59 @@ def _flaky_expiry_problems(allowlist_text, head_version, changelog_section=None,
 
 
 
-def _living_doc_rels():
+def _living_doc_rels(_root=None):
     """Living documentation set (round-26 F26-DOCS-05, completed round-27
-    F27-ARCH-06/F27-I18N-02, glob-derived round-28 F28-I18N-03/F28-QA-05): the
-    English top-level docs/*.md by glob (audit journals excluded), plus the
-    English tail by glob - root *.md minus CHANGELOG.md and the README-*
-    satellites (README-nuget-eng.md stays), .github/*.md, templates/**/*.md
-    and samples/**/*.md. Localized README satellites are excluded: the
-    spelling and license gates are English-only. The derivation and its
-    exclusion list are membership-pinned by test, so a new English doc joins
-    the set automatically instead of escaping it."""
-    docs = sorted(p.name for p in (ROOT / "docs").glob("*.md") if not p.name.startswith("AUDIT-"))
+    F27-ARCH-06/F27-I18N-02, glob-derived round-28 F28-I18N-03/F28-QA-05,
+    recursive + unclassified tripwire round-29 F29-I18N-02): the English
+    docs tree by recursive glob (audit journals and the releases summaries
+    excluded), plus the English tail by glob - root *.md minus CHANGELOG.md
+    and the dot-form README satellites (README.md and every hyphenated
+    README-* topic doc stay), the .github tree, templates and samples trees
+    (all recursive). Localized README satellites are excluded: the spelling
+    and license gates are English-only. The derivation and its exclusion
+    list are membership-pinned by test, and _unclassified_md_rels fails any
+    markdown file outside the living set and the declared excluded buckets,
+    so a new English doc joins the set instead of escaping it."""
+    _base = ROOT if _root is None else _root
+    _docs_root = _base / "docs"
+    docs = sorted(
+        p.relative_to(_docs_root).as_posix() for p in _docs_root.rglob("*.md")
+        if p.relative_to(_docs_root).parts[0] != "releases"
+        and not (len(p.relative_to(_docs_root).parts) == 1 and p.name.startswith("AUDIT-")))
     root_tail = sorted(
-        p.name for p in ROOT.glob("*.md")
+        p.name for p in _base.glob("*.md")
         if p.name != "CHANGELOG.md"
         and not (p.name.startswith("README.") and p.name != "README.md")
-        and not (p.name.startswith("README-") and p.name != "README-nuget-eng.md")
     )
-    github_tail = sorted(f".github/{p.name}" for p in (ROOT / ".github").glob("*.md"))
-    templates_tail = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "templates").rglob("*.md"))
-    samples_tail = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "samples").rglob("*.md"))
+    github_tail = sorted(p.relative_to(_base).as_posix() for p in (_base / ".github").rglob("*.md"))
+    templates_tail = sorted(p.relative_to(_base).as_posix() for p in (_base / "templates").rglob("*.md"))
+    samples_tail = sorted(p.relative_to(_base).as_posix() for p in (_base / "samples").rglob("*.md"))
     return [f"docs/{name}" for name in docs] + root_tail + github_tail + templates_tail + samples_tail
 
+
+def _unclassified_md_rels(_root) -> list:
+    """Markdown files under _root that are neither living nor in a declared
+    excluded bucket (round-29 F29-I18N-02): CHANGELOG.md, the dot-form README
+    satellites, flat audit journals and the release-summary tree. Anything
+    else (a new top-level tree, a new shape) fails loud until classified."""
+    _living = set(_living_doc_rels(_root))
+    _out = []
+    for _p in sorted(_root.rglob("*.md")):
+        _rel = _p.relative_to(_root)
+        _parts = _rel.parts
+        if ".git" in _parts or "obj" in _parts or ".pytest_cache" in _parts:
+            continue
+        _posix = _rel.as_posix()
+        if _posix in _living or _posix == "CHANGELOG.md":
+            continue
+        if len(_parts) == 1 and _posix.startswith("README.") and _posix != "README.md":
+            continue
+        if _parts[0] == "docs" and len(_parts) == 2 and _parts[1].startswith("AUDIT-"):
+            continue
+        if _parts[0] == "docs" and len(_parts) > 1 and _parts[1] == "releases":
+            continue
+        _out.append(_posix)
+    return _out
 
 def _support_window_problems(today) -> list:
     """Final-1.x support-window expiry (round-25 F25-PM-04): after 2027-03-29 the
@@ -797,8 +828,8 @@ def _golden_topology_problems(perf_text: str, scene_count: int, non_scene_count:
     return problems
 
 
-_LICENCE_SPELLING_RE = re.compile(r"\blicenc\w+", re.I)  # Round-27 F27-I18N-01: licenced/licencing gate too
-_UK_SPELLING_RE = re.compile(r"\b(behaviour\w*|colour\w*|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?|labell\w*|relabelled|relabelling|summaris\w*|utilis\w*|finalis\w*|maximis\w*|prioritis\w*|specialis\w*|characteris\w*|defenc\w*|offenc\w*|aluminium|storey\w*|cheque\w*|practis\w*)\b", re.I)  # Round-28 F28-I18N-01: labell + neighbouring families (prioritis, not priorit)
+_LICENCE_SPELLING_RE = re.compile(r"\b(?:un|dis|mis)?licenc\w+", re.I)  # Round-27 F27-I18N-01: licenced/licencing gate too; round-29 F29-I18N-01: prefixed derivatives (unlicenced) too
+_UK_SPELLING_RE = re.compile(r"\b(?:un|dis|mis)?(behaviour\w*|colour\w*|organis\w*|localis\w*|favour\w*|centres?|centred|centring|centralis\w+|customis\w+|recognis\w+|minimis\w+|programmes?|labell\w*|relabelled|relabelling|summaris\w*|utilis\w*|finalis\w*|maximis\w*|prioritis\w*|specialis\w*|characteris\w*|defenc\w*|offenc\w*|aluminium|storey\w*|cheque\w*|practis\w*|honour\w*|neighbour\w*|labour\w*|rumour\w*|flavour\w*|harbour\w*|artefact\w*|acknowledgement\w*)\b", re.I)  # Round-28 F28-I18N-01: labell + neighbouring families (prioritis, not priorit); round-29 F29-I18N-01: honour/neighbour/artefact/acknowledgement + -our family, prefixed un-/dis-/mis- derivatives
 
 
 def _uk_spelling_problems(texts: dict) -> list:
@@ -963,6 +994,11 @@ def _living_doc_problems() -> list:
             _texts[_rel] = _lp.read_text(encoding="utf-8-sig")
         else:
             problems.append(f"living doc missing: {_rel} (round-27 F27-ARCH-06) - restore the file or remove the rel from _living_doc_rels deliberately")
+    # Round-29 F29-I18N-02: every markdown file in the tree is living or in a
+    # declared excluded bucket; an unclassified doc fails loud here.
+    _unclassified = _unclassified_md_rels(ROOT)
+    if _unclassified:
+        problems.append(f"unclassified markdown doc(s) (round-29 F29-I18N-02): {', '.join(_unclassified[:12])} - classify it into the living set or a declared excluded bucket deliberately")
     _licence_problems = _licence_spelling_problems(_texts)
     if _licence_problems:
         problems.append(f"British 'licence' noun in living consumer docs (F21-DOCS-03): {', '.join(_licence_problems[:12])} - use en-US 'license' in living docs")

@@ -129,9 +129,14 @@ helper content (an icon or a link) shows visually but yields no description, and
 whitespace-only string counts as no helper text on both paths: the `CheckBox` and
 `RadioButton` string assists already treated whitespace as absent, and the input
 templates collapse a whitespace-only helper row the same way (round-27 F27-CMP-03,
-F27-A11Y-03). The three check/radio setters bind string assists whose DPs coerce a
-whitespace-only string to no helper text (round-28 F28-A11Y-02), so a
-whitespace-only helper carries no description on either path.
+F27-A11Y-03). The three check/radio setters bind the string assists directly (no
+converter, no DP coerce callback): each assist DP registers a changed callback that
+stores `null` for a whitespace-only string (`CheckBoxAssist.Content.cs`,
+`RadioButtonAssist.Content.cs`; round-28 F28-A11Y-02), so a whitespace-only helper
+carries no description on either path, code-set or bound (pinned both ways,
+round-29 F29-A11Y-01). The converter route and a coerce callback were both tried for
+these setters and reverted in round 28 because they flagged PATCH theme-key value
+changes; the templates stayed unchanged on purpose.
 
 ## Windows High Contrast
 
@@ -294,9 +299,11 @@ Record per item: pass/fail + what Narrator actually said.
 
 8. Helper text description: focus a demo field with string helper text (TextBox,
    PasswordBox, ComboBox) and record that the helper reads as the field's
-   description; the Input demo's element-helper field (HelperText set as element
-   content) records no description; its whitespace-only helper field records
-   neither a description nor a visible row (round-28 F28-A11Y-03).
+   description; the Input demo's 'Element helper' field (`TextBox_HelperElement`,
+   HelperText set as element content) records no description; its 'Whitespace
+   helper' field (`TextBox_HelperWhitespace`, whitespace-only HelperText) records
+   neither a description nor a visible row (round-28 F28-A11Y-03; both fields
+   pinned by `Sample_readme_names_the_real_controls`, round-29 F29-A11Y-02).
 
 **Step 2 — Keyboard only**
 

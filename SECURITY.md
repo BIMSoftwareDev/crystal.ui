@@ -26,7 +26,7 @@ Please include:
 - a short description of the impact and the steps to reproduce;
 - a minimal sample (XAML or C#) if one is possible.
 
-You will get an acknowledgement within a few working days. When the report is confirmed, a fix is prepared and
+You will get an acknowledgment within a few working days. When the report is confirmed, a fix is prepared and
 released, and the advisory is published after users have had time to update.
 
 ## Scope
